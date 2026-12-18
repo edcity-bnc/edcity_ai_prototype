@@ -1,0 +1,18 @@
+:root{
+  --type-family-ui:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
+  --type-root-size:18px;
+  --type-page-title-size:1.8rem;
+  --type-page-title-weight:800;
+  --type-page-description-size:.9rem;
+  --type-page-description-leading:1.6;
+}
+
+.type-page-title{
+  font-size:var(--type-page-title-size);
+  font-weight:var(--type-page-title-weight);
+}
+
+.type-page-description{
+  font-size:var(--type-page-description-size);
+  line-height:var(--type-page-description-leading);
+}

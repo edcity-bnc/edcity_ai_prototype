@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-for (const path of ['/index.html', '/chat.html']) {
+for (const path of ['/index.html', '/chat.html', '/agents.html', '/material-library.html', '/trial-invites.html']) {
   test(`${path}: profile opens and closes the usage dialog`, async ({ page }) => {
     await page.goto(path);
     await page.locator('.ps-user').click();
@@ -30,10 +30,31 @@ test('school admin can return to the teacher workspace', async ({ page }) => {
   await expect(page).toHaveURL(/\/index\.html$/);
 });
 
-test('legacy teacher pages retain their usage dialog', async ({ page }) => {
-  await page.goto('/agents.html');
-  await page.locator('.sidebar .user').click();
-  await expect(page.getByRole('dialog', { name: '用量與代幣' })).toBeVisible();
+for (const path of ['/agents.html', '/material-library.html', '/trial-invites.html']) {
+  test(`${path}: shared sidebar selects the current page`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator(`.ps-nav a[href="${path.slice(1)}"]`)).toHaveClass(/active/);
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect(page.locator('.ps-sidebar')).toBeHidden();
+  });
+}
+
+test('trial invitations keep their feature flag and class switcher', async ({ page }) => {
+  await page.goto('/trial-invites.html');
+  await expect(page.getByText('此功能目前未開放')).toBeVisible();
+  await expect(page.locator('.ps-nav a[href="trial-invites.html"]')).toBeHidden();
+
+  await page.route('**/feature-flags.js', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    expect(source).toContain('toolTrial: false');
+    await route.fulfill({ response, body: source.replace('toolTrial: false', 'toolTrial: true') });
+  });
+  await page.reload();
+  await expect(page.locator('.ps-nav a[href="trial-invites.html"]')).toBeVisible();
+  await page.locator('#classBtn').click();
+  await page.locator('.class-opt').filter({ hasText: '中一丙班' }).click();
+  await expect(page.locator('#classLabel')).toHaveText('中一丙班');
 });
 
 test('teacher sidebar retains its mobile layout', async ({ page }) => {

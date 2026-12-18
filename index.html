@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/chiron-goround-tc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chiron-goround-tc-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
 <link rel="stylesheet" href="components.css">
 <style>
@@ -33,11 +34,11 @@
     --bg:#f1f2f8;
     --card:#ffffff;
     --radius:14px;
-    font-size:18px;
+    font-size:var(--type-root-size);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{
-    font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
+    font-family:var(--type-family-ui);
     background:var(--bg);color:var(--ink);
     display:flex;min-height:100vh;
   }
@@ -102,9 +103,9 @@
   .hero .eyebrow{
     font-size:.7rem;letter-spacing:normal;color:var(--ec-blue-dark);font-weight:600;margin-bottom:12px;
   }
-  h1{font-size:1.8rem;font-weight:800;color:var(--ec-blue);margin-bottom:16px;}
+  h1{color:var(--ec-blue);margin-bottom:16px;}
   h1 em{font-style:normal;}
-  .sub{font-size:.9rem;color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:1.6;}
+  .sub{color:var(--ink-2);margin:6px 0 32px;max-width:52em;}
   /* Standard page header — one shape suite-wide:
    *   .hero > .ribbon? + .page-head > .ph-text > (h1 + .sub) + action? + pill-row?
    * .page-head is the flex row that lets a page action (upload button, class
@@ -290,8 +291,8 @@
   <section class="hero">
     <div class="page-head">
       <div class="ph-text">
-        <h1><em>教學工具箱</em></h1>
-        <p class="sub">為你而設的備課、評估和教學小幫手。<br>只需先選科目，再按學段挑選合適工具，就可以在數分鐘內完成日常教學準備。</p>
+        <h1 class="type-page-title"><em>教學工具箱</em></h1>
+        <p class="sub type-page-description">為你而設的備課、評估和教學小幫手。<br>只需先選科目，再按學段挑選合適工具，就可以在數分鐘內完成日常教學準備。</p>
       </div>
     </div>
 

@@ -15,15 +15,16 @@
 <link rel="preload" href="fonts/chiron-goround-tc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chiron-goround-tc-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-green:#00AC6C;--ec-amber:#F5A623;
     --ec-purple:#7C5CDB;--ec-teal:#0f8c8c;
-    --ink:#1e2a35;--ink-2:#55636f;--ink-3:#8a97a3;--line:#dde3e8;--bg:#f1f2f8;font-size:18px;
+    --ink:#1e2a35;--ink-2:#55636f;--ink-3:#8a97a3;--line:#dde3e8;--bg:#f1f2f8;font-size:var(--type-root-size);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;}
+  body{font-family:var(--type-family-ui);background:var(--bg);color:var(--ink);min-height:100vh;display:flex;}
 
   /* System color-coding: SMS = blue. The sidebar's actual background carries the
    * color (not just a thin accent stripe) so the system is unmistakable at a
@@ -69,9 +70,9 @@
   .ribbon{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;border-radius:99px;padding:5px 14px;}
   .ribbon.live{color:#0c6b48;background:#e6f7ef;border:1px solid #b3e2cc;}
   .ribbon.prop{color:#8a6d00;background:#fdf1c7;border:1px solid #f0dfa0;}
-  h1{font-size:1.8rem;font-weight:800;color:#1a4763;margin-bottom:16px;}
+  h1{font-size:var(--type-page-title-size);font-weight:var(--type-page-title-weight);color:#1a4763;margin-bottom:16px;}
   .hero{margin-bottom:24px;border-bottom:1px solid var(--line);}
-  .sub{font-size:.9rem;color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:1.6;}
+  .sub{font-size:var(--type-page-description-size);color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:var(--type-page-description-leading);}
   /* Standard page header — one shape suite-wide:
    *   .hero > .ribbon? + .page-head > .ph-text > (h1 + .sub) + action? + pill-row?
    * Centred headers below override .page-head back to block: they share the

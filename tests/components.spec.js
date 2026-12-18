@@ -26,6 +26,15 @@ test('library pills still filter materials', async ({ page }) => {
   await expect(page.locator('#tbody')).not.toContainText('支援組工作紙 v2');
 });
 
+test('library upload button opens and closes its panel', async ({ page }) => {
+  await page.goto('/material-library.html');
+  const upload = page.getByRole('button', { name: '⬆ 上載教材' });
+  await upload.click();
+  await expect(page.locator('#upPanel')).toBeVisible();
+  await upload.click();
+  await expect(page.locator('#upPanel')).toBeHidden();
+});
+
 test('shared buttons preserve the grouping action', async ({ page }) => {
   await page.goto('/groups.html');
   await page.getByRole('button', { name: '＋ 新增分組' }).click();

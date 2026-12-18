@@ -46,6 +46,9 @@ For a role preset:
 </script>
 ```
 
+The teacher shell is used by the toolbox, chat, marketplace, material library,
+and trial-invitation pages. Other teacher pages still use their original sidebars.
+
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
 
@@ -57,6 +60,19 @@ selected button. Use `.btn` for the existing primary button and `.btn.ghost`
 for its secondary variant. These styles use the page's `--line`, `--ink-2`,
 `--ec-blue`, and `--ec-blue-dark` color variables. Page-specific behavior
 remains in each page.
+
+## Typography
+
+Load `fonts.css` followed by `typography.css` on EdCity application pages.
+Use `var(--type-family-ui)` for the font stack and `var(--type-root-size)`
+for the existing 18px root size. The `.type-page-title` and
+`.type-page-description` classes provide shared heading and description
+styles; colors, spacing and layout remain page-specific. The corresponding
+`--type-page-*` variables can also be used directly for existing selectors.
+
+The bundled Chiron font files cover the characters used when they were
+subsetted. New Chinese text can fall back to the system font if a character
+is missing. The positioning and ecosystem pages retain their own typography.
 
 ## Browser tests
 
