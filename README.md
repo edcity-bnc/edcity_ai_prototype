@@ -49,3 +49,26 @@ For a role preset:
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
 
+## Shared UI styles
+
+Include `components.css` to use the existing filter pills: `.pill` for the
+primary filter and `.pill-sm` for secondary filters. Add the `on` class to the
+selected button. Use `.btn` for the existing primary button and `.btn.ghost`
+for its secondary variant. These styles use the page's `--line`, `--ink-2`,
+`--ec-blue`, and `--ec-blue-dark` color variables. Page-specific behavior
+remains in each page.
+
+## Browser tests
+
+With Node.js 20 or newer, install the test dependency and Playwright's Chromium
+once:
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Run `npm test`. The suite starts its own local server on port 41837; the port
+must be free. To use an installed Chrome instead, run
+`PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm test`.
+

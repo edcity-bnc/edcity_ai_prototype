@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/chiron-goround-tc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chiron-goround-tc-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="components.css">
 <style>
   :root{
     --ec-blue:#008BD1;
@@ -111,19 +112,6 @@
     background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;
     padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   }
-  /* Filter pills, two sizes only.
-   *   .pill    — the page's primary axis (科目 on index, 來源 on agents)
-   *   .pill-sm — anything that filters within it (category, visibility, source)
-   * Same white → blue-fill-when-active treatment for both; the size difference
-   * is what makes the hierarchy readable. Replaces .tab/.subj/.src/.vis-btn/.fchip,
-   * which were five names for two things at five slightly different sizes. */
-  .pill-sm{
-    display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
-    border-radius:99px;padding:7px 15px;font-size:.78rem;color:var(--ink-2);cursor:pointer;
-    font-family:inherit;transition:border-color .15s ease;
-  }
-  .pill-sm:not(.on):hover{border-color:var(--ec-blue);}
-  .pill-sm.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;font-weight:600;}
   .lib-search{
     flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--bg);
     border:1px solid var(--line);border-radius:12px;padding:9px 14px;
@@ -145,13 +133,6 @@
    * out — so that 32px already sets the gap. Any margin here would stack on it. */
   .pill-row{display:flex;align-items:center;gap:8px;margin:0 0 32px;flex-wrap:wrap;}
   .row-label{font-size:.68rem;letter-spacing:normal;color:var(--ink-2);font-weight:600;margin-right:6px;}
-  .pill{
-    display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
-    border-radius:99px;padding:8px 18px;font-size:.83rem;color:var(--ink-2);cursor:pointer;
-    font-family:inherit;font-weight:500;transition:border-color .15s ease;
-  }
-  .pill:not(.on):hover{border-color:var(--ec-blue);}
-  .pill.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;font-weight:600;}
 
   /* Trailing ghost card, last cell of the EdHub grid. Inside #grid rather than
    * below it so it reads as "add one of these" rather than page furniture, and

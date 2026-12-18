@@ -83,13 +83,26 @@
     if(config.standalone || config.role==='standalone') return;
 
     const role=config.role || 'teacher';
-    const preset=PRESETS[role] || PRESETS.teacher;
+    const preset=PRESETS[role];
+    if(!preset) throw new Error('Unknown page shell role: '+role);
     const active=config.active || currentPage();
+    const utilities=config.utilities || ['usageModal','demoNav'];
     document.body.classList.add(preset.roleClass);
 
     const sidebar=document.createElement('aside');
-    sidebar.className=role==='teacher'?'ps-sidebar':'ps-sidebar ps-role-sidebar';
-    sidebar.innerHTML=
+    if(role==='school-admin'){
+      sidebar.className='ps-admin-sidebar';
+      sidebar.innerHTML=
+        '<div class="ps-admin-label">校務處（何主任）</div>'+
+        '<div class="ps-admin-viewer">📋 校務行政層級 · 校務處視圖</div>'+
+        '<nav class="ps-admin-nav"><a href="roster.html"'+
+          (active==='roster.html'?' class="active"':'')+'>📋 校務處控制台</a></nav>'+
+        '<div class="ps-admin-foot"><a href="index.html">← 返回 EdCity.ai</a></div>';
+    }else{
+      sidebar.className=role==='teacher'?'ps-sidebar':'ps-sidebar ps-role-sidebar';
+      const userTag=utilities.includes('usageModal')?'button':'div';
+      const userAttributes=userTag==='button'?' type="button" disabled':'';
+      sidebar.innerHTML=
       '<div class="ps-logo">'+
         '<img src="edcity_logo.svg" alt="香港教育城 EdCity">'+
         '<div class="ps-logo-sub">'+preset.subtitle+'</div>'+
@@ -97,25 +110,28 @@
       '</div>'+
       '<nav class="ps-nav">'+preset.nav.map(group=>
         '<div class="ps-nav-group'+(group.ideas?' ideas':'')+'">'+
-          '<h6>'+group.label+'</h6>'+
+          '<h6>'+(group.ideas?'<svg class="ps-lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.2 14h9.6"/></svg>':'')+group.label+'</h6>'+
           group.items.map(item=>navItem(item,active)).join('')+
         '</div>'
       ).join('')+'</nav>'+
-      '<div class="ps-user">'+
+      '<'+userTag+' class="ps-user"'+userAttributes+'>'+
         '<div class="ps-avatar">'+preset.persona.avatar+'</div>'+
         '<div class="ps-meta"><b>'+preset.persona.name+'</b><span>'+preset.persona.detail+'</span></div>'+
-      '</div>';
+      '</'+userTag+'>';
+    }
 
     const main=document.querySelector('main');
     if(main) document.body.insertBefore(sidebar,main);
     else document.body.insertBefore(sidebar,document.body.firstChild);
 
-    const utilities=config.utilities || ['usageModal','demoNav'];
     if(utilities.includes('usageModal')){
-      loadScript('usage-modal.js').catch(()=>{});
+      loadScript('usage-modal.js').then(()=>{
+        const user=sidebar.querySelector('button.ps-user');
+        if(user) user.disabled=false;
+      }).catch(error=>console.error(error));
     }
     if(utilities.includes('demoNav')){
-      loadScript('demo-nav.js').catch(()=>{});
+      loadScript('demo-nav.js').catch(error=>console.error(error));
     }
   }
 
