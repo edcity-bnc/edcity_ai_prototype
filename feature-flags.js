@@ -115,7 +115,7 @@ function guardWholePage(flagKey, mainSelector){
     if (!main) return;
     main.style.display = 'none';
     const notice = document.createElement('div');
-    notice.style.cssText = 'max-width:640px;margin:80px auto;padding:24px 28px;background:#fff;border:1px solid #e6ebf0;border-radius:12px;font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#55636f;font-size:.85rem;line-height:1.7;';
+    notice.style.cssText = 'max-width:640px;margin:80px auto;padding:24px 28px;background:#fff;border:1px solid #e6ebf0;border-radius:12px;font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#55636f;font-size:.85rem;line-height:1.7;';
     notice.innerHTML = featureOn('protoAnnotations')
       ? '<b style="color:#1e2a35;display:block;margin-bottom:6px;">此畫面目前不在本輪示範範圍內</b>此頁的建置內容完全保留，只是暫時從導覽中隱藏（feature-flags.js 內的設定）。'
       : '<b style="color:#1e2a35;display:block;margin-bottom:6px;">此功能目前未開放</b>請聯絡你的資訊科技統籌了解詳情。';
@@ -125,8 +125,7 @@ function guardWholePage(flagKey, mainSelector){
 
 /* Site-wide checkmark glyph.
  * The literal "✓" (U+2713) renders with soft, calligraphic strokes in most
- * CJK families — and especially in Chiron GoRound TC, whose whole design is
- * rounded — which read as hand-drawn next to the suite's geometric UI. This
+ * CJK families, which read as hand-drawn next to the suite's geometric UI. This
  * replaces it with a two-segment SVG using square caps and a mitre join, so
  * the tick is built from straight lines at any size and inherits the
  * surrounding text colour.
@@ -204,7 +203,7 @@ const CHECK_SVG = '<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path 
     color:#fff;font-weight:800;font-size:.92rem;letter-spacing:.07em;
     padding:11px 0;box-shadow:0 2px 10px rgba(0,0,0,.35);
     text-shadow:0 1px 2px rgba(0,0,0,.65),0 1px 4px rgba(0,0,0,.5);
-    font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
+    font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
   `;
   wrap.appendChild(ribbon);
   if (!featureOn('pocRibbon')) return;

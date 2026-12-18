@@ -70,9 +70,11 @@ for the existing 18px root size. The `.type-page-title` and
 styles; colors, spacing and layout remain page-specific. The corresponding
 `--type-page-*` variables can also be used directly for existing selectors.
 
-The bundled Chiron font files cover the characters used when they were
-subsetted. New Chinese text can fall back to the system font if a character
-is missing. The positioning and ecosystem pages retain their own typography.
+Application pages load Noto Sans HK from Google Fonts; an internet connection
+is needed to download it. If the font cannot be loaded, the system font stack
+is used instead. Requests for the font are made to Google's servers. Noto Sans
+HK is licensed under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/notosanshk/OFL.txt).
+The positioning and ecosystem pages retain their own typography.
 
 ## Browser tests
 

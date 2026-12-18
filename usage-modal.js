@@ -8,7 +8,7 @@ const CSS = `
 .um-modal{
   background:#fff;border-radius:20px;width:min(880px,94vw);max-height:88vh;display:flex;overflow:hidden;
   box-shadow:0 28px 70px rgba(20,30,40,.3);position:relative;
-  font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;color:var(--ink,#1e2a35);
+  font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;color:var(--ink,#1e2a35);
 }
 .um-close{position:absolute;top:14px;right:16px;border:none;background:transparent;font-size:1.05rem;color:var(--ink-3,#8a97a3);cursor:pointer;padding:6px;z-index:2;}
 .um-nav{width:200px;flex-shrink:0;background:#f7fafc;border-right:1px solid var(--line,#e6ebf0);padding:22px 12px;}

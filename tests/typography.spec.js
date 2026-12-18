@@ -1,5 +1,34 @@
 const { test, expect } = require('@playwright/test');
 
+for (const path of ['/index.html', '/chat.html', '/edata-console.html', '/vendor-portal.html']) {
+  test(`${path}: application typography requests Noto Sans HK`, async ({ page }) => {
+    await page.route('https://fonts.googleapis.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+    );
+    const request = page.waitForRequest(request => {
+      const url = new URL(request.url());
+      return url.hostname === 'fonts.googleapis.com' && url.searchParams.get('family')?.startsWith('Noto Sans HK:');
+    });
+    await page.goto(path);
+    await request;
+    await expect(page.locator('body')).toHaveCSS('font-family', /^"Noto Sans HK",/);
+  });
+}
+
+test('shared shell and usage dialog use the application font', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('.ps-sidebar')).toHaveCSS('font-family', /^"Noto Sans HK",/);
+  await page.locator('.ps-user').click();
+  await expect(page.locator('.um-modal')).toHaveCSS('font-family', /^"Noto Sans HK",/);
+});
+
+test('application remains usable when Google Fonts is unavailable', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.goto('/index.html');
+  await expect(page.getByRole('heading', { name: '教學工具箱' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '評估', exact: true })).toBeVisible();
+});
+
 for (const path of ['/index.html', '/agents.html', '/roster.html', '/material-library.html', '/trial-invites.html']) {
   test(`${path}: shared typography can be adjusted without changing page styles`, async ({ page }) => {
     await page.goto(path);
