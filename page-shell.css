@@ -1,0 +1,92 @@
+body.ps-teacher-shell,
+body.ps-role-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+.ps-sidebar{
+  width:248px;
+  flex-shrink:0;
+  background:#fff;
+  border-right:1px solid var(--line,#e6ebf0);
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh;
+  font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink,#1e2a35);
+}
+.ps-sidebar .ps-logo{
+  padding:20px 16px;
+  border-bottom:1px solid var(--line,#e6ebf0);
+}
+.ps-sidebar .ps-logo img{width:100%;height:auto;display:block;}
+.ps-logo-sub{
+  font-size:.8rem;font-weight:700;color:var(--ink-2,#55636f);
+  margin-top:16px;
+}
+.ps-viewer-chip{
+  display:inline-flex;margin-top:8px;padding:5px 9px;border-radius:99px;
+  background:#eef7fb;color:#0072ab;font-size:.66rem;font-weight:700;
+}
+.ps-nav{padding:14px 10px;flex:1;overflow-y:auto;}
+.ps-nav-group{margin-bottom:18px;}
+.ps-nav-group h6{
+  font-size:.66rem;font-weight:600;color:#008BD1;letter-spacing:normal;
+  padding:0 10px 8px;text-transform:uppercase;
+}
+.ps-nav-group.ideas{
+  background:#fbf7ef;border:1px solid #f0e4cf;border-radius:12px;
+  padding:10px 4px 8px;margin-top:14px;
+}
+.ps-nav-group.ideas h6{
+  display:flex;align-items:center;gap:6px;color:#8a5a09;
+}
+.ps-nav a{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+  color:#55636f;text-decoration:none;font-size:.85rem;margin-bottom:2px;
+  white-space:nowrap;
+}
+.ps-nav a:hover{background:#f2f6f9;}
+.ps-nav a.active{background:#e6f4fb;color:#0072ab;font-weight:600;}
+.ps-nav-group.ideas a:hover{background:#f4e9d6;}
+.ps-nav-group.ideas a.active{background:#ecdcbe;color:#7a4f08;font-weight:600;}
+.ps-nav a .ps-ic{width:17px;height:17px;flex-shrink:0;}
+.ps-nav a[data-feature]{display:none;}
+.ps-nav a[data-feature][data-enabled="true"]{display:flex;}
+.ps-user{
+  border-top:1px solid var(--line,#e6ebf0);padding:14px 16px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+}
+.ps-user:hover{background:#f7fafc;}
+.ps-user .ps-avatar{
+  width:34px;height:34px;border-radius:50%;background:#008BD1;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;
+}
+.ps-user .ps-meta{line-height:1.25;}
+.ps-user .ps-meta b{font-size:.8rem;display:block;}
+.ps-user .ps-meta span{font-size:.68rem;color:#8a97a3;}
+.ps-role-sidebar{
+  width:248px;flex-shrink:0;background:#1e2a35;color:#fff;
+  padding:18px 12px;display:flex;flex-direction:column;
+  height:100vh;position:sticky;top:0;
+  font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
+}
+.ps-role-sidebar .ps-logo-sub{color:#cbd4dc;}
+.ps-role-sidebar .ps-nav a{color:#dbe4ea;}
+.ps-role-sidebar .ps-nav a:hover,.ps-role-sidebar .ps-nav a.active{background:#304150;color:#fff;}
+.ps-role-sidebar .ps-user{margin-top:auto;border-top-color:#304150;}
+.ps-role-sidebar .ps-avatar{background:#455b6b;}
+
+@media (max-width:900px){
+  body.ps-teacher-shell{display:block;}
+  .ps-sidebar{
+    width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--line,#e6ebf0);
+  }
+  .ps-nav{display:flex;overflow-x:auto;padding:8px;}
+  .ps-nav-group{display:flex;gap:4px;margin:0;}
+  .ps-nav-group h6{display:none;}
+  .ps-nav-group.ideas{margin:0;border:none;background:none;padding:0;display:flex;}
+  .ps-user{display:none;}
+}

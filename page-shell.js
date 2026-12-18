@@ -1,0 +1,123 @@
+/* Shared page shell for static EdCity prototypes. */
+(function(){
+  const TEACHER_NAV = [
+    {label:'教學工具', items:[
+      {href:'chat.html', label:'EdCity.ai', icon:'chat'},
+      {href:'index.html', label:'教學工具箱', icon:'grid'},
+      {href:'agents.html', label:'EdMarket 應用程式', icon:'bot'},
+      {href:'material-library.html', label:'校本教材庫', icon:'library'},
+      {href:'trial-invites.html', label:'試用邀請', feature:'toolTrial', icon:'flask'}
+    ]},
+    {label:'Ideas Lab', ideas:true, items:[
+      {href:'materials.html', label:'教材檢視', icon:'book'},
+      {href:'insights.html', label:'學習紀錄庫', icon:'chart'}
+    ]}
+  ];
+
+  const ICONS = {
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-9 8.36 8.5 8.5 0 01-3.4-.7L3 21l1.84-5.6A8.38 8.38 0 013.5 11.5a8.5 8.5 0 018.5-8.5 8.38 8.38 0 019 8.5z"/></svg>',
+    grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>',
+    library:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M4 8v10a2 2 0 002 2h12a2 2 0 002-2V8M10 12h4"/></svg>',
+    flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6L4 20a2 2 0 002 2h12a2 2 0 002-2l-5-12V2M9 2h6"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
+    chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"/></svg>',
+    arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+  };
+
+  const PRESETS = {
+    teacher:{
+      roleClass:'ps-teacher-shell',
+      persona:{name:'陳凱怡老師', detail:'中文科', avatar:'陳'},
+      nav:TEACHER_NAV,
+      subtitle:'教學工具平台 · POC v0.1',
+      viewer:'🧑‍🏫 課堂層級 · 教師視圖'
+    },
+    'school-admin':{
+      roleClass:'ps-role-shell',
+      persona:{name:'何主任', detail:'校務處文書主任', avatar:'何'},
+      nav:[{label:'校務管理', items:[{href:'roster.html',label:'校務處控制台',icon:'library'}]}],
+      subtitle:'學校管理系統 · SMS',
+      viewer:'📋 校務行政層級 · 校務處視圖'
+    },
+    vendor:{
+      roleClass:'ps-role-shell',
+      persona:{name:'方小姐', detail:'供應商關係主任', avatar:'方'},
+      nav:[{label:'供應商工作台',items:[{href:'vendor-portal.html',label:'供應商入口',icon:'library'}]}],
+      subtitle:'供應商平台',
+      viewer:'🏢 供應商層級'
+    },
+    student:{
+      roleClass:'ps-role-shell',
+      persona:{name:'Karen', detail:'學生／家長入口', avatar:'K'},
+      nav:[{label:'學習入口',items:[{href:'student.html',label:'我的學習',icon:'grid'}]}],
+      subtitle:'學生／家長平台',
+      viewer:'🎒 學生／家長視圖'
+    }
+  };
+
+  function currentPage(){
+    return location.pathname.split('/').pop() || 'index.html';
+  }
+
+  function loadScript(src){
+    if(document.querySelector('script[src="'+src+'"]')) return Promise.resolve();
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=src;
+      script.onload=resolve;
+      script.onerror=()=>reject(new Error('Unable to load '+src));
+      document.body.appendChild(script);
+    });
+  }
+
+  function navItem(item, active){
+    const enabled = !item.feature || typeof featureOn !== 'function' || featureOn(item.feature);
+    return '<a href="'+item.href+'" class="'+(item.href===active?'active':'')+'"'+
+      (item.feature?' data-feature="'+item.feature+'" data-enabled="'+enabled+'"':'')+'>'+
+      '<span class="ps-ic">'+ICONS[item.icon]+'</span>'+item.label+'</a>';
+  }
+
+  function mount(config){
+    config=config || {};
+    if(config.standalone || config.role==='standalone') return;
+
+    const role=config.role || 'teacher';
+    const preset=PRESETS[role] || PRESETS.teacher;
+    const active=config.active || currentPage();
+    document.body.classList.add(preset.roleClass);
+
+    const sidebar=document.createElement('aside');
+    sidebar.className=role==='teacher'?'ps-sidebar':'ps-sidebar ps-role-sidebar';
+    sidebar.innerHTML=
+      '<div class="ps-logo">'+
+        '<img src="edcity_logo.svg" alt="香港教育城 EdCity">'+
+        '<div class="ps-logo-sub">'+preset.subtitle+'</div>'+
+        '<div class="ps-viewer-chip">'+preset.viewer+'</div>'+
+      '</div>'+
+      '<nav class="ps-nav">'+preset.nav.map(group=>
+        '<div class="ps-nav-group'+(group.ideas?' ideas':'')+'">'+
+          '<h6>'+group.label+'</h6>'+
+          group.items.map(item=>navItem(item,active)).join('')+
+        '</div>'
+      ).join('')+'</nav>'+
+      '<div class="ps-user">'+
+        '<div class="ps-avatar">'+preset.persona.avatar+'</div>'+
+        '<div class="ps-meta"><b>'+preset.persona.name+'</b><span>'+preset.persona.detail+'</span></div>'+
+      '</div>';
+
+    const main=document.querySelector('main');
+    if(main) document.body.insertBefore(sidebar,main);
+    else document.body.insertBefore(sidebar,document.body.firstChild);
+
+    const utilities=config.utilities || ['usageModal','demoNav'];
+    if(utilities.includes('usageModal')){
+      loadScript('usage-modal.js').catch(()=>{});
+    }
+    if(utilities.includes('demoNav')){
+      loadScript('demo-nav.js').catch(()=>{});
+    }
+  }
+
+  window.PageShell={mount};
+})();
