@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/chiron-goround-tc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chiron-goround-tc-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="page-shell.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-green:#00AC6C;--ec-amber:#F5A623;
@@ -226,17 +227,6 @@
 <script src="feature-flags.js"></script>
 </head>
 <body>
-
-<aside class="sys-sidebar">
-  <div class="sh-label">校務處（何主任）</div>
-  <div class="viewer-chip">📋 校務行政層級 · 校務處視圖</div>
-  <nav class="sys-nav">
-    <a href="roster.html" class="active">📋 校務處控制台</a>
-  </nav>
-  <div class="sys-sidebar-foot">
-    <a href="index.html">← 返回 EdCity.ai</a>
-  </div>
-</aside>
 
 <div class="sys-main">
 <div class="role-banner">學校行政層級 — 校務處名冊維護（校管系統）</div>
@@ -1388,6 +1378,7 @@ renderRoleLegend();
 populateRoleFilter();
 renderRoles();
 </script>
-<script src="demo-nav.js"></script>
+<script src="page-shell.js"></script>
+<script>PageShell.mount({role:'school-admin',utilities:['demoNav']});</script>
 </body>
 </html>
