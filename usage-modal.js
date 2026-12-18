@@ -232,7 +232,7 @@ function init(){
 
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeUsage(); });
 
-  const user = document.querySelector('.sidebar .user');
+  const user = document.querySelector('.sidebar .user, .ps-sidebar .ps-user');
   if(user){
     user.addEventListener('click', openUsage);
     user.setAttribute('title','用量與代幣');
