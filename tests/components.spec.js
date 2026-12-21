@@ -1,5 +1,32 @@
 const { test, expect } = require('@playwright/test');
 
+for (const path of ['/index.html', '/agents.html', '/material-library.html']) {
+  test(`${path}: header layout is controlled by the shared stylesheet`, async ({ page }) => {
+    await page.route('**/components.css', async route => {
+      const response = await route.fetch();
+      const css = await response.text();
+      await route.fulfill({ response, body: `${css}\n.shared-page-head { gap: 37px; }` });
+    });
+    await page.goto(path);
+    await expect(page.locator('.hero .page-head')).toHaveCSS('gap', '37px');
+  });
+}
+
+test('library header keeps its upload action accessible on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/material-library.html');
+  const heading = page.getByRole('heading', { name: '校本教材庫' });
+  const upload = page.getByRole('button', { name: '⬆ 上載教材' });
+  const headingBox = await heading.boundingBox();
+  const uploadBox = await upload.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(uploadBox).not.toBeNull();
+  expect(uploadBox.y).toBeGreaterThan(headingBox.y + headingBox.height);
+  expect(uploadBox.x + uploadBox.width).toBeLessThanOrEqual(320);
+  await upload.click();
+  await expect(page.locator('#upPanel')).toBeVisible();
+});
+
 test('toolbox pills still filter the tools', async ({ page }) => {
   await page.goto('/index.html');
   const assessment = page.getByRole('button', { name: '評估', exact: true });

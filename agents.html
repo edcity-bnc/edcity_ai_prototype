@@ -40,14 +40,6 @@
   .hero .eyebrow{font-size:.7rem;letter-spacing:normal;color:var(--ec-green);font-weight:600;margin-bottom:12px;}
   h1{color:var(--ec-blue);margin-bottom:16px;}
   .sub{font-size:var(--type-page-description-size);color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:var(--type-page-description-leading);}
-  /* Standard page header — one shape suite-wide:
-   *   .hero > .ribbon? + .page-head > .ph-text > (h1 + .sub) + action? + pill-row?
-   * .page-head is the flex row that lets a page action (upload button, class
-   * picker) sit opposite the title; .ph-text is the text column, so an action
-   * can never squeeze the description. Adding a header element later is the
-   * same edit on every page. */
-  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  .page-head .ph-text{flex:1;min-width:280px;}
   .hero .guide-btn{position:absolute;top:28px;right:30px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:.8rem;color:var(--ink-2);cursor:pointer;}
   .hero .guide-btn:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
 
@@ -274,7 +266,7 @@
 <main class="main">
 
   <section class="hero">
-    <div class="page-head">
+    <div class="page-head shared-page-head">
       <div class="ph-text">
         <h1 class="type-page-title">EdMarket 應用程式</h1>
         <p class="sub type-page-description">你可在這裏按教學任務，挑選 EdMarket 提供的現成教學工具，或老師建立並分享的教學應用程式／智能助手來使用。</p>

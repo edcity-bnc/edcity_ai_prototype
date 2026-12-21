@@ -61,6 +61,12 @@ for its secondary variant. These styles use the page's `--line`, `--ink-2`,
 `--ec-blue`, and `--ec-blue-dark` color variables. Page-specific behavior
 remains in each page.
 
+For a shared page-heading row, use `.page-head.shared-page-head` with a
+`.ph-text` child containing the title and description. Place any page action
+beside `.ph-text`; the row wraps as needed. The surrounding `.hero`, colors,
+and spacing remain page-specific. The toolbox, marketplace, and material
+library use this layout.
+
 ## Typography
 
 Load `fonts.css` followed by `typography.css` on EdCity application pages.
