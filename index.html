@@ -10,18 +10,18 @@
 <link rel="stylesheet" href="components.css">
 <style>
   :root{
-    --ec-blue:#008BD1;
-    --ec-blue-dark:#0072ab;
+    --ec-blue:#0b5ca0;
+    --ec-blue-dark:#0f477c;
     --ec-red:#ED1A2E;
     --ec-green:#00AC6C;
     --ec-maroon:#7B2539;
     --ec-amber:#F5A623;
     --ec-purple:#7C5CDB;
-    --ink:#1e2a35;
-    --ink-2:#55636f;
-    --ink-3:#8a97a3;
-    --line:#e6ebf0;
-    --bg:#f1f2f8;
+    --ink:#092340;
+    --ink-2:#475569;
+    --ink-3:#64748b;
+    --line:#cbd5e1;
+    --bg:#f1f5f9;
     --card:#ffffff;
     --radius:14px;
     font-size:var(--type-root-size);
@@ -93,9 +93,9 @@
   .hero .eyebrow{
     font-size:.7rem;letter-spacing:normal;color:var(--ec-blue-dark);font-weight:600;margin-bottom:12px;
   }
-  h1{color:var(--ec-blue);margin-bottom:16px;}
+  h1{color:var(--ink);margin-bottom:16px;}
   h1 em{font-style:normal;}
-  .sub{color:var(--ink-2);margin:6px 0 32px;max-width:52em;}
+  .sub{color:var(--ink);margin:6px 0 32px;max-width:52em;}
   .hero .guide-btn{
     position:absolute;top:28px;right:30px;background:#fff;border:1px solid var(--line);
     border-radius:99px;padding:8px 16px;font-size:.8rem;color:var(--ink-2);cursor:pointer;
@@ -256,10 +256,14 @@
     margin-top:44px;font-size:.68rem;color:var(--ink-3);text-align:center;
   }
 
-  @media (max-width:900px){ .sidebar{display:none;} .main{padding:18px;} }
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .main{padding:18px;}
+  }
 
   .viewer-chip{display:inline-flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border:1px solid #c4e5f5;border-radius:99px;padding:4px 10px;margin-top:14px;}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->

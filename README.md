@@ -46,11 +46,18 @@ For a role preset:
 </script>
 ```
 
-The teacher shell is used by the toolbox, chat, marketplace, material library,
-and trial-invitation pages. Other teacher pages still use their original sidebars.
+The teacher shell is used by the toolbox and tool form, chat, marketplace,
+material library, trial invitations, groups, group access requests, marking,
+and both Ideas Lab pages. Its desktop sidebar can be collapsed; at 900px and
+below, a bottom bar provides four shortcuts and a More menu containing the
+remaining destinations and usage action. The layout and colors are a manual
+Figma snapshot, with the More menu added to accommodate the prototype's links.
+Role-specific pages still use their own sidebars.
 
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
+When using the usage utility, a page can add a disabled
+`<button data-usage-trigger>`; the shell enables it after the dialog loads.
 
 ## Shared UI styles
 
@@ -59,7 +66,22 @@ primary filter and `.pill-sm` for secondary filters. Add the `on` class to the
 selected button. Use `.btn` for the existing primary button and `.btn.ghost`
 for its secondary variant. These styles use the page's `--line`, `--ink-2`,
 `--ec-blue`, and `--ec-blue-dark` color variables. Page-specific behavior
-remains in each page.
+remains in each page; the Ideas Lab material-source and learning-record group
+filters use the shared small pill. The button dimensions and colors are a manual Figma
+snapshot; the prototype does not import the React design-system package.
+
+The class selectors on groups, insights, access requests and trial invitations
+share styles in `components.css` and interaction in `class-switcher.js`. Each
+page still supplies its own class options and `switchClass` behavior. Options
+are buttons, and the selector supports keyboard operation and Escape dismissal.
+`.shared-tabs` provides the common line-tab appearance while each page retains
+its own tab behavior, accent and status colors.
+
+The shared usage dialog uses the browser's modal dialog behavior and adapts its
+navigation to narrow screens. The marketplace, chat tool-preview and student
+assignment dialogs also trap focus and return it to the originating control
+when dismissed. The material-library table has a labelled, keyboard-scrollable
+region on narrow screens.
 
 For a shared page-heading row, use `.page-head.shared-page-head` with a
 `.ph-text` child containing the title and description. Place any page action
@@ -81,6 +103,21 @@ is needed to download it. If the font cannot be loaded, the system font stack
 is used instead. Requests for the font are made to Google's servers. Noto Sans
 HK is licensed under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/notosanshk/OFL.txt).
 The positioning and ecosystem pages retain their own typography.
+
+Application pages load `application-baseline.css` after their page styles. It
+applies the Figma HK heading and large-paragraph styles and selected design
+system light-mode colors. It uses the existing 900px layout breakpoint for
+narrow typography and retains the 18px root size so other layout dimensions do
+not change. These values are a manual snapshot; they do not sync automatically
+with Figma or the design system. The chat's image-based heading is excluded.
+
+When updating the baseline, check the current Figma styles and variables first,
+then compare them with the design system's exported `colors.css` and component
+styles. Figma takes precedence where they differ. Reconcile any differences
+with the design-system work before replacing the prototype snapshot; review
+representative desktop and narrow layouts and run the browser tests. The React
+package is not yet published, and importing it directly into this static
+prototype is not required for these updates.
 
 ## Browser tests
 

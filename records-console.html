@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>校務紀錄審批 — 校管系統</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="components.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-green:#00AC6C;--ec-amber:#F5A623;--ec-maroon:#7B2539;--ec-purple:#7C5CDB;--ec-teal:#0f8c8c;
@@ -101,11 +102,8 @@
   .a-row .a-ic{flex-shrink:0;}
   .a-row .a-time{font-size:.68rem;color:var(--ink-3);white-space:nowrap;margin-left:auto;padding-left:10px;}
 
-  .tabs{display:flex;gap:22px;margin:16px 0 22px;border-bottom:1px solid var(--line);}
-  .tab-btn{background:none;border:none;padding:10px 2px;font-size:.86rem;font-weight:600;color:var(--ink-3);
-    cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px;}
-  .tab-btn.active{color:var(--ink);border-bottom-color:var(--ec-teal);}
-  .tab-btn .tab-count{font-size:.64rem;font-weight:700;color:#8a5a00;background:#fdf1c7;border-radius:99px;padding:1px 8px;}
+  .shared-tabs{--tab-accent:var(--ec-teal);}
+  .tab-btn .tab-count{color:#8a5a00;background:#fdf1c7;}
   .tab-pane{display:none;}
   .tab-pane.active{display:block;}
 
@@ -121,6 +119,7 @@
   .toast.show{opacity:.94;}
   footer.note{margin-top:36px;font-size:.68rem;color:var(--ink-3);text-align:center;line-height:1.7;}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -158,7 +157,7 @@
     </div>
   </section>
 
-  <div class="tabs">
+  <div class="tabs shared-tabs">
     <button class="tab-btn active" data-tab="identity" onclick="showTab('identity')">身份紀錄請求<span class="tab-count" id="identityCount" style="display:none;"></span></button>
     <button class="tab-btn" data-tab="audit" onclick="showTab('audit')">稽核記錄</button>
   </div>

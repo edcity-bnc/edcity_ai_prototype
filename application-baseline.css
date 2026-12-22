@@ -1,0 +1,42 @@
+/* Figma light-mode colors, matching the design system's current snapshot. */
+:root{
+  --ec-blue:#0b5ca0;
+  --ec-blue-dark:#0f477c;
+  --ink:#092340;
+  --ink-2:#475569;
+  --ink-3:#64748b;
+  --line:#cbd5e1;
+  --bg:#f1f5f9;
+  --type-page-title-size:2.222222222rem;
+  --type-page-title-weight:700;
+  --type-page-description-size:1rem;
+  --type-page-description-leading:1.6;
+}
+
+.page-head .ph-text > h1:not(.page-logo),
+.wrap > h1{
+  color:var(--ink);
+  font-size:var(--type-page-title-size);
+  font-weight:var(--type-page-title-weight);
+  line-height:1.4;
+  letter-spacing:2px;
+}
+
+.page-head .ph-text > .sub,
+.wrap > .sub{
+  color:var(--ink);
+  font-size:var(--type-page-description-size);
+  line-height:var(--type-page-description-leading);
+  letter-spacing:.5px;
+}
+
+@media (max-width:900px){
+  :root{
+    --type-page-title-size:1.222222222rem;
+    --type-page-description-size:.916666667rem;
+  }
+  .page-head .ph-text > h1:not(.page-logo),
+  .wrap > h1{letter-spacing:-.5px;}
+  .page-head .ph-text > .sub,
+  .wrap > .sub{letter-spacing:0;}
+}

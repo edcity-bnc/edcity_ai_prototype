@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EdCity 學生工具申請 — 課堂層級</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="page-shell.css">
+<link rel="stylesheet" href="components.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-red:#ED1A2E;--ec-green:#00AC6C;
@@ -14,45 +16,6 @@
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
     background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
-  .sidebar{width:248px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
-  .sidebar .logo-wrap{padding:20px 16px 20px;border-bottom:1px solid var(--line);}
-  .sidebar .logo-wrap img{width:100%;height:auto;display:block;}
-  .sidebar .logo-sub{font-size:.8rem;font-weight:700;color:var(--ink-2);margin-top:16px;letter-spacing:normal;}
-  .viewer-chip{display:inline-flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border:1px solid #c4e5f5;border-radius:99px;padding:4px 10px;margin-top:14px;}
-  .nav{padding:14px 10px;flex:1;overflow-y:auto;}
-  /* Spacing between nav groups. This rule was missing on most pages, so the
-   * Ideas Lab box sat 14px below the last link (its own margin-top) instead of
-   * the 18px the two margins collapse to when it's present — the box visibly
-   * hugged 校本教材庫 on those pages and not on chat/index/agents. */
-  .nav-group{margin-bottom:18px;}
-  .nav-group h6{font-size:.66rem;font-weight:600;color:var(--ec-blue);letter-spacing:normal;padding:0 10px 8px;text-transform:uppercase;}
-  .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-size:.85rem;margin-bottom:2px;}
-  /* Ideas Lab — screens that are proposals, not built features. Grouped and
-   * pill-tagged so the status is visible from the nav and from the page
-   * headline, without having to open the page and read its ribbon. */
-  .nav-group.ideas{background:#fbf7ef;border:1px solid #f0e4cf;border-radius:12px;padding:10px 4px 8px;margin-top:14px;}
-  /* The nav no longer carries a per-link "Ideas Lab" pill — the group heading
-   * above already says it, so the pill was pure repetition, and it was the pill
-   * rather than the label that made the 248px sidebar tight. nowrap is kept so
-   * a long label still can't reflow onto a second line. */
-  .nav a{white-space:nowrap;}
-  /* Hover/active inside the Ideas Lab box use the box's own amber family —
-   * the default blue tints read as a different system sitting inside a warm
-   * container. (The bronze nav pill this once had to coexist with is gone.) */
-  .nav-group.ideas a:hover{background:#f4e9d6;}
-  .nav-group.ideas a.active{background:#ecdcbe;color:#7a4f08;font-weight:600;}
-  /* Flask marks the Ideas Lab section: these pages are experiments, not built
-   * features. Sized to the text it sits beside rather than to the nav icons —
-   * it labels the group, it isn't a nav item of its own. */
-  .nav-group.ideas h6{display:flex;align-items:center;gap:6px;color:#8a5a09;}
-  .lab-ic{width:1.05em;height:1.05em;flex-shrink:0;}
-  .nav a:hover{background:#f2f6f9;}
-  .nav a.active{background:#e6f4fb;color:var(--ec-blue-dark);font-weight:600;}
-  .nav a .ic{width:17px;height:17px;flex-shrink:0;}
-  .sidebar .user{border-top:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:10px;}
-  .sidebar .user .avatar{width:34px;height:34px;border-radius:50%;background:var(--ec-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;}
-  .sidebar .user .meta b{font-size:.8rem;display:block;}
-  .sidebar .user .meta span{font-size:.68rem;color:var(--ink-3);}
 
   .main{flex:1;min-width:0;padding:44px 34px 80px;}
   .ribbon{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;color:#8a6d00;background:#fdf1c7;border:1px solid #f0dfa0;border-radius:99px;padding:5px 14px;margin-bottom:16px;}
@@ -65,24 +28,9 @@
    * Previously both shared .sub; when .sub grew to .9rem these came with it
    * and the two levels flattened. */
   .sect-sub{font-size:.8rem;color:var(--ink-2);line-height:1.6;}
-  .class-dd{position:relative;}
-  .class-btn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:.82rem;cursor:pointer;font-family:inherit;color:var(--ink);}
-  .class-btn b{color:var(--ec-blue-dark);}
-  .class-btn .car{font-size:.7rem;color:var(--ink-3);margin-left:2px;}
-  .class-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,40,.14);width:250px;padding:6px;display:none;z-index:40;}
-  .class-menu.show{display:block;}
-  .class-opt{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:.8rem;color:var(--ink-2);}
-  .class-opt:hover{background:#f2f6f9;}
-  .class-opt.on{background:#e6f4fb;color:var(--ec-blue-dark);font-weight:600;}
-  .class-opt small{font-size:.68rem;color:var(--ink-3);font-weight:400;}
-
   h2{font-size:.95rem;font-weight:700;margin:22px 0 12px;}
 
-  .tabs{display:flex;gap:22px;margin:16px 0 22px;border-bottom:1px solid var(--line);}
-  .tab-btn{background:none;border:none;padding:10px 2px;font-size:.86rem;font-weight:600;color:var(--ink-3);
-    cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px;}
-  .tab-btn.active{color:var(--ink);border-bottom-color:var(--ec-blue-dark);}
-  .tab-btn .tab-count{font-size:.64rem;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:99px;padding:1px 8px;}
+  .tab-btn .tab-count{color:#b91c1c;background:#fee2e2;}
   .tab-pane{display:none;}
   .tab-pane.active{display:block;}
 
@@ -110,7 +58,6 @@
   .req-card .rc-head b{font-size:.86rem;display:block;}
   .req-card .rc-head small{font-size:.72rem;color:var(--ink-3);display:block;margin-top:2px;}
   .req-card .rc-badges{margin-left:auto;}
-  .rchip{font-size:.64rem;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;}
   .rchip.pending{color:#8a5a00;background:#fdf1c7;}
   .rchip.approved{color:#0c6b48;background:#e6f7ef;}
   .rchip.denied{color:#b91c1c;background:#fee2e2;}
@@ -128,45 +75,19 @@
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.sidebar{display:none;}.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:18px;}}
 
   /* Feature flags (see feature-flags.js) — hides without deleting anything. */
   body.ff-hide-trial .trial-go{display:none !important;}
   body.ff-hide-studygroups #studyGroupSection{display:none !important;}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
 <script src="feature-flags.js"></script>
 </head>
 <body>
-
-<aside class="sidebar">
-  <div class="logo-wrap">
-    <img src="edcity_logo.svg" alt="香港教育城 EdCity">
-    <div class="logo-sub">教學工具平台 · POC v0.1</div>
-    <div class="viewer-chip">🧑‍🏫 課堂層級 · 教師視圖</div>
-  </div>
-  <nav class="nav">
-    <div class="nav-group">
-      <h6>教學工具</h6>
-      <a href="chat.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-9 8.36 8.5 8.5 0 01-3.4-.7L3 21l1.84-5.6A8.38 8.38 0 013.5 11.5a8.5 8.5 0 018.5-8.5 8.38 8.38 0 019 8.5z"/></svg>EdCity.ai</a>
-      <a href="index.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>教學工具箱</a>
-      <a href="agents.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>EdMarket 應用程式</a>
-      <a href="material-library.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M4 8v10a2 2 0 002 2h12a2 2 0 002-2V8M10 12h4"/></svg>校本教材庫</a>
-      <a href="trial-invites.html" data-feature="toolTrial"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6L4 20a2 2 0 002 2h12a2 2 0 002-2l-5-12V2M9 2h6"/></svg>試用邀請</a>
-    </div>
-    <div class="nav-group ideas">
-      <h6><svg class="lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.2 14h9.6"/></svg>Ideas Lab</h6>
-      <a href="materials.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>教材檢視</a>
-      <a href="insights.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"/></svg>學習紀錄庫</a>
-    </div>
-  </nav>
-  <div class="user">
-    <div class="avatar">陳</div>
-    <div class="meta"><b>陳凱怡老師</b><span>中文科</span></div>
-  </div>
-</aside>
 
 <main class="main">
   <section class="hero">
@@ -178,13 +99,13 @@
         <div class="sub">為分組或全班申請批改工具的資料存取權，與「教學分組」的組建工作分開處理；這裏一律讀取分組的即時人數，不會用到過時的名單。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" onclick="toggleClassMenu()">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
-        <div class="class-menu" id="classMenu"></div>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
+        <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別"></div>
       </div>
     </div>
   </section>
 
-  <div class="tabs">
+  <div class="tabs shared-tabs">
     <button class="tab-btn active" data-tab="new" onclick="showTab('new')">提出新請求</button>
     <button class="tab-btn" data-tab="mine" onclick="showTab('mine')">我的請求與狀態<span class="tab-count" id="driftCount" style="display:none;"></span></button>
   </div>
@@ -242,19 +163,16 @@ function renderClassSwitcher(){
   document.getElementById('classLabel').textContent = c.className;
   document.getElementById('classMeta').textContent = '· '+c.subjectLabel;
   document.getElementById('classMenu').innerHTML = myClasses().map(cl=>
-    `<div class="class-opt ${cl.id===activeClassId?'on':''}" data-c="${cl.id}" onclick="switchClass('${cl.id}')">${cl.className}<small>${cl.subjectLabel}</small></div>`
+    `<button type="button" class="class-opt ${cl.id===activeClassId?'on':''}" data-c="${cl.id}">${cl.className}<small>${cl.subjectLabel}</small></button>`
   ).join('');
 }
-function toggleClassMenu(){ document.getElementById('classMenu').classList.toggle('show'); }
 function switchClass(classId){
   activeClassId = classId;
-  document.getElementById('classMenu').classList.remove('show');
   renderClassSwitcher();
   renderScopeCards();
   renderMyRequests();
   toast('已切換至 '+CLASSES[classId].className);
 }
-document.addEventListener('click', e=>{ if(!e.target.closest('.class-dd')) document.getElementById('classMenu').classList.remove('show'); });
 
 function vendorOptionsHtml(){
   return VENDORS.filter(v=>REQUESTABLE_VENDORS.includes(v.id))
@@ -532,7 +450,8 @@ renderScopeCards();
 renderStudyGroupScopeCards();
 renderMyRequests();
 </script>
-<script src="usage-modal.js"></script>
-<script src="demo-nav.js"></script>
+<script src="class-switcher.js"></script>
+<script src="page-shell.js"></script>
+<script>PageShell.mount();</script>
 </body>
 </html>

@@ -26,17 +26,6 @@
   h1{color:var(--ec-blue);margin-bottom:16px;}
   .sub{color:var(--ink-2);margin:6px 0 32px;max-width:52em;}
   .persona-note{font-size:.72rem;color:var(--ink-3);margin:8px 0 20px;max-width:52em;line-height:1.6;}
-  .class-dd{position:relative;}
-  .class-btn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:.82rem;cursor:pointer;font-family:inherit;color:var(--ink);}
-  .class-btn b{color:var(--ec-blue-dark);}
-  .class-btn .car{font-size:.7rem;color:var(--ink-3);margin-left:2px;}
-  .class-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,40,.14);width:250px;padding:6px;display:none;z-index:40;}
-  .class-menu.show{display:block;}
-  .class-opt{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:.8rem;color:var(--ink-2);}
-  .class-opt:hover{background:#f2f6f9;}
-  .class-opt.on{background:#e6f4fb;color:var(--ec-blue-dark);font-weight:600;}
-  .class-opt small{font-size:.68rem;color:var(--ink-3);font-weight:400;}
-
   h2{font-size:.95rem;font-weight:700;margin:24px 0 12px;}
 
   .invite{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;}
@@ -46,7 +35,6 @@
   .invite .i-body b{font-size:.9rem;display:block;}
   .invite .i-body small{font-size:.72rem;color:var(--ink-3);display:block;margin-top:2px;}
   .invite .i-badges{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
-  .ichip{font-size:.64rem;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;}
   .ichip.wait{color:#8a5a00;background:#fdf1c7;}
   .ichip.progress{color:var(--ec-blue-dark);background:#e6f4fb;}
   .ichip.active{color:#0c6b48;background:#e6f7ef;}
@@ -68,6 +56,7 @@
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
   @media (max-width:900px){.main{padding:18px;}}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -86,8 +75,8 @@
         <div class="persona-note">此頁以<b>陳凱怡老師</b>（中文科其中一位老師）作示範，展示供應商發起的試用邀請如何出現在個別老師眼前；換成任何一位老師登入，看到的會是自己收到的邀請。同一位老師教多於一班時，邀請也按班別分開顯示。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" onclick="toggleClassMenu()">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
-        <div class="class-menu" id="classMenu"></div>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
+        <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別"></div>
       </div>
     </div>
   </section>
@@ -111,18 +100,15 @@ function renderClassSwitcher(){
   document.getElementById('classLabel').textContent = c.className;
   document.getElementById('classMeta').textContent = '· '+c.subjectLabel;
   document.getElementById('classMenu').innerHTML = CLASS_LIST.map(cl=>
-    `<div class="class-opt ${cl.id===activeClassId?'on':''}" data-c="${cl.id}" onclick="switchClass('${cl.id}')">${cl.className}<small>${cl.subjectLabel}</small></div>`
+    `<button type="button" class="class-opt ${cl.id===activeClassId?'on':''}" data-c="${cl.id}">${cl.className}<small>${cl.subjectLabel}</small></button>`
   ).join('');
 }
-function toggleClassMenu(){ document.getElementById('classMenu').classList.toggle('show'); }
 function switchClass(classId){
   activeClassId = classId;
-  document.getElementById('classMenu').classList.remove('show');
   renderClassSwitcher();
   renderInvites();
   toast('已切換至 '+CLASSES[classId].className);
 }
-document.addEventListener('click', e=>{ if(!e.target.closest('.class-dd')) document.getElementById('classMenu').classList.remove('show'); });
 
 function renderInvites(){
   const mine = TRIALS.filter(t=>t.teacherId===MY_TEACHER_ID && t.classId===activeClassId);
@@ -188,6 +174,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 renderClassSwitcher();
 renderInvites();
 </script>
+<script src="class-switcher.js"></script>
 <script src="page-shell.js"></script>
 <script>PageShell.mount();</script>
 </body>

@@ -189,9 +189,10 @@
    * (agents.html's modal, one level removed): show what you're about to open
    * before you open it, rather than jumping straight into the doing→done
    * button cycle with no context on where the practice actually lives. */
-  .tool-overlay{position:fixed;inset:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:200;}
+  .tool-overlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:200;}
+  .tool-overlay::backdrop{background:transparent;}
   .tool-overlay.show{display:flex;}
-  .tool-modal{background:#fff;border-radius:20px;width:min(440px,92vw);padding:26px 26px 22px;position:relative;box-shadow:0 24px 60px rgba(20,30,40,.25);}
+  .tool-modal{background:#fff;border-radius:20px;width:min(440px,92vw);max-height:calc(100dvh - 24px);overflow-y:auto;padding:26px 26px 22px;position:relative;box-shadow:0 24px 60px rgba(20,30,40,.25);}
   .tool-modal .close{position:absolute;top:14px;right:16px;border:none;background:transparent;font-size:1.1rem;color:var(--ink-3);cursor:pointer;padding:6px;}
   .tool-modal .tm-head{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
   .tool-modal .tm-face{width:52px;height:52px;border-radius:50%;flex-shrink:0;font-size:1.5rem;display:flex;align-items:center;justify-content:center;background:#e6f4fb;border:2px solid #c4e5f5;}
@@ -206,6 +207,7 @@
   .tool-modal .primary:hover{filter:brightness(.93);}
   .tool-modal .secondary{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:.8rem;color:var(--ink-2);cursor:pointer;font-family:inherit;}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -325,9 +327,9 @@
   </div>
 </div>
 
-<div class="tool-overlay" id="toolOverlay" onclick="if(event.target===this)closeToolModal()">
+<dialog class="tool-overlay" id="toolOverlay" aria-labelledby="tmName" aria-modal="true" onclick="if(event.target===this)closeToolModal()">
   <div class="tool-modal">
-    <button class="close" onclick="closeToolModal()">✕</button>
+    <button class="close" aria-label="關閉" onclick="closeToolModal()">✕</button>
     <div class="tm-head">
       <div class="tm-face" id="tmFace">📘</div>
       <div>
@@ -342,7 +344,7 @@
       <button class="secondary" onclick="closeToolModal()">取消</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
 /* Skill-progress sparklines — same pattern as insights.html/dept.html:
@@ -431,14 +433,28 @@ function openAssignmentModal(btn){
     document.getElementById('tmDesc').textContent = '免費官方資源，直接在教育城平台內開啟，不會轉去其他網站，也不需要另外登入。';
     document.getElementById('tmUse').textContent = '開始練習 →';
   }
-  document.getElementById('toolOverlay').classList.add('show');
+  const overlay = document.getElementById('toolOverlay');
+  overlay.classList.add('show');
+  overlay.showModal();
+  overlay.querySelector('.close').focus();
 }
 function launchFromModal(){
-  document.getElementById('toolOverlay').classList.remove('show');
+  closeToolModal();
   if(pendingRecBtn) startRec(pendingRecBtn);
 }
-function closeToolModal(){ document.getElementById('toolOverlay').classList.remove('show'); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeToolModal(); });
+function closeToolModal(){
+  const overlay = document.getElementById('toolOverlay');
+  if(!overlay.open) return;
+  overlay.close();
+  overlay.classList.remove('show');
+}
+document.getElementById('toolOverlay').addEventListener('cancel', e=>{ e.preventDefault(); closeToolModal(); });
+document.getElementById('toolOverlay').addEventListener('keydown', e=>{
+  if(e.key!=='Tab') return;
+  const controls = [...e.currentTarget.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length);
+  if(e.shiftKey && document.activeElement===controls[0]){ e.preventDefault(); controls[controls.length-1].focus(); }
+  else if(!e.shiftKey && document.activeElement===controls[controls.length-1]){ e.preventDefault(); controls[0].focus(); }
+});
 
 /* mood check-in filters practice list */
 const MOOD_TITLES = {light:'🍃 輕鬆練習（10 分鐘內做完）', focus:'💪 認真練：集中文言字詞', review:'🔁 溫故知新'};

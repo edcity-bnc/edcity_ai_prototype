@@ -29,20 +29,84 @@ test('application remains usable when Google Fonts is unavailable', async ({ pag
   await expect(page.getByRole('button', { name: '評估', exact: true })).toBeVisible();
 });
 
-for (const path of ['/index.html', '/agents.html', '/roster.html', '/material-library.html', '/trial-invites.html']) {
+for (const path of ['/agents.html', '/roster.html', '/material-library.html', '/trial-invites.html']) {
   test(`${path}: shared typography can be adjusted without changing page styles`, async ({ page }) => {
     await page.goto(path);
     const title = page.locator('.hero h1').first();
     const description = page.locator('.hero .sub').first();
 
-    await expect(title).toHaveCSS('font-size', '32.4px');
-    await expect(description).toHaveCSS('font-size', '16.2px');
+    await expect(title).toHaveCSS('font-size', '40px');
+    await expect(description).toHaveCSS('font-size', '18px');
 
     await page.addStyleTag({ content: ':root { --type-page-title-size: 2rem; --type-page-description-size: 1rem; }' });
     await expect(title).toHaveCSS('font-size', '36px');
     await expect(description).toHaveCSS('font-size', '18px');
   });
 }
+
+test('toolbox pilot uses the Figma HK typography and branded colors', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html');
+  const title = page.locator('.hero h1');
+  const description = page.locator('.hero .sub');
+  const search = page.getByRole('button', { name: '搜尋', exact: true });
+
+  await expect(title).toHaveCSS('font-size', '40px');
+  await expect(title).toHaveCSS('font-weight', '700');
+  await expect(title).toHaveCSS('line-height', '56px');
+  await expect(title).toHaveCSS('letter-spacing', '2px');
+  await expect(title).toHaveCSS('color', 'rgb(9, 35, 64)');
+  await expect(description).toHaveCSS('font-size', '18px');
+  await expect(description).toHaveCSS('line-height', '28.8px');
+  await expect(description).toHaveCSS('letter-spacing', '0.5px');
+  await expect(description).toHaveCSS('color', 'rgb(9, 35, 64)');
+  await expect(search).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(title).toHaveCSS('font-size', '22px');
+  await expect(title).toHaveCSS('line-height', '30.8px');
+  await expect(title).toHaveCSS('letter-spacing', '-0.5px');
+  await expect(description).toHaveCSS('font-size', '16.5px');
+  await expect(description).toHaveCSS('line-height', '26.4px');
+  await expect(description).toHaveCSS('letter-spacing', 'normal');
+});
+
+for (const path of [
+  '/agents.html', '/dept-trial-evaluations.html', '/dept.html', '/edata-console.html',
+  '/eddata-console.html', '/group-access-requests.html', '/groups.html', '/index.html',
+  '/insights.html', '/marking.html', '/material-library.html', '/materials.html',
+  '/records-console.html', '/roster.html', '/student.html', '/subscriptions.html',
+  '/tags.html', '/tool-form.html', '/trial-invites.html', '/usage-report.html',
+  '/vendor-data-console.html', '/vendor-portal.html', '/vetting.html'
+]) {
+  test(`${path}: application heading and description use the approved baseline`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    const title = page.locator('h1').first();
+    const description = page.locator('.page-head .ph-text > .sub, .wrap > .sub').first();
+
+    await expect(title).toHaveCSS('font-size', '40px');
+    await expect(title).toHaveCSS('font-weight', '700');
+    await expect(title).toHaveCSS('line-height', '56px');
+    await expect(title).toHaveCSS('color', 'rgb(9, 35, 64)');
+    await expect(description).toHaveCSS('font-size', '18px');
+    await expect(description).toHaveCSS('color', 'rgb(9, 35, 64)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 245, 249)');
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(title).toHaveCSS('font-size', '22px');
+    await expect(title).toHaveCSS('line-height', '30.8px');
+    await expect(description).toHaveCSS('font-size', '16.5px');
+    await expect(description).toHaveCSS('line-height', '26.4px');
+  });
+}
+
+test('chat keeps its image-based heading while using the shared colors', async ({ page }) => {
+  await page.goto('/chat.html');
+  await expect(page.locator('.hero-chat h1')).toHaveCSS('line-height', '0px');
+  await expect(page.locator('.hero-chat h1 img')).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 245, 249)');
+});
 
 test('subscription badges retain their existing line height', async ({ page }) => {
   await page.goto('/agents.html');

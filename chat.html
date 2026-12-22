@@ -337,8 +337,9 @@
   .sugg .s-card:nth-child(5) .cat{color:var(--ec-maroon);}
   .sugg .s-card:nth-child(4),.sugg .s-card:nth-child(5){grid-column:span 1;}
   .sugg-row2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 auto;}
-  .msg.ai .fitchip{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--ink-2);background:#f5f8fa;border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;}
-  .msg.ai .fitchip i{font-style:normal;color:var(--ec-green);font-weight:700;}
+  .msg.ai .fitchip,.tool-modal .fitchip{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--ink-2);background:#f5f8fa;border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;}
+  .msg.ai .fitchip i,.tool-modal .fitchip i{font-style:normal;color:var(--ec-green);font-weight:700;}
+  .tool-modal .fitchip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;}
   .msg.ai .gatebox{display:block;font-size:.7rem;color:#991b1b;background:#fff5f5;border:1px solid #f5c6c6;border-radius:9px;padding:8px 11px;margin-top:10px;line-height:1.6;}
   .msg.ai a{color:var(--ec-blue-dark);font-weight:700;}
 
@@ -357,9 +358,10 @@
 
   /* Tool detail modal — opens right on this page instead of navigating to
    * agents.html, so checking a recommended tool doesn't lose the conversation. */
-  .tool-overlay{position:fixed;inset:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:80;}
+  .tool-overlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:100;}
+  .tool-overlay::backdrop{background:transparent;}
   .tool-overlay.show{display:flex;}
-  .tool-modal{background:#fff;border-radius:20px;width:min(480px,92vw);padding:28px 28px 24px;position:relative;box-shadow:0 24px 60px rgba(20,30,40,.25);}
+  .tool-modal{background:#fff;border-radius:20px;width:min(480px,92vw);max-height:calc(100dvh - 24px);overflow-y:auto;padding:28px 28px 24px;position:relative;box-shadow:0 24px 60px rgba(20,30,40,.25);}
   .tool-modal .close{position:absolute;top:14px;right:16px;border:none;background:transparent;font-size:1.1rem;color:var(--ink-3);cursor:pointer;padding:6px;}
   .tool-modal .tm-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
   .tool-modal .tm-face{width:58px;height:58px;border-radius:50%;flex-shrink:0;font-size:1.7rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,white),color-mix(in srgb,var(--accent) 5%,white));border:2px solid color-mix(in srgb,var(--accent) 30%,white);}
@@ -524,7 +526,7 @@
   .toast{
     position:fixed;bottom:110px;left:50%;transform:translateX(-50%);
     background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;
-    opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;
+    opacity:0;pointer-events:none;transition:opacity .25s;z-index:101;
   }
   .toast.show{opacity:.94;}
 
@@ -532,6 +534,7 @@
 
   .viewer-chip{display:inline-flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border:1px solid #c4e5f5;border-radius:99px;padding:4px 10px;margin-top:14px;}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -547,7 +550,7 @@
       <div class="hero-chat" id="hero" style="margin-top:64px;">
         <div class="page-head">
           <div class="ph-text">
-            <h1><img src="HKedcity.svg" alt="香港教育城 HKedCity"></h1>
+            <h1 class="page-logo"><img src="HKedcity.svg" alt="香港教育城 HKedCity"></h1>
             <p>育人為本、素養為先、應用導向、智能向善</p>
           </div>
         </div>
@@ -817,9 +820,9 @@
 
 <div class="toast" id="toast"></div>
 
-<div class="tool-overlay" id="toolOverlay" onclick="if(event.target===this)closeToolModal()">
+<dialog class="tool-overlay" id="toolOverlay" aria-labelledby="tmName" aria-modal="true" onclick="if(event.target===this)closeToolModal()">
   <div class="tool-modal" id="toolModal" style="--accent:var(--ec-blue)">
-    <button class="close" onclick="closeToolModal()">✕</button>
+    <button class="close" aria-label="關閉" onclick="closeToolModal()">✕</button>
     <div class="tm-head">
       <div class="tm-face" id="tmFace">🤖</div>
       <div>
@@ -835,7 +838,7 @@
       <button class="secondary" onclick="closeToolModal()">關閉</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
 let mode = null;           // null | 'ask' | 'plan'
@@ -1060,10 +1063,26 @@ function openToolModal(key){
     use.textContent = '向學校申請訂閱';
     use.onclick = () => toast('訂閱申請已送交學校管理員');
   }
-  document.getElementById('toolOverlay').classList.add('show');
+  const overlay = document.getElementById('toolOverlay');
+  overlay.appendChild(document.getElementById('toast'));
+  overlay.classList.add('show');
+  overlay.showModal();
+  overlay.querySelector('.close').focus();
 }
-function closeToolModal(){ document.getElementById('toolOverlay').classList.remove('show'); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeToolModal(); });
+function closeToolModal(){
+  const overlay = document.getElementById('toolOverlay');
+  if(!overlay.open) return;
+  overlay.close();
+  overlay.classList.remove('show');
+  document.body.appendChild(document.getElementById('toast'));
+}
+document.getElementById('toolOverlay').addEventListener('cancel', e=>{ e.preventDefault(); closeToolModal(); });
+document.getElementById('toolOverlay').addEventListener('keydown', e=>{
+  if(e.key!=='Tab') return;
+  const controls = [...e.currentTarget.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length);
+  if(e.shiftKey && document.activeElement===controls[0]){ e.preventDefault(); controls[controls.length-1].focus(); }
+  else if(!e.shiftKey && document.activeElement===controls[controls.length-1]){ e.preventDefault(); controls[0].focus(); }
+});
 
 /* 故事 5：EdCity.ai 工具指引 — 核實的適配資料，不作採購推薦 */
 function askToolFit(){

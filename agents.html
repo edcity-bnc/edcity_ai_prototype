@@ -214,11 +214,12 @@
 
   /* ─── Modal ─── */
   .overlay{
-    position:fixed;inset:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:60;
+    position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,30,40,.4);display:none;align-items:center;justify-content:center;z-index:100;
   }
+  .overlay::backdrop{background:transparent;}
   .overlay.show{display:flex;}
   .modal{
-    background:#fff;border-radius:20px;width:min(480px,92vw);padding:28px 28px 24px;position:relative;
+    background:#fff;border-radius:10px;width:min(480px,92vw);padding:28px 28px 24px;position:relative;
     box-shadow:0 24px 60px rgba(20,30,40,.25);
   }
   .modal .close{
@@ -241,20 +242,13 @@
     border-radius:99px;padding:5px 12px;
   }
   .modal .actions{display:flex;gap:10px;}
-  .modal .primary{
-    flex:1;background:linear-gradient(120deg,var(--ec-blue),var(--ec-green));color:#fff;border:none;
-    border-radius:12px;padding:12px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;transition:filter .15s ease;}
-  .modal .primary:hover{filter:brightness(.93);}
-  .modal .secondary{
-    background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;
-    font-size:.85rem;color:var(--ink-2);cursor:pointer;font-family:inherit;
-  }
-  .modal .secondary:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
+  .modal .primary{flex:1;}
 
   footer.note{margin-top:44px;font-size:.68rem;color:var(--ink-3);text-align:center;}
   @media (max-width:900px){ .main{padding:18px;} }
 
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -332,9 +326,9 @@
 </main>
 
 <!-- ───────── Modal ───────── -->
-<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+<dialog class="overlay" id="overlay" aria-labelledby="mName" aria-modal="true" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modal" style="--accent:var(--ec-blue)">
-    <button class="close" onclick="closeModal()">✕</button>
+    <button class="close" aria-label="關閉" onclick="closeModal()">✕</button>
     <div class="m-head">
       <div class="m-face" id="mFace">🤖</div>
       <div>
@@ -345,11 +339,11 @@
     <p class="desc" id="mDesc">—</p>
     <div class="caps" id="mCaps"></div>
     <div class="actions">
-      <button class="primary" id="mUse">開始使用</button>
-      <button class="secondary" onclick="toastMini('預覽助手')">預覽</button>
+      <button class="btn primary" id="mUse">開始使用</button>
+      <button class="btn ghost secondary" onclick="toastMini('預覽助手')">預覽</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <div class="toast" id="toast" style="position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80;"></div>
 
@@ -587,7 +581,7 @@ function openVendorModal(idx){
     use.textContent = '向學校申請訂閱';
     use.onclick = () => toastMini('訂閱申請已送交學校管理員');
   }
-  document.getElementById('overlay').classList.add('show');
+  showModal();
 }
 function openModal(idx){
   const i = ITEMS[idx]; currentItem = i;
@@ -604,10 +598,35 @@ function openModal(idx){
     if(i.type==='agent'){ location.href='chat.html'; }
     else { toastMini('開啟「'+i.name+'」'); }
   };
-  document.getElementById('overlay').classList.add('show');
+  showModal();
 }
-function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+function showModal(){
+  const overlay = document.getElementById('overlay');
+  overlay.appendChild(document.getElementById('toast'));
+  overlay.classList.add('show');
+  overlay.showModal();
+  overlay.querySelector('.close').focus();
+}
+function closeModal(){
+  const overlay = document.getElementById('overlay');
+  if(!overlay.open) return;
+  overlay.close();
+  overlay.classList.remove('show');
+  document.body.appendChild(document.getElementById('toast'));
+}
+document.getElementById('overlay').addEventListener('cancel', e=>{ e.preventDefault(); closeModal(); });
+document.getElementById('overlay').addEventListener('keydown', e=>{
+  if(e.key!=='Tab') return;
+  const controls = [...e.currentTarget.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length);
+  if(e.shiftKey && document.activeElement===controls[0]){ e.preventDefault(); controls[controls.length-1].focus(); }
+  else if(!e.shiftKey && document.activeElement===controls[controls.length-1]){ e.preventDefault(); controls[0].focus(); }
+});
+document.addEventListener('keydown', e=>{
+  if((e.key==='Enter' || e.key===' ') && e.target.matches('.acard[role="button"]')){
+    e.preventDefault();
+    e.target.click();
+  }
+});
 document.getElementById('libSearch').addEventListener('input', render);
 
 let toastTimer;

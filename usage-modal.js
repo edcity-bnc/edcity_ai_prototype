@@ -3,10 +3,11 @@
 (function(){
 
 const CSS = `
-.um-overlay{position:fixed;inset:0;background:rgba(20,30,40,.45);display:none;align-items:center;justify-content:center;z-index:100;}
+.um-overlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,30,40,.45);display:none;align-items:center;justify-content:center;z-index:100;}
+.um-overlay::backdrop{background:transparent;}
 .um-overlay.show{display:flex;}
 .um-modal{
-  background:#fff;border-radius:20px;width:min(880px,94vw);max-height:88vh;display:flex;overflow:hidden;
+  background:#fff;border-radius:10px;width:min(880px,94vw);max-height:88vh;display:flex;overflow:hidden;
   box-shadow:0 28px 70px rgba(20,30,40,.3);position:relative;
   font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;color:var(--ink,#1e2a35);
 }
@@ -67,7 +68,7 @@ const CSS = `
   font-family:inherit;outline:none;text-transform:uppercase;letter-spacing:.06em;
 }
 .um-redeem input:focus{border-color:var(--ec-blue,#008BD1);}
-.um-switch{width:38px;height:21px;border-radius:99px;background:#d6dee5;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.um-switch{width:38px;height:21px;padding:0;border:0;border-radius:99px;background:#d6dee5;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s;}
 .um-switch::after{content:"";position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
 .um-switch.on{background:var(--ec-green,#00AC6C);}
 .um-switch.on::after{left:19px;}
@@ -79,11 +80,23 @@ const CSS = `
 .um-stub{padding:40px 0;text-align:center;color:var(--ink-3,#8a97a3);font-size:.84rem;}
 .sidebar .user{cursor:pointer;}
 .sidebar .user:hover{background:#f7fafc;}
+@media(max-width:600px){
+  .um-modal{width:calc(100% - 24px);max-height:90vh;flex-direction:column;border-radius:10px;}
+  .um-nav{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-right:0;border-bottom:1px solid var(--line,#e6ebf0);padding:12px 48px 12px 12px;}
+  .um-nav h6{display:none;}
+  .um-nav button{width:100%;min-width:0;padding:8px 6px;font-size:.76rem;white-space:nowrap;margin:0;}
+  .um-body{min-height:0;padding:20px 16px;}
+  .um-body h2{flex-wrap:wrap;}
+  .um-row{flex-wrap:wrap;gap:8px;}
+  .um-row .lbl{width:100%;}
+  .um-card .t,.um-redeem{min-width:0;}
+  .um-redeem input{min-width:0;}
+}
 `;
 
 const HTML = `
-<div class="um-modal" role="dialog" aria-label="用量與代幣">
-  <button class="um-close" onclick="closeUsage()">✕</button>
+<div class="um-modal">
+  <button class="um-close" aria-label="關閉" onclick="closeUsage()">✕</button>
   <nav class="um-nav">
     <h6>設定</h6>
     <button data-p="general" onclick="umPane(this)">⚙️ 一般</button>
@@ -143,7 +156,7 @@ const HTML = `
           </div>
           <div class="um-card">
             <div class="t"><b>自動增配</b><small>餘額低於 10% 時，自動向學校配額申請補充。</small></div>
-            <div class="um-switch" id="umAuto" role="switch" aria-checked="false" onclick="umAutoToggle()"></div>
+            <button class="um-switch" id="umAuto" type="button" role="switch" aria-label="自動增配" aria-checked="false" onclick="umAutoToggle()"></button>
           </div>
         </div>
       </div>
@@ -168,11 +181,21 @@ function refreshTokens(){
   document.getElementById('umTokenPct').textContent = '餘 ' + pct + '%';
 }
 
-window.openUsage = function(){
-  document.getElementById('umOverlay').classList.add('show');
+let usageOpener;
+window.openUsage = function(opener){
+  const overlay = document.getElementById('umOverlay');
+  if(overlay.open) return;
+  usageOpener = opener instanceof HTMLElement ? opener : document.activeElement;
+  overlay.classList.add('show');
+  overlay.showModal();
+  overlay.querySelector('.um-close').focus();
 };
 window.closeUsage = function(){
-  document.getElementById('umOverlay').classList.remove('show');
+  const overlay = document.getElementById('umOverlay');
+  if(!overlay.open) return;
+  overlay.close();
+  overlay.classList.remove('show');
+  if(usageOpener && usageOpener.isConnected) usageOpener.focus();
 };
 window.umPane = function(btn){
   document.querySelectorAll('.um-nav button').forEach(b=>b.classList.remove('on'));
@@ -219,18 +242,25 @@ function init(){
   style.textContent = CSS;
   document.head.appendChild(style);
 
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.className = 'um-overlay';
   overlay.id = 'umOverlay';
+  overlay.setAttribute('aria-label','用量與代幣');
+  overlay.setAttribute('aria-modal','true');
   overlay.innerHTML = HTML;
   overlay.addEventListener('click', e=>{ if(e.target===overlay) closeUsage(); });
+  overlay.addEventListener('cancel', e=>{ e.preventDefault(); closeUsage(); });
+  overlay.addEventListener('keydown', e=>{
+    if(e.key!=='Tab') return;
+    const controls = [...overlay.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(el=>el.getClientRects().length);
+    if(e.shiftKey && document.activeElement===controls[0]){ e.preventDefault(); controls[controls.length-1].focus(); }
+    else if(!e.shiftKey && document.activeElement===controls[controls.length-1]){ e.preventDefault(); controls[0].focus(); }
+  });
   document.body.appendChild(overlay);
 
   const toast = document.createElement('div');
   toast.className = 'um-toast'; toast.id = 'umToast';
-  document.body.appendChild(toast);
-
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeUsage(); });
+  overlay.appendChild(toast);
 
   const user = document.querySelector('.sidebar .user, .ps-sidebar .ps-user');
   if(user){

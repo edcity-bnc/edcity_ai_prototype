@@ -91,6 +91,7 @@
   .search{flex:1;min-width:180px;max-width:280px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:.8rem;font-family:inherit;outline:none;background:#fff;}
   .search:focus{border-color:var(--ec-blue);}
 
+  .table-scroll{overflow-x:auto;border-radius:14px;}
   table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
   th,td{text-align:left;padding:12px 16px;font-size:.8rem;border-bottom:1px solid var(--line);vertical-align:top;}
   th{font-size:.68rem;letter-spacing:normal;color:var(--ink-3);font-weight:600;background:#fafcfd;}
@@ -123,6 +124,7 @@
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
   @media (max-width:900px){.main{padding:18px;}}
 </style>
+<link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -169,10 +171,12 @@
     <div class="up-note">上載後的教材會標示為「我上載的」，可交給「教材檢視」檢查，或直接在課堂使用。</div>
   </section>
 
+  <div class="table-scroll" role="region" aria-label="教材清單" tabindex="0">
   <table>
     <thead><tr><th>教材名稱</th><th>類型</th><th>使用情況</th><th>建立日期</th><th>操作</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table>
+  </div>
 
   <div class="link-note" style="display:none;">🔗 <b>與其他畫面的連結：</b>「支援組工作紙 v2」正是<a href="insights.html" style="color:inherit;">學習紀錄庫</a>因果卡片中提到的那一份；按「重新開啟」會回到教材檢視對應的用例，帶著同一份教材繼續編輯。</div>
 </main>

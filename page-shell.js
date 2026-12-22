@@ -4,7 +4,7 @@
     {label:'教學工具', items:[
       {href:'chat.html', label:'EdCity.ai', icon:'chat'},
       {href:'index.html', label:'教學工具箱', icon:'grid'},
-      {href:'agents.html', label:'EdMarket 應用程式', icon:'bot'},
+      {href:'agents.html', label:'EdMarket 應用程式', mobileLabel:'EdMarket', icon:'bot'},
       {href:'material-library.html', label:'校本教材庫', icon:'library'},
       {href:'trial-invites.html', label:'試用邀請', feature:'toolTrial', icon:'flask'}
     ]},
@@ -71,11 +71,74 @@
     });
   }
 
-  function navItem(item, active){
+  function navItem(item, active, mobile){
     const enabled = !item.feature || typeof featureOn !== 'function' || featureOn(item.feature);
     return '<a href="'+item.href+'" class="'+(item.href===active?'active':'')+'"'+
+      ' aria-label="'+item.label+'" title="'+item.label+'"'+(item.href===active?' aria-current="page"':'')+
       (item.feature?' data-feature="'+item.feature+'" data-enabled="'+enabled+'"':'')+'>'+
-      '<span class="ps-ic">'+ICONS[item.icon]+'</span>'+item.label+'</a>';
+      '<span class="ps-ic" aria-hidden="true">'+ICONS[item.icon]+'</span><span class="ps-link-label">'+(mobile && item.mobileLabel || item.label)+'</span></a>';
+  }
+
+  function addTeacherNavigation(sidebar, active, utilities){
+    const collapse=document.createElement('button');
+    collapse.type='button';
+    collapse.className='ps-collapse';
+    collapse.setAttribute('aria-label','收合側邊欄');
+    collapse.setAttribute('aria-expanded','true');
+    collapse.innerHTML=ICONS.arrow;
+    sidebar.insertBefore(collapse,sidebar.querySelector('.ps-user'));
+    collapse.addEventListener('click',()=>{
+      const collapsed=sidebar.classList.toggle('is-collapsed');
+      collapse.setAttribute('aria-expanded',String(!collapsed));
+      collapse.setAttribute('aria-label',collapsed?'展開側邊欄':'收合側邊欄');
+    });
+
+    const mobile=document.createElement('div');
+    mobile.className='ps-mobile';
+    const otherItems=TEACHER_NAV[0].items.slice(4);
+    const ideas=TEACHER_NAV[1];
+    mobile.innerHTML=
+      '<nav class="ps-mobile-more" aria-label="其他導覽" id="ps-mobile-more" hidden>'+
+        otherItems.map(item=>navItem(item,active)).join('')+
+        '<div class="ps-mobile-group-label">Ideas Lab</div>'+
+        ideas.items.map(item=>navItem(item,active)).join('')+
+        (utilities.includes('usageModal')?'<button class="ps-mobile-user" type="button" disabled>用量與代幣</button>':'')+
+      '</nav>'+
+      '<nav class="ps-mobile-bar" aria-label="流動版導覽">'+
+        TEACHER_NAV[0].items.slice(0,4).map(item=>navItem(item,active,true)).join('')+
+        '<button class="ps-more-button'+(otherItems.concat(ideas.items).some(item=>item.href===active)?' active':'')+'" type="button" aria-label="更多" aria-controls="ps-mobile-more" aria-expanded="false">'+
+          '<span class="ps-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span><span>更多</span>'+
+        '</button>'+
+      '</nav>';
+    document.body.appendChild(mobile);
+
+    const menu=mobile.querySelector('.ps-mobile-more');
+    const more=mobile.querySelector('.ps-more-button');
+    function setMore(open){
+      menu.hidden=!open;
+      more.setAttribute('aria-expanded',String(open));
+    }
+    more.addEventListener('click',()=>setMore(menu.hidden));
+    document.addEventListener('click',event=>{
+      if(!menu.hidden && !mobile.contains(event.target)) setMore(false);
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && !menu.hidden){
+        setMore(false);
+        more.focus();
+      }
+    });
+    window.matchMedia('(max-width:900px)').addEventListener('change',event=>{
+      if(!event.matches) setMore(false);
+    });
+    const mobileUser=mobile.querySelector('.ps-mobile-user');
+    if(mobileUser){
+      mobileUser.addEventListener('click',()=>{
+        setMore(false);
+        window.openUsage(more);
+      });
+    }
+    return mobileUser;
   }
 
   function mount(config){
@@ -101,7 +164,7 @@
     }else{
       sidebar.className=role==='teacher'?'ps-sidebar':'ps-sidebar ps-role-sidebar';
       const userTag=utilities.includes('usageModal')?'button':'div';
-      const userAttributes=userTag==='button'?' type="button" disabled':'';
+      const userAttributes=userTag==='button'?' type="button" aria-label="用量與代幣" disabled':'';
       sidebar.innerHTML=
       '<div class="ps-logo">'+
         '<img src="edcity_logo.svg" alt="香港教育城 EdCity">'+
@@ -109,7 +172,7 @@
         '<div class="ps-viewer-chip">'+preset.viewer+'</div>'+
       '</div>'+
       '<nav class="ps-nav">'+preset.nav.map(group=>
-        '<div class="ps-nav-group'+(group.ideas?' ideas':'')+'">'+
+        '<div class="ps-nav-group'+(group.ideas?' ideas':'')+'" role="group" aria-label="'+group.label+'">'+
           '<h6>'+(group.ideas?'<svg class="ps-lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.2 14h9.6"/></svg>':'')+group.label+'</h6>'+
           group.items.map(item=>navItem(item,active)).join('')+
         '</div>'
@@ -124,10 +187,16 @@
     if(main) document.body.insertBefore(sidebar,main);
     else document.body.insertBefore(sidebar,document.body.firstChild);
 
+    const mobileUser=role==='teacher'?addTeacherNavigation(sidebar,active,utilities):null;
     if(utilities.includes('usageModal')){
       loadScript('usage-modal.js').then(()=>{
         const user=sidebar.querySelector('button.ps-user');
         if(user) user.disabled=false;
+        if(mobileUser) mobileUser.disabled=false;
+        document.querySelectorAll('button[data-usage-trigger]').forEach(button=>{
+          button.addEventListener('click',()=>window.openUsage(button));
+          button.disabled=false;
+        });
       }).catch(error=>console.error(error));
     }
     if(utilities.includes('demoNav')){

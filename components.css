@@ -19,6 +19,27 @@
 .pill:not(.on):hover{border-color:var(--ec-blue);}
 .pill.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;font-weight:600;}
 
-.btn{border:none;border-radius:10px;padding:9px 16px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;background:var(--ec-blue);color:#fff;transition:background .15s ease;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border:1px solid transparent;border-radius:8px;padding:6px 11px;font-size:14px;line-height:22px;font-weight:600;cursor:pointer;font-family:inherit;background:var(--ec-blue);color:#fff;transition:background .15s ease;}
 .btn:not(.ghost):hover{background:var(--ec-blue-dark);}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2);font-weight:600;}
+
+/* Class selector, shared by teacher class pages. */
+.class-dd{position:relative;}
+.class-btn{display:flex;align-items:center;gap:8px;min-height:36px;background:#fff;border:1px solid var(--ink-3);border-radius:8px;padding:8px 10px;font-size:.82rem;cursor:pointer;font-family:inherit;color:var(--ink);}
+.class-btn b{color:var(--ec-blue-dark);}
+.class-btn .car{font-size:.7rem;color:var(--ink-3);margin-left:2px;}
+.class-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(20,30,40,.14);width:250px;max-width:calc(100vw - 24px);padding:6px;display:none;z-index:40;}
+.class-menu.show{display:block;}
+.class-opt{display:flex;flex-direction:column;gap:2px;width:100%;padding:9px 12px;border:0;background:transparent;text-align:left;font-family:inherit;border-radius:6px;cursor:pointer;font-size:.8rem;color:var(--ink-2);}
+.class-opt:hover{background:#f2f6f9;}
+.class-opt.on{background:#e6f4fb;color:var(--ec-blue-dark);font-weight:600;}
+.class-opt small{font-size:.68rem;color:var(--ink-3);font-weight:400;}
+
+/* Line tabs retain their page-specific accent and counter colors. */
+.shared-tabs{display:flex;gap:22px;margin:16px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.shared-tabs .tab-btn{display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;padding:8px;font-size:14px;line-height:22px;font-weight:600;color:var(--ink-3);cursor:pointer;font-family:inherit;}
+.shared-tabs .tab-btn.active{color:var(--tab-accent,var(--ec-blue-dark));border-bottom-color:var(--tab-accent,var(--ec-blue-dark));}
+.shared-tabs .tab-count{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;}
+
+/* Status chips share shape while each page retains its semantic colors. */
+.ichip,.rchip{display:inline-flex;align-items:center;gap:4px;min-height:20px;padding:2px 8px;border-radius:99px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;}
