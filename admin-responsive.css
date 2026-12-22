@@ -1,0 +1,42 @@
+.admin-mobile-nav{display:none;}
+.admin-table-scroll{max-width:100%;overflow-x:auto;}
+.admin-table-scroll:focus-visible{outline:2px solid var(--ec-blue-dark);outline-offset:2px;}
+
+@media (max-width:900px){
+  body.admin-responsive{flex-direction:column;}
+  body.admin-responsive > .sys-sidebar,
+  body.admin-responsive > .ps-admin-sidebar{display:none;}
+  .admin-mobile-nav{display:block;color:#fff;}
+  .admin-mobile-nav summary{padding:12px 18px;font-size:.8rem;font-weight:700;cursor:pointer;}
+  .admin-mobile-nav summary:focus-visible,
+  .admin-mobile-nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px;}
+  .admin-mobile-nav nav{padding:0 10px 10px;}
+  .admin-mobile-nav nav h6{padding:10px 10px 6px;font-size:.62rem;color:#c3b6ee;}
+  .admin-mobile-nav nav a{display:block;padding:9px 10px;border-radius:8px;color:#fff;text-decoration:none;font-size:.8rem;}
+  .admin-mobile-nav nav a.active{background:rgba(255,255,255,.14);font-weight:700;}
+  .admin-mobile-nav nav a:hover{background:rgba(255,255,255,.08);}
+  .admin-responsive .topbar{padding:12px 18px;flex-wrap:wrap;}
+  .admin-responsive .topbar img{max-width:100%;height:auto;max-height:28px;}
+  .admin-responsive .topbar .sys{flex:1 1 140px;min-width:0;}
+  .admin-responsive .topbar .who{margin-left:0;}
+  .admin-responsive .page-head .ph-text{min-width:0;}
+  .admin-responsive .wrap{padding:28px 18px 80px;}
+  .admin-responsive .summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));}
+  .admin-responsive .plan-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));}
+  .admin-responsive .cmp-row{grid-template-columns:minmax(0,1fr) 60px;}
+  .admin-responsive .cmp-label{grid-column:1/-1;}
+  .admin-table-scroll table{min-width:620px;}
+}
+
+@media (max-width:600px){
+  .admin-responsive .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  .admin-responsive .topbar .who{justify-self:start;flex-direction:row-reverse;text-align:left;}
+  .admin-responsive .topbar .who small{text-align:left;}
+}
+
+@media (min-width:601px) and (max-width:760px){
+  .admin-responsive .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo who" "sys sys";gap:12px;}
+  .admin-responsive .topbar img{grid-area:logo;}
+  .admin-responsive .topbar .sys{grid-area:sys;}
+  .admin-responsive .topbar .who{grid-area:who;}
+}

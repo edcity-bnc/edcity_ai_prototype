@@ -89,6 +89,92 @@ test('school admin can return to the teacher workspace', async ({ page }) => {
   await expect(page).toHaveURL(/\/index\.html$/);
 });
 
+for (const path of ['/subscriptions.html', '/usage-report.html', '/eddata-console.html', '/roster.html']) {
+  test(`${path}: mobile header aligns system and user details`, async ({ page }) => {
+    await page.goto(path);
+    for (const width of [320, 375, 600]) {
+      await page.setViewportSize({ width, height: 900 });
+      const positions = await page.locator('.topbar').evaluate(header => {
+        const logo = header.querySelector('img').getBoundingClientRect();
+        const system = header.querySelector('.sys').getBoundingClientRect();
+        const user = header.querySelector('.who').getBoundingClientRect();
+        const avatar = header.querySelector('.avatar').getBoundingClientRect();
+        const userText = header.querySelector('.who > span:not(.avatar)').getBoundingClientRect();
+        return { logo, system, user, avatar, userText };
+      });
+      expect(Math.abs(positions.logo.left - positions.system.left)).toBeLessThan(1);
+      expect(Math.abs(positions.logo.left - positions.user.left)).toBeLessThan(1);
+      expect(positions.system.top).toBeGreaterThanOrEqual(positions.logo.bottom);
+      expect(positions.user.top).toBeGreaterThanOrEqual(positions.system.bottom);
+      expect(positions.avatar.right).toBeLessThanOrEqual(positions.userText.left);
+    }
+    for (const width of [601, 700, 760]) {
+      await page.setViewportSize({ width, height: 900 });
+      const positions = await page.locator('.topbar').evaluate(header => ({
+        logo: header.querySelector('img').getBoundingClientRect(),
+        system: header.querySelector('.sys').getBoundingClientRect(),
+        user: header.querySelector('.who').getBoundingClientRect()
+      }));
+      expect(positions.system.top).toBeGreaterThanOrEqual(Math.max(positions.logo.bottom, positions.user.bottom));
+      expect(positions.logo.right).toBeLessThanOrEqual(positions.user.left);
+    }
+  });
+
+  test(`${path}: school admin navigation and content fit mobile widths`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto(path);
+    const menu = page.locator('.admin-mobile-nav');
+    await menu.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const nav = menu.getByRole('navigation', { name: '學校行政導覽' });
+    await expect(nav.getByRole('link').first()).toBeVisible();
+    await expect(nav.getByRole('link', { name: /返回 EdCity/ })).toBeVisible();
+    const sidebar = page.locator('body > .sys-sidebar, body > .ps-admin-sidebar');
+    expect(await nav.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
+      .toEqual(await sidebar.locator('nav a, .sys-sidebar-foot a, .ps-admin-foot a')
+        .evaluateAll(links => links.map(link => link.getAttribute('href'))));
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const tabs = page.locator('[data-tab]:visible');
+      const count = await tabs.count();
+      for (let i = 0; i < Math.max(count, 1); i++) {
+        if (count) await tabs.nth(i).click();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      if (width > 900) {
+        await expect(menu).toBeHidden();
+        await expect(sidebar).toBeVisible();
+      }
+    }
+  });
+}
+
+test('school admin tables remain keyboard-scrollable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/subscriptions.html');
+  await page.getByRole('button', { name: '現有訂閱' }).click();
+  const subscriptions = page.getByRole('region', { name: '現有訂閱清單' });
+  await subscriptions.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => subscriptions.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.goto('/roster.html');
+  const teachers = page.getByRole('region', { name: '教師名冊清單' });
+  await teachers.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => teachers.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: /批量編班/ }).click();
+  await page.getByRole('button', { name: '載入示範資料' }).click();
+  await page.getByRole('button', { name: '解析並預覽' }).click();
+  const preview = page.getByRole('region', { name: '批量編班預覽' });
+  await expect(preview).toBeVisible();
+  await preview.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => preview.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 for (const path of ['/agents.html', '/material-library.html', '/trial-invites.html']) {
   test(`${path}: shared sidebar selects the current page`, async ({ page }) => {
     await page.goto(path);

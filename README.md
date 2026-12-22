@@ -52,7 +52,9 @@ and both Ideas Lab pages. Its desktop sidebar can be collapsed; at 900px and
 below, a bottom bar provides four shortcuts and a More menu containing the
 remaining destinations and usage action. The layout and colors are a manual
 Figma snapshot, with the More menu added to accommodate the prototype's links.
-Role-specific pages still use their own sidebars.
+Role-specific pages still use their own sidebars. Subscription management, usage
+reports, EdData and the roster use a compact school-admin navigation menu on
+narrow screens. Their wide tables scroll in labelled, keyboard-accessible regions.
 
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
