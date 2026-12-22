@@ -20,7 +20,7 @@
 .pill.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;font-weight:600;}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border:1px solid transparent;border-radius:8px;padding:6px 11px;font-size:14px;line-height:22px;font-weight:600;cursor:pointer;font-family:inherit;background:var(--ec-blue);color:#fff;transition:background .15s ease;}
-.btn:not(.ghost):hover{background:var(--ec-blue-dark);}
+.btn:not(.ghost):not(:disabled):hover{background-image:linear-gradient(rgb(0 0 0 / 25%),rgb(0 0 0 / 25%));}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2);font-weight:600;}
 
 /* Class selector, shared by teacher class pages. */

@@ -67,8 +67,9 @@ selected button. Use `.btn` for the existing primary button and `.btn.ghost`
 for its secondary variant. These styles use the page's `--line`, `--ink-2`,
 `--ec-blue`, and `--ec-blue-dark` color variables. Page-specific behavior
 remains in each page; the Ideas Lab material-source and learning-record group
-filters use the shared small pill. The button dimensions and colors are a manual Figma
-snapshot; the prototype does not import the React design-system package.
+filters use the shared small pill. The primary button's hover state uses the
+Figma on-light 25% black state layer. Button dimensions and colors are a manual
+Figma snapshot; the prototype does not import the React design-system package.
 
 The class selectors on groups, insights, access requests and trial invitations
 share styles in `components.css` and interaction in `class-switcher.js`. Each

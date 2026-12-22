@@ -80,6 +80,26 @@ test('shared buttons preserve the grouping action', async ({ page }) => {
   await expect(page.locator('#toast')).toBeVisible();
 });
 
+for (const width of [375, 1440]) {
+  test(`shared primary button uses the Figma hover layer at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/subscriptions.html');
+    const primary = page.locator('#grantBtn');
+    const ghost = page.locator('#detailBtn');
+    const disabled = page.locator('#deptTrialCard .btn:disabled');
+
+    await expect(primary).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+    await expect(primary).toHaveCSS('background-image', 'none');
+    await primary.hover();
+    await expect(primary).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+    await expect(primary).toHaveCSS('background-image', 'linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25))');
+    await ghost.hover();
+    await expect(ghost).toHaveCSS('background-image', 'none');
+    await disabled.hover();
+    await expect(disabled).toHaveCSS('background-image', 'none');
+  });
+}
+
 test('shared ghost buttons preserve subscription details', async ({ page }) => {
   await page.goto('/subscriptions.html');
   await page.locator('#detailBtn').click();
