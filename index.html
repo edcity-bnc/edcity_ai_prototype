@@ -170,12 +170,14 @@
   .coming-soon p{font-size:.82rem;color:var(--ink-2);max-width:30em;margin:0 auto;line-height:1.7;}
 
   /* ─── Grid + cards ─── */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;}
   .card{
+    display:block;color:inherit;text-decoration:none;
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:18px 18px 18px 22px;position:relative;cursor:pointer;
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
+  .card:focus-visible{outline:3px solid var(--ec-blue);outline-offset:3px;}
   .card::before{
     content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:99px;
     background:var(--accent,var(--ec-blue));
@@ -233,6 +235,7 @@
   .card h3{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .card .en{font-size:.68rem;color:var(--ink-3);font-weight:500;display:block;margin-top:2px;}
   .card p{font-size:.8rem;color:var(--ink-2);margin-top:10px;line-height:1.55;}
+  .card .external-note{display:block;font-size:.7rem;font-weight:600;color:var(--ec-blue-dark);margin-top:12px;}
   .badge-new{
     font-size:.58rem;font-weight:700;color:#fff;background:var(--ec-purple);
     padding:2px 7px;border-radius:99px;letter-spacing:.06em;
@@ -278,7 +281,7 @@
     <div class="page-head shared-page-head">
       <div class="ph-text">
         <h1 class="type-page-title"><em>教學工具箱</em></h1>
-        <p class="sub type-page-description">為你而設的備課、評估和教學小幫手。<br>只需先選科目，再按學段挑選合適工具，就可以在數分鐘內完成日常教學準備。</p>
+        <p class="sub type-page-description">為你而設的備課、評估和教學小幫手。<br>只需先選科目，再按學段瀏覽工具，輕鬆找到教學所需。</p>
       </div>
     </div>
 
@@ -342,7 +345,7 @@ const IC = {
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>'
 };
 
-/* levels: 'both' | 'primary' | 'secondary'
+/* levels: 'both' | 'primary' | 'secondary' | 'unspecified'
  * subject: 'chi' | 'sci' | 'maths' | 'eng' — which subject's catalog a tool
  *   belongs to. Entries without it default to 'chi' (see applyFilters), since
  *   this catalog was Chinese-only before 科學 gained its first live tool and
@@ -354,9 +357,9 @@ const TOOLS = [
   /* STAR, EMM and OQB are real, existing EdCity/EDB services (not AI, not
    * built in this prototype) — `link` points to their actual live sites
    * with target:'_blank' so this prototype tab stays open. They lead the
-   * catalog, and are tagged recommended, because unlike everything below
-   * them they are available to teachers today rather than being concept
-   * previews. Facts checked 2026-07-30 / EMM 2026-08-03:
+   * catalog, and are tagged recommended, because they are available to
+   * teachers today rather than being concept previews.
+   * Facts checked 2026-07-30 / EMM 2026-08-03:
    *   STAR — P1–S3 中文／英文／數學 (spans primary + junior secondary)
    *   EMM  — EDB 教育多媒體, video library across all KLAs, free to use
    *   OQB  — HKDSE past-paper based, secondary-only
@@ -415,7 +418,28 @@ const TOOLS = [
    * with primary and secondary levels selectable. No public URL captured, so
    * this stays on the tool-form.html concept preview like the rest. */
   {name:'SciAi 科學教育 AI 教學助理', en:'EDB Science Department AI', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'doc', isNew:true, subject:'sci',
-   desc:'由教育局科學教育組開發的教學助理工具，涵蓋教學進度安排、教案設計、科學知識樹、課業及評估設計、評量表、紙筆評估、課堂提問模擬以及課程銜接。小學及中學均適用。'}
+   desc:'由教育局科學教育組開發的教學助理工具，涵蓋教學進度安排、教案設計、科學知識樹、課業及評估設計、評量表、紙筆評估、課堂提問模擬以及課程銜接。小學及中學均適用。'},
+  {name:'Figure Lab', en:'即時繪圖與課堂數據共用', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'slides', subject:'sci', external:true,
+   link:'https://enzyme-workshop-figurelab-groupsync.netlify.app/',
+   desc:'即時繪製圖表，並整合全班的實驗數據。'},
+  {name:'Catalase Lab', en:'過氧化氫酶實驗', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'quiz', subject:'sci', external:true,
+   link:'https://enzyme-workshop-catalase-kennedy.netlify.app/',
+   desc:'透過不同數據表徵，連繫科學概念。'},
+  {name:'Amylase Lab', en:'澱粉酶模擬實驗', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'quiz', subject:'sci', external:true,
+   link:'https://enzyme-workshop-amylaselab.netlify.app/',
+   desc:'利用模擬實驗探索澱粉酶。'},
+  {name:'Remix Amylase Lab', en:'澱粉酶自主學習平台', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'book', subject:'sci', external:true,
+   link:'https://enzyme-workshop-remix-amylaselab.netlify.app/',
+   desc:'以自主學習方式探索澱粉酶。'},
+  {name:'Pancreatic Protease Investigation', en:'胰臟蛋白酶探究', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'read', subject:'sci', external:true,
+   link:'https://script.google.com/macros/s/AKfycbzpBwrLJBWYZhXzxR_Q4lo31lC3swnmVjZQu4O1BP68OHVwfF7b9kD1iT0Me0Dnu4GT/exec',
+   desc:'促進實驗中的實證推理；第 1 組的活動可能需要輸入 PIN。'},
+  {name:'Experimental Design 資源', en:'實驗設計引導學習', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'doc', subject:'sci', external:true,
+   link:'https://drive.google.com/drive/folders/1PG3va5LuD8lKjqJOmlhoGuZMEOvcbuv7',
+   desc:'開啟實驗設計的引導學習資源資料夾。'},
+  {name:'Poster Studio', en:'個人化資訊圖表', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'slides', subject:'sci', external:true,
+   link:'https://enzyme-workshop-poster-studio.netlify.app/',
+   desc:'製作實驗設計相關的個人化資訊圖表。'}
 ];
 
 let level = 'primary';
@@ -445,6 +469,7 @@ function setCat(btn){
 function levelBadge(t){
   if(t.level==='primary') return '<span class="badge-level p-only">小學</span>';
   if(t.level==='secondary') return '<span class="badge-level s-only">中學</span>';
+  if(t.level==='unspecified') return '<span class="badge-level">學段未註明</span>';
   return '<span class="badge-level">小·中</span>';
 }
 /* Recommended shelf — a curated highlight above the filterable catalog.
@@ -482,7 +507,7 @@ function applyFilters(){
   }
   cs.style.display = 'none';
   const shown = forSubject.filter(t =>
-    (t.level==='both' || t.level===level) &&
+    (t.level==='both' || t.level==='unspecified' || t.level===level) &&
     (cat==='all' || t.cat===cat) &&
     (!q || t.name.toLowerCase().includes(q) || t.en.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
   );
@@ -493,7 +518,9 @@ function applyFilters(){
    * not a different set of tools. */
   shown.sort((a,b) => (b.recommended?1:0) - (a.recommended?1:0));
   grid.innerHTML = shown.map(t => `
-    <div class="card" style="--accent:${t.color}" tabindex="0" role="button" aria-label="${t.name}" onclick="${t.link ? (t.target==='_blank' ? `window.open('${t.link}','_blank')` : `location.href='${t.link}'`) : `location.href='tool-form.html?n='+encodeURIComponent('${t.name}')+'&d='+encodeURIComponent('${t.desc}')`}">
+    ${t.external
+      ? `<a class="card" style="--accent:${t.color}" href="${t.link}" target="_blank" rel="noopener noreferrer">`
+      : `<div class="card" style="--accent:${t.color}" tabindex="0" role="button" aria-label="${t.name}" onclick="${t.link ? (t.target==='_blank' ? `window.open('${t.link}','_blank')` : `location.href='${t.link}'`) : `location.href='tool-form.html?n='+encodeURIComponent('${t.name}')+'&d='+encodeURIComponent('${t.desc}')`}">`}
       <div class="top">
         <div class="tile">${IC[t.icon]}</div>
         <div class="ttl">
@@ -505,10 +532,11 @@ function applyFilters(){
         </div>
       </div>
       <p>${t.desc}</p>
-    </div>`).join('');
+      ${t.external ? '<span class="external-note">另開新分頁 ↗</span>' : ''}
+    </${t.external ? 'a' : 'div'}>`).join('');
   document.getElementById('empty').style.display = shown.length ? 'none' : 'block';
   document.getElementById('resultCount').textContent =
-    `顯示 ${shown.length} 個工具 · ${level==='primary'?'小學':'中學'}適用`;
+    `顯示 ${shown.length} 個工具 · ${level==='primary'?'小學':'中學'}${shown.some(t=>t.level==='unspecified')?'篩選 · 部分工具學段未註明':'適用'}`;
 }
 document.getElementById('searchInput').addEventListener('input', applyFilters);
 applyFilters();

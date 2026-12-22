@@ -47,6 +47,64 @@ test('toolbox pills still filter the tools', async ({ page }) => {
   await expect(page.getByRole('button', { name: '教案生成器' })).toHaveCount(0);
 });
 
+test('science toolbox offers the real resources at either level without claiming suitability', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.getByRole('button', { name: '科學', exact: true }).click();
+  const resources = [
+    ['Figure Lab', 'https://enzyme-workshop-figurelab-groupsync.netlify.app/'],
+    ['Catalase Lab', 'https://enzyme-workshop-catalase-kennedy.netlify.app/'],
+    ['Amylase Lab', 'https://enzyme-workshop-amylaselab.netlify.app/'],
+    ['Remix Amylase Lab', 'https://enzyme-workshop-remix-amylaselab.netlify.app/'],
+    ['Pancreatic Protease Investigation', 'https://script.google.com/macros/s/AKfycbzpBwrLJBWYZhXzxR_Q4lo31lC3swnmVjZQu4O1BP68OHVwfF7b9kD1iT0Me0Dnu4GT/exec'],
+    ['Experimental Design 資源', 'https://drive.google.com/drive/folders/1PG3va5LuD8lKjqJOmlhoGuZMEOvcbuv7'],
+    ['Poster Studio', 'https://enzyme-workshop-poster-studio.netlify.app/']
+  ];
+
+  for (const [name, url] of resources) {
+    const card = page.getByRole('link').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await expect(card).toBeVisible();
+    await expect(card).toHaveAttribute('href', url);
+    await expect(card).toHaveAttribute('target', '_blank');
+    await expect(card).toHaveAttribute('rel', /noopener/);
+    await expect(card).toContainText('學段未註明');
+  }
+  await expect(page.locator('#resultCount')).toContainText('部分工具學段未註明');
+  await page.getByRole('button', { name: '🎓 中學' }).click();
+  for (const [name] of resources) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: '課堂準備', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Figure Lab', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '全部工具', exact: true }).click();
+  await page.locator('#searchInput').fill('Catalase');
+  await expect(page.getByRole('heading', { name: 'Catalase Lab', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Figure Lab', exact: true })).toHaveCount(0);
+});
+
+test('science toolbox cards fit narrow viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/index.html');
+  await page.getByRole('button', { name: '科學', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pancreatic Protease Investigation', exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('science resource opens by keyboard in a new tab', async ({ page, context }) => {
+  await context.route('https://enzyme-workshop-figurelab-groupsync.netlify.app/', route =>
+    route.fulfill({ contentType: 'text/html', body: 'Figure Lab' })
+  );
+  await page.goto('/index.html');
+  await page.getByRole('button', { name: '科學', exact: true }).click();
+  const card = page.getByRole('link').filter({ has: page.getByRole('heading', { name: 'Figure Lab', exact: true }) });
+  await card.focus();
+  const popupPromise = context.waitForEvent('page');
+  await page.keyboard.press('Enter');
+  const popup = await popupPromise;
+  await popup.waitForLoadState();
+  await expect(popup).toHaveURL('https://enzyme-workshop-figurelab-groupsync.netlify.app/');
+  await expect(page).toHaveURL(/\/index\.html$/);
+});
+
 test('marketplace pills still switch sources', async ({ page }) => {
   await page.goto('/agents.html');
   const edHub = page.getByRole('button', { name: '🧑‍🏫 EdHub' });
