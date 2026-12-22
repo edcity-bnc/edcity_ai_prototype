@@ -256,10 +256,11 @@
     display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;
     padding:3px;margin-top:56px;gap:2px;
   }
-  .role-pill span{
+  .role-pill .role-current{
     padding:8px 26px;border-radius:99px;font-size:.85rem;color:var(--ec-blue-dark);
     background:#e6f4fb;font-weight:600;
   }
+  .role-pill .current-status{display:none;}
   .role-pill .soon{
     display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:99px;
     font-size:.85rem;color:var(--ink-3);background:transparent;border:none;
@@ -268,6 +269,19 @@
   .role-pill .soon em{
     font-style:normal;font-size:.6rem;font-weight:700;color:#8a5a09;
     background:#fdf6ec;border:1px solid #f3e3c3;border-radius:99px;padding:2px 8px;
+  }
+  @media (max-width:600px){
+    .role-pill{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+      width:100%;max-width:420px;margin:32px auto 0;padding:4px;border-radius:16px;
+    }
+    .role-pill .role-current,.role-pill .soon{
+      display:flex;flex-direction:column;justify-content:center;align-items:center;
+      gap:4px;min-width:0;min-height:64px;padding:8px 2px;border-radius:12px;font-size:.8rem;
+    }
+    .role-pill .role-name,.role-pill .soon em{white-space:nowrap;}
+    .role-pill .current-status{display:block;font-size:.6rem;font-weight:700;}
+    .role-pill .soon em{padding:2px 6px;}
   }
 
   /* Suggestion cards */
@@ -554,10 +568,10 @@
             <p>育人為本、素養為先、應用導向、智能向善</p>
           </div>
         </div>
-        <div class="role-pill">
-          <span>👩‍🏫 教師版</span>
-          <button class="soon" disabled>🎒 學生版<em>即將推出</em></button>
-          <button class="soon" disabled>👨‍👩‍👧 家長版<em>即將推出</em></button>
+        <div class="role-pill" role="group" aria-label="使用版本">
+          <span class="role-current" aria-current="true"><span class="role-name">👩‍🏫 教師版</span><small class="current-status">目前使用</small></span>
+          <button class="soon" disabled><span class="role-name">🎒 學生版</span><em>即將推出</em></button>
+          <button class="soon" disabled><span class="role-name">👨‍👩‍👧 家長版</span><em>即將推出</em></button>
         </div>
 
         <div class="sugg">

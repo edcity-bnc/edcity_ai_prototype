@@ -256,6 +256,42 @@ test('mobile navigation leaves the chat composer and demo navigation accessible'
   await expect(page.locator('.dn-panel')).toBeVisible();
 });
 
+test('chat role selector keeps each version and its status readable on mobile', async ({ page }) => {
+  await page.goto('/chat.html');
+  const selector = page.getByRole('group', { name: '使用版本' });
+  const teacher = selector.locator('[aria-current="true"]');
+  const student = selector.getByRole('button', { name: /學生版.*即將推出/ });
+  const parent = selector.getByRole('button', { name: /家長版.*即將推出/ });
+  await expect(student).toBeDisabled();
+  await expect(parent).toBeDisabled();
+
+  for (const width of [320, 375, 430, 600]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(teacher.getByText('目前使用')).toBeVisible();
+    const sizes = await selector.evaluate(el => ({
+      width: el.clientWidth,
+      scrollWidth: el.scrollWidth,
+      items: [...el.children].map(item => {
+        const bounds = item.getBoundingClientRect();
+        const name = item.querySelector('.role-name').getBoundingClientRect();
+        return {
+          width: bounds.width,
+          height: bounds.height,
+          nameFits: name.left >= bounds.left && name.right <= bounds.right
+        };
+      })
+    }));
+    expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.width);
+    for (const item of sizes.items) {
+      expect(item.width).toBeGreaterThanOrEqual(44);
+      expect(item.height).toBeGreaterThanOrEqual(44);
+      expect(item.nameFits).toBe(true);
+    }
+  }
+  await page.setViewportSize({ width: 1024, height: 812 });
+  await expect(selector).toHaveCSS('display', 'inline-flex');
+});
+
 test('a failed shell utility load is reported', async ({ page }) => {
   await page.route('**/usage-modal.js', route => route.abort());
   const messages = [];
