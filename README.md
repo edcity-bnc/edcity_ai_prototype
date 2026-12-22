@@ -121,15 +121,16 @@ prototype is not required for these updates.
 
 ## Browser tests
 
-With Node.js 20 or newer, install the test dependency and Playwright's Chromium
-once:
+With Python 3 and Node.js 20 or newer, install the test dependency and
+Playwright's Chromium once:
 
 ```bash
 npm ci
 npx playwright install chromium
 ```
 
-Run `npm test`. The suite starts its own local server on port 41837; the port
-must be free. To use an installed Chrome instead, run
+Run `npm test`. The suite starts its own local server with an enlarged connection
+queue for concurrent browser workers on port 41837; the port must be free. To
+use an installed Chrome instead, run
 `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm test`.
 
