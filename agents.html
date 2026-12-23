@@ -195,6 +195,7 @@
   .vendor-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;}
   .vendor-head h2{font-size:1rem;font-weight:800;}
   .vendor-head .sect-sub{font-size:.75rem;color:var(--ink-3);}
+  .hub-vis{margin-left:auto;display:flex;gap:8px;align-self:center;}
   /* Hidden per Eric's request (2026-07-30) to keep the layout clean — the
    * markup/content is untouched below, just not shown. */
   .vendor-disclaimer{display:none;}
@@ -246,6 +247,23 @@
 
   footer.note{margin-top:44px;font-size:.68rem;color:var(--ink-3);text-align:center;}
   @media (max-width:900px){ .main{padding:18px;} }
+  @media (max-width:700px){
+    .hero .ph-text{min-width:0;}
+    .type-tabs{flex-wrap:wrap;gap:8px;border-bottom:0;margin-bottom:8px;}
+    .type-tab{
+      flex:0 0 auto;justify-content:center;min-height:44px;padding:8px 12px;
+      border:1px solid var(--line);border-radius:8px;top:0;white-space:nowrap;
+    }
+    .type-tab.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;}
+    .type-tab .ic{flex-shrink:0;}
+    .filterbar{border-top:1px solid var(--line);border-radius:14px;}
+    .lib-search{min-width:0;}
+    .lib-search input{min-width:0;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));}
+    .vendor-head{flex-wrap:wrap;align-items:flex-start;gap:6px 12px;}
+    .hub-vis{flex-basis:100%;margin-left:0;flex-wrap:wrap;}
+    .hub-vis .pill-sm{min-height:44px;white-space:nowrap;}
+  }
 
 </style>
 <link rel="stylesheet" href="application-baseline.css">
@@ -267,14 +285,14 @@
       </div>
     </div>
 
-    <div class="pill-row" role="tablist" aria-label="來源">
+    <div class="pill-row compact-choices" role="tablist" aria-label="來源">
       <span class="row-label">來源</span>
       <button class="pill on" data-src="edmarket" onclick="setSource(this)">🛍 EdMarket</button>
       <button class="pill" data-src="edhub" onclick="setSource(this)">🧑‍🏫 EdHub</button>
     </div>
   </section>
 
-  <div class="type-tabs">
+  <div class="type-tabs compact-choices">
     <button class="type-tab on" data-type="all" onclick="setType(this)">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>全部
     </button>
@@ -313,7 +331,7 @@
   <div class="vendor-head">
     <h2>EdHub</h2>
     <span class="sect-sub">你和其他老師建立的教學應用程式與助手</span>
-    <div style="margin-left:auto;display:flex;gap:8px;align-self:center;">
+    <div class="hub-vis compact-choices">
       <button class="pill-sm" id="visSchool" onclick="setVis('school')">🏫 校本</button>
       <button class="pill-sm" id="visPublic" onclick="setVis('public')">🌐 公開</button>
       <button class="pill-sm" id="visPrivate" onclick="setVis('private')">🔒 私人</button>

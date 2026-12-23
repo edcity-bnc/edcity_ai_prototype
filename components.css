@@ -8,8 +8,9 @@
   border-radius:99px;padding:7px 15px;font-size:.78rem;color:var(--ink-2);cursor:pointer;
   font-family:inherit;transition:border-color .15s ease;
 }
-.pill-sm:not(.on):hover{border-color:var(--ec-blue);}
+.pill-sm:not(.on):not(:disabled):hover{border-color:var(--ec-blue);}
 .pill-sm.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;font-weight:600;}
+.pill-sm:disabled{background:var(--bg);color:var(--ink-3);cursor:not-allowed;}
 
 .pill{
   display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
@@ -43,3 +44,33 @@
 
 /* Status chips share shape while each page retains its semantic colors. */
 .ichip,.rchip{display:inline-flex;align-items:center;gap:4px;min-height:20px;padding:2px 8px;border-radius:99px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;}
+
+@media (max-width:700px){
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice){
+    position:relative;isolation:isolate;min-width:44px;min-height:44px;
+    background:transparent;border:1px solid transparent;
+  }
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice)::before{
+    content:"";position:absolute;inset:3px -1px;z-index:-1;
+    border:1px solid var(--compact-border,var(--line));border-radius:inherit;
+    background:var(--compact-background,#fff);
+  }
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice).on{
+    background:transparent;border-color:transparent;color:#fff;
+    --compact-background:var(--ec-blue);--compact-border:var(--ec-blue);
+  }
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice):not(.on):not(:disabled):hover{
+    background:transparent;border-color:transparent;--compact-border:var(--ec-blue);
+  }
+  .compact-choices > button.pill-sm:disabled{
+    color:var(--ink-3);--compact-background:var(--bg);--compact-border:var(--line);
+  }
+  .compact-choices > .seg-choice{--compact-background:transparent;--compact-border:transparent;}
+  .compact-choices > .search-choice{--compact-background:var(--ec-blue);--compact-border:var(--ec-blue);}
+  .compact-choices > button.seg-choice:not(.on):hover{
+    --compact-background:#f2f6f9;--compact-border:transparent;
+  }
+  .compact-choices > button.search-choice:hover{
+    --compact-background:var(--ec-blue-dark);--compact-border:var(--ec-blue-dark);
+  }
+}

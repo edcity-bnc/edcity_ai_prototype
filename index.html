@@ -105,11 +105,12 @@
   /* ─── Search + toggle row ─── */
   .controls{display:flex;gap:14px;align-items:center;margin:0 0 6px;flex-wrap:wrap;}
   .search{
-    flex:1;min-width:260px;display:flex;align-items:center;background:#fff;
+    flex:1 1 340px;min-width:0;display:flex;align-items:center;background:#fff;
     border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 18px;
   }
+  .search:focus-within{outline:2px solid var(--ec-blue);outline-offset:2px;}
   .search input{
-    flex:1;border:none;outline:none;font-size:.88rem;background:transparent;color:var(--ink);
+    flex:1;min-width:0;border:none;outline:none;font-size:.88rem;background:transparent;color:var(--ink);
     font-family:inherit;
   }
   .search button{
@@ -152,11 +153,9 @@
   }
 
   /* ─── Subject row (inside hero) ─── */
-  /* Primary filter row — the page's top-level axis (科目 here, 來源 on agents).
-   * margin-top is 0 on purpose: the description above sits inside .page-head,
-   * and because .ph-text is a flex item its 32px bottom margin cannot collapse
-   * out — so that 32px already sets the gap. Any margin here would stack on it. */
-  .pill-row{display:flex;align-items:center;gap:8px;margin:0 0 32px;flex-wrap:wrap;}
+  .filter-groups{display:flex;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin-bottom:32px;}
+  .pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .level-filter{display:flex;align-items:center;gap:8px;}
   .pill .soon{
     font-size:.58rem;font-weight:700;color:var(--ec-amber);background:#fdf6ec;
     border:1px solid #f3e3c3;border-radius:99px;padding:2px 7px;letter-spacing:normal;
@@ -263,6 +262,19 @@
     .sidebar{display:none;}
     .main{padding:18px;}
   }
+  @media (max-width:600px){
+    .hero .ph-text{min-width:0;}
+    .filter-groups{display:block;}
+    .pill-row .row-label{flex-basis:100%;}
+    .pill-row .pill{justify-content:center;min-height:44px;padding:8px 10px;white-space:nowrap;}
+    .level-filter{flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px;}
+    .search{flex:auto;padding:0 4px 0 14px;}
+    .search button{min-height:44px;}
+    .seg-toggle{width:max-content;max-width:100%;padding:0 3px;}
+    .seg-toggle button{min-height:44px;padding:8px 16px;}
+    .tabs-row .row-label{flex-basis:100%;}
+    .tabs-row .pill-sm{min-height:44px;white-space:nowrap;}
+  }
 
   .viewer-chip{display:inline-flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border:1px solid #c4e5f5;border-radius:99px;padding:4px 10px;margin-top:14px;}
 </style>
@@ -285,28 +297,33 @@
       </div>
     </div>
 
-    <div class="pill-row" role="tablist" aria-label="科目">
-      <span class="row-label">科目</span>
-      <button class="pill" data-subj="sci" onclick="setSubject(this)">科學</button>
-      <button class="pill on" data-subj="chi" onclick="setSubject(this)">中文</button>
-      <button class="pill" data-subj="maths" onclick="setSubject(this)">數學<span class="soon">即將推出</span></button>
-      <button class="pill" data-subj="eng" onclick="setSubject(this)">英文<span class="soon">即將推出</span></button>
+    <div class="filter-groups">
+      <div class="pill-row compact-choices" role="tablist" aria-label="科目">
+        <span class="row-label">科目</span>
+        <button class="pill" data-subj="sci" onclick="setSubject(this)">科學</button>
+        <button class="pill on" data-subj="chi" onclick="setSubject(this)">中文</button>
+        <button class="pill" data-subj="maths" onclick="setSubject(this)">數學<span class="soon">即將推出</span></button>
+        <button class="pill" data-subj="eng" onclick="setSubject(this)">英文<span class="soon">即將推出</span></button>
+      </div>
+      <div class="level-filter">
+        <span class="row-label">學段</span>
+        <div class="seg-toggle compact-choices" role="tablist" aria-label="學段">
+          <button id="btn-primary" class="seg-choice on" onclick="setLevel('primary')">🎒 小學</button>
+          <button id="btn-secondary" class="seg-choice" onclick="setLevel('secondary')">🎓 中學</button>
+        </div>
+      </div>
     </div>
 
   </section>
 
   <div class="controls">
-    <div class="search">
-      <input id="searchInput" type="text" placeholder="搜尋工具，例如「工作紙」、「文言文」…">
-      <button onclick="applyFilters()">搜尋</button>
-    </div>
-    <div class="seg-toggle" role="tablist" aria-label="學段">
-      <button id="btn-primary" class="on" onclick="setLevel('primary')">🎒 小學</button>
-      <button id="btn-secondary" onclick="setLevel('secondary')">🎓 中學</button>
+    <div class="search compact-choices">
+      <input id="searchInput" type="text" aria-label="搜尋工具" placeholder="搜尋工具">
+      <button class="search-choice" onclick="applyFilters()">搜尋</button>
     </div>
   </div>
 
-  <div class="tabs-row">
+  <div class="tabs-row compact-choices">
     <span class="row-label">你的工具箱</span>
     <button class="pill-sm on" data-cat="all" onclick="setCat(this)">全部工具</button>
     <button class="pill-sm" data-cat="planning" onclick="setCat(this)">課堂準備</button>
@@ -462,9 +479,20 @@ function setLevel(l){
 }
 function setCat(btn){
   cat = btn.dataset.cat;
-  document.querySelectorAll('.pill-sm').forEach(t=>t.classList.remove('on'));
-  btn.classList.add('on');
   applyFilters();
+}
+function matchesLevel(tool){
+  return tool.level==='both' || tool.level==='unspecified' || tool.level===level;
+}
+function syncCategories(tools){
+  const available = new Set(tools.filter(matchesLevel).map(tool=>tool.cat));
+  if(cat!=='all' && !available.has(cat)) cat='all';
+  document.querySelectorAll('.tabs-row [data-cat]').forEach(btn=>{
+    btn.disabled = btn.dataset.cat!=='all' && !available.has(btn.dataset.cat);
+    btn.classList.toggle('on',btn.dataset.cat===cat);
+    if(btn.disabled) btn.title='此科目及學段沒有這類工具';
+    else btn.removeAttribute('title');
+  });
 }
 function levelBadge(t){
   if(t.level==='primary') return '<span class="badge-level p-only">小學</span>';
@@ -486,6 +514,7 @@ function applyFilters(){
    * having a live tool and would have kept the 即將推出 panel up even once
    * one existed. Subjects with an empty catalog still fall through to it. */
   const forSubject = TOOLS.filter(t => (t.subject || 'chi') === subject);
+   syncCategories(forSubject);
   if(forSubject.length === 0){
     grid.innerHTML = '';
     document.getElementById('empty').style.display = 'none';
@@ -507,7 +536,7 @@ function applyFilters(){
   }
   cs.style.display = 'none';
   const shown = forSubject.filter(t =>
-    (t.level==='both' || t.level==='unspecified' || t.level===level) &&
+    matchesLevel(t) &&
     (cat==='all' || t.cat===cat) &&
     (!q || t.name.toLowerCase().includes(q) || t.en.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
   );
