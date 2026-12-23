@@ -240,7 +240,7 @@
    * would misrepresent it. The <h1> is kept for document structure, with the
    * name preserved in the img alt. */
   .hero-chat h1{line-height:0;}
-  .hero-chat h1 img{width:auto;height:64px;display:inline-block;}
+  .hero-chat h1 img{width:auto;max-width:100%;height:64px;object-fit:contain;display:inline-block;}
   @media (max-width:600px){ .hero-chat h1 img{height:48px;} }
   .hero-chat p{font-size:1rem;color:var(--ink-2);margin-top:14px;}
   /* Standard page header — one shape suite-wide:
@@ -252,67 +252,6 @@
   .page-head .ph-text{flex:1;min-width:280px;}
   .hero-chat .page-head{display:block;}
   .hero-chat .ph-text{min-width:0;}
-  .home-intro{
-    padding:48px clamp(16px,4vw,48px) 36px;
-    background:#006bb6;border-radius:20px;color:#fff;
-  }
-  .home-intro .page-logo{
-    display:inline-block;width:min(100%,345px);padding:12px 20px;background:#fff;border-radius:14px;
-  }
-  .home-intro .page-logo img{width:100%;height:auto;max-height:64px;object-fit:contain;}
-  .home-intro .ph-text p{color:#fff;}
-  .home-intro .role-pill{margin-top:24px;}
-  .home-intro .composer-wrap{padding:24px 0 0;border:0;}
-  .home-intro .hint{color:#fff;}
-  .home-intro .sugg{margin-top:20px;}
-  .home-intro .sugg-row2{margin-top:12px;}
-  .home-intro .s-card,.home-intro .composer{color:var(--ink);}
-  .home-intro .composer{text-align:left;}
-  @media (min-width:601px) and (max-width:900px){
-    .home-intro .sugg{grid-template-columns:repeat(3,minmax(0,1fr));}
-  }
-  .home-section{
-    padding:48px clamp(20px,4vw,48px);text-align:left;
-  }
-  .home-section h2{font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:1.3;}
-  .home-section p{max-width:680px;margin:10px 0 0;color:var(--ink-2);font-size:.9rem;line-height:1.7;}
-  .home-section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap;}
-  .home-section a{
-    display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-    padding:10px 18px;border:1px solid transparent;border-radius:9px;
-    background:#075b9c;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;
-  }
-  .home-section a:hover{background:#064c83;}
-  .home-section a:focus-visible{outline:3px solid #f5a623;outline-offset:3px;}
-  .home-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;}
-  .home-example{
-    background:#fff;border:1px solid #dce8f0;border-radius:12px;
-    padding:20px;color:var(--ink);box-shadow:0 3px 8px rgba(30,42,53,.05);
-  }
-  .home-example strong{font-size:.88rem;}
-  .home-example p{font-size:.78rem;margin-top:8px;}
-  .home-assistants{background:#e8f4fc;}
-  .home-toolbox{background:#f0f7fc;}
-  .home-market{background:#fff;}
-  .home-hub{background:#12375e;color:#fff;border-radius:0 0 20px 20px;}
-  .home-hub p{color:#e1edf6;}
-  .home-hub a{background:#fff;color:#12375e;}
-  .home-hub a:hover{background:#e1edf6;}
-  @media (max-width:600px){
-    .home-intro{padding:32px 16px 24px;border-radius:14px;}
-    .home-intro .page-logo{width:min(100%,269px);}
-    .home-section{padding:36px 20px;}
-    .home-section-head{align-items:stretch;gap:18px;}
-    .home-section-head a{width:100%;}
-    .home-examples{grid-template-columns:1fr;}
-    .home-suggestions{
-      display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,300px);
-      gap:12px;overflow-x:auto;margin-top:20px;padding-bottom:8px;
-      scroll-snap-type:x proximity;
-    }
-    .home-intro .sugg{display:contents;}
-    .home-suggestions .s-card{scroll-snap-align:start;}
-  }
   .role-pill{
     display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;
     padding:3px;margin-top:56px;gap:2px;
@@ -668,8 +607,7 @@
   <div class="chat-scroll" id="chatScroll">
     <div class="chat-inner">
 
-      <div class="hero-chat" id="hero">
-        <div class="home-intro">
+      <div class="hero-chat" id="hero" style="margin-top:64px;">
         <div class="page-head">
           <div class="ph-text">
             <h1 class="page-logo"><img src="HKedcity.svg" alt="香港教育城 HKedCity"></h1>
@@ -682,9 +620,6 @@
           <button class="soon" disabled><span class="role-name">家長版</span><em>即將推出</em></button>
         </div>
 
-        <div id="homeComposer"></div>
-
-        <div class="home-suggestions" aria-label="提問建議">
         <div class="sugg">
           <div class="s-card" onclick="askToolFit()">
             <div class="cat" style="color:var(--ec-red)">AI 教學工具</div>
@@ -720,60 +655,6 @@
             <div class="hr"></div>
             <h4>由 AI 協助批改中文作文，提供回饋建議</h4>
             <span class="src">為你推薦工具</span>
-          </div>
-          </div>
-          </div>
-
-          <div class="home-sections">
-            <section class="home-section home-assistants" aria-labelledby="home-assistants-title">
-              <div class="home-section-head">
-                <div>
-                  <h2 id="home-assistants-title">科目 AI 助理</h2>
-                  <p>按任教科目探索 AI 助理，從備課到設計學習活動，為課堂找到合適的支援。</p>
-                </div>
-                <a href="poc-hub.html">瀏覽科目 AI 助理</a>
-              </div>
-              <div class="home-examples">
-                <div class="home-example"><strong>中文科 AI 助理</strong></div>
-                <div class="home-example"><strong>英文科 AI 助理</strong></div>
-                <div class="home-example"><strong>科學科 AI 助理</strong></div>
-              </div>
-            </section>
-
-            <section class="home-section home-toolbox" aria-labelledby="home-toolbox-title">
-              <div class="home-section-head">
-                <div>
-                  <h2 id="home-toolbox-title">教學工具箱</h2>
-                  <p>由課堂準備到評估，按教學需要尋找工具，省下重複準備的時間。</p>
-                </div>
-                <a href="toolbox.html">瀏覽教學工具箱</a>
-              </div>
-              <div class="home-examples">
-                <div class="home-example"><strong>課堂準備</strong><p>準備教案、工作紙及簡報。</p></div>
-                <div class="home-example"><strong>評估</strong><p>製作測驗題目及評分準則。</p></div>
-                <div class="home-example"><strong>讀寫教學</strong><p>尋找支援閱讀和寫作的工具。</p></div>
-              </div>
-            </section>
-
-            <section class="home-section home-market" aria-labelledby="home-market-title">
-              <div class="home-section-head">
-                <div>
-                  <h2 id="home-market-title">EdMarket</h2>
-                  <p>探索不同供應商的教學應用程式和智能助手，了解各項工具的功能及使用安排，選擇適合課堂的方案。</p>
-                </div>
-                <a href="agents.html">瀏覽 EdMarket 應用程式</a>
-              </div>
-            </section>
-
-            <section class="home-section home-hub" aria-labelledby="home-hub-title">
-              <div class="home-section-head">
-                <div>
-                  <h2 id="home-hub-title">EdHub</h2>
-                  <p>瀏覽你和其他老師建立的教學應用程式與助手，從同儕的想法中尋找課堂靈感。</p>
-                </div>
-                <a href="agents.html#edhub">探索 EdHub</a>
-              </div>
-            </section>
           </div>
         </div>
       </div>
@@ -1018,15 +899,6 @@ let kb = '教育城資源庫';
 let openMenu = null;
 const chatInput = document.getElementById('input');
 const mobileComposer = window.matchMedia('(max-width:600px)');
-const composerWrap = document.querySelector('.composer-wrap');
-const main = document.querySelector('main.main');
-function setChatView(active){
-  const focused = composerWrap.contains(document.activeElement) ? document.activeElement : null;
-  (active ? main : document.getElementById('homeComposer')).appendChild(composerWrap);
-  document.getElementById('hero').style.display = active ? 'none' : '';
-  if(focused) focused.focus({preventScroll:true});
-}
-setChatView(false);
 document.querySelectorAll('.sugg .s-card').forEach(card=>{
   card.setAttribute('role','button');
   card.tabIndex = 0;
@@ -1076,10 +948,8 @@ function toggleMenu(id, btn){
     const composer = btn.closest('.composer');
     const bRect = btn.getBoundingClientRect();
     const cRect = composer.getBoundingClientRect();
-    const scrollRect = document.getElementById('chatScroll').getBoundingClientRect();
-    const inHome = document.getElementById('hero').contains(composer);
-    const top = (inHome ? Math.max(0, scrollRect.top) : 0) + 4;
-    const bottom = (inHome ? Math.min(window.innerHeight, scrollRect.bottom) : window.innerHeight) - 4;
+    const top = 4;
+    const bottom = window.innerHeight - 4;
     const gap = 6;
     m.style.top = '';
     m.style.bottom = '';
@@ -1173,7 +1043,7 @@ function setKB(el, name){
 function newChat(){
   document.getElementById('thread').innerHTML='';
   closeMenus();
-  setChatView(false);
+  document.getElementById('hero').style.display='';
   document.getElementById('chatScroll').scrollTop=0;
   document.getElementById('input').value='';
   resizeChatInput();
@@ -1249,7 +1119,7 @@ function sendMsg(){
   const inp = document.getElementById('input');
   const text = inp.value.trim();
   if(!text) return;
-  setChatView(true);
+  document.getElementById('hero').style.display='none';
   const thread = document.getElementById('thread');
   thread.insertAdjacentHTML('beforeend', `<div class="msg user"></div>`);
   thread.lastElementChild.textContent = text;
@@ -1330,7 +1200,7 @@ document.getElementById('toolOverlay').addEventListener('keydown', e=>{
 
 /* 故事 5：EdCity.ai 工具指引 — 核實的適配資料，不作採購推薦 */
 function askToolFit(){
-  setChatView(true);
+  document.getElementById('hero').style.display='none';
   const thread = document.getElementById('thread');
   const u=document.createElement('div'); u.className='msg user';
   u.textContent='我班（中二乙）程度參差，想選用寫作回饋工具，哪一款較為合適？';

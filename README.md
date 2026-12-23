@@ -9,11 +9,10 @@ python3 -m http.server 4173
 
 ## Teacher navigation
 
-`index.html` is the EdCity.ai landing page, with chat in its opening section
-and introductions to the subject assistants, teaching toolbox, EdMarket and
-EdHub. Sending a message opens the conversation view; starting a new chat
-returns to the landing page. Existing `chat.html` links redirect to this page,
-preserving query strings and fragments when JavaScript is enabled.
+`index.html` is the EdCity.ai chat home. The shared navigation links to the
+subject assistants, teaching toolbox, EdMarket and EdHub. Existing `chat.html`
+links redirect to the chat home, preserving query strings and fragments when
+JavaScript is enabled.
 
 ## Shared page shell
 

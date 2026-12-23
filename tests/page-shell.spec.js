@@ -1,24 +1,19 @@
 const { test, expect } = require('@playwright/test');
 
-test('home introduces the four destinations in order without a fixed composer', async ({ page }) => {
+test('chat home keeps suggestions above a fixed composer', async ({ page }) => {
   for (const width of [320, 375, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: 600 });
     await page.goto('/index.html');
-    const home = page.locator('#hero');
-    await expect(home.locator('.composer')).toBeVisible();
+    await expect(page.locator('#hero .s-card')).toHaveCount(6);
+    await expect(page.locator('.home-section')).toHaveCount(0);
+    const composer = page.locator('.composer');
+    await expect(composer).toBeVisible();
+    const before = await composer.boundingBox();
     const scrollWidths = await page.locator('#chatScroll').evaluate(el => [el.scrollWidth, el.clientWidth]);
     expect(scrollWidths[0]).toBeLessThanOrEqual(scrollWidths[1]);
-    const sections = home.locator('.home-section');
-    await expect(sections).toHaveCount(4);
-    expect(await sections.locator('h2').allTextContents()).toEqual([
-      '科目 AI 助理', '教學工具箱', 'EdMarket', 'EdHub'
-    ]);
-    expect(await sections.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
-      'poc-hub.html', 'toolbox.html', 'agents.html', 'agents.html#edhub'
-    ]);
-    await sections.last().scrollIntoViewIfNeeded();
-    const composer = await home.locator('.composer').boundingBox();
-    expect(composer.y + composer.height).toBeLessThan(0);
+    await page.locator('#chatScroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const after = await composer.boundingBox();
+    expect(after.y).toBeCloseTo(before.y, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
@@ -33,42 +28,9 @@ test('sending a home question opens chat and a new conversation restores the hom
   await expect(page.locator('.composer')).toBeVisible();
   await page.getByRole('button', { name: '更多操作' }).click();
   await page.getByRole('button', { name: '新對話' }).click();
-  await expect(page.locator('#hero .composer')).toBeVisible();
-  await expect(page.locator('.home-section')).toHaveCount(4);
-});
-
-test('home composer menus open below their trigger when there is no room above', async ({ page }) => {
-  for (const width of [375, 1280]) {
-    await page.setViewportSize({ width, height: 812 });
-    await page.goto('/index.html');
-    await page.locator('#chatScroll').evaluate(scroller => {
-      scroller.scrollTop += document.querySelector('#btnTools').getBoundingClientRect().top - 70;
-    });
-    const trigger = page.getByRole('button', { name: '工具', exact: true });
-    await trigger.click();
-    const button = await trigger.boundingBox();
-    const menu = await page.locator('#menuTools').boundingBox();
-    const viewport = await page.locator('#chatScroll').boundingBox();
-    expect(menu.y).toBeGreaterThanOrEqual(button.y + button.height);
-    expect(menu.y + menu.height).toBeLessThanOrEqual(viewport.y + viewport.height);
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
-  }
-});
-
-test('home destination links open their corresponding sections', async ({ page }) => {
-  const destinations = [
-    { link: '瀏覽科目 AI 助理', path: /\/poc-hub\.html$/, heading: '科目 AI 助理' },
-    { link: '瀏覽教學工具箱', path: /\/toolbox\.html$/, heading: '教學工具箱' },
-    { link: '瀏覽 EdMarket 應用程式', path: /\/agents\.html$/, heading: 'EdMarket 應用程式' },
-    { link: '探索 EdHub', path: /\/agents\.html#edhub$/, heading: 'EdHub' }
-  ];
-  for (const destination of destinations) {
-    await page.goto('/index.html');
-    await page.locator('.home-sections').getByRole('link', { name: destination.link }).click();
-    await expect(page).toHaveURL(destination.path);
-    await expect(page.getByRole('heading', { name: destination.heading, exact: true }).first()).toBeVisible();
-  }
+  await expect(page.locator('#hero')).toBeVisible();
+  await expect(page.locator('.composer')).toBeVisible();
+  await expect(page.locator('#thread')).toBeEmpty();
 });
 
 test('mobile suggestion cards can be reached and activated with a keyboard', async ({ page }) => {
@@ -114,7 +76,10 @@ test('chat home and subject assistants are separate, reachable destinations', as
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
-    await page.getByRole('link', { name: '瀏覽科目 AI 助理' }).click();
+    const navigation = width === 375
+      ? page.getByRole('navigation', { name: '流動版導覽' })
+      : page.locator('.ps-nav');
+    await navigation.getByRole('link', { name: '科目 AI 助理' }).click();
     await expect(page).toHaveURL(/\/poc-hub\.html$/);
     await expect(page.getByRole('heading', { name: '科目 AI 助理', exact: true })).toBeVisible();
     await expect(page.locator('.poc-card')).toHaveCount(3);
