@@ -75,7 +75,7 @@
         <div class="persona-note">此頁以<b>陳凱怡老師</b>（中文科其中一位老師）作示範，展示供應商發起的試用邀請如何出現在個別老師眼前；換成任何一位老師登入，看到的會是自己收到的邀請。同一位老師教多於一班時，邀請也按班別分開顯示。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
         <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別"></div>
       </div>
     </div>
@@ -116,15 +116,15 @@ function renderInvites(){
   const decided = mine.filter(t=>t.status!=='awaiting_teacher');
 
   document.getElementById('waitingList').innerHTML = waiting.length ? waiting.map(t=>`
-    <div class="invite" id="invite-${t.id}">
+    <div class="invite card-action-container" id="invite-${t.id}">
       <div class="i-head">
         <div class="i-ic">${t.vendor[0]}</div>
         <div class="i-body"><b>${t.vendor} 邀請你試用「${t.tool}」</b><small>對象：${t.group}</small></div>
         <div class="i-badges"><span class="ichip wait">⏳ 待你回應</span></div>
       </div>
       <div class="i-body-text">試用固定為 Tier 1 · 基本資料（姓名、班別、組別身份），最長 14 天。確認後會交資訊科技統籌核實，才正式開始；你隨時可以婉拒，不會影響其他工具的使用。</div>
-      <div class="i-foot">
-        <button class="btn" onclick="acceptInvite('${t.id}')"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 接受試用</button>
+      <div class="i-foot card-actions">
+        <button class="btn" onclick="acceptInvite('${t.id}')">接受試用</button>
         <button class="btn ghost" onclick="declineInvite('${t.id}')">婉拒</button>
       </div>
     </div>`).join('') : `<div class="empty">目前沒有待回應的試用邀請</div>`;

@@ -76,7 +76,7 @@ test('teacher shell reflects navigation and feature flags', async ({ page }) => 
   await page.goto('/index.html');
   await expect(page.locator('.ps-nav a[href="index.html"]')).toHaveClass(/active/);
   await expect(page.locator('.ps-nav a[href="trial-invites.html"]')).toBeHidden();
-  await page.getByRole('button', { name: '🧭 示範導覽' }).click();
+  await page.getByRole('button', { name: '示範導覽' }).click();
   await expect(page.locator('.dn-panel a[href="roster.html"]')).toBeVisible();
   await page.locator('.ps-nav a[href="chat.html"]').click();
   await expect(page).toHaveURL(/\/chat\.html$/);
@@ -149,21 +149,44 @@ for (const path of ['/subscriptions.html', '/usage-report.html', '/eddata-consol
   });
 }
 
-test('school admin tables remain keyboard-scrollable on mobile', async ({ page }) => {
+test('roster directory cards and comparison tables remain usable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto('/subscriptions.html');
-  await page.getByRole('button', { name: '現有訂閱' }).click();
-  const subscriptions = page.getByRole('region', { name: '現有訂閱清單' });
-  await subscriptions.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(() => subscriptions.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-
   await page.goto('/roster.html');
   const teachers = page.getByRole('region', { name: '教師名冊清單' });
-  await teachers.focus();
+  const teacher = teachers.locator('tbody tr').first();
+  expect((await teacher.locator('td').first().boundingBox()).width).toBeGreaterThanOrEqual(200);
+  await expect(teacher.locator('.status-pick')).toBeVisible();
+  await teacher.locator('.status-pick').selectOption('leave');
+  await expect(teachers.locator('.status-confirm-row')).toBeVisible();
+  await teachers.locator('.status-confirm-row').getByRole('button', { name: '取消' }).click();
+  await expect(teachers.locator('.status-confirm-row')).toHaveCount(0);
+  await page.getByRole('button', { name: /任教編配/ }).click();
+  const assignments = page.getByRole('region', { name: '任教編配清單' });
+  await assignments.getByRole('button', { name: '重新編配' }).first().click();
+  await expect(assignments.locator('.transfer-row select')).toBeVisible();
+  await assignments.locator('.transfer-row').getByRole('button', { name: '取消' }).click();
+  await expect(assignments.locator('.transfer-row')).toHaveCount(0);
+  await page.getByRole('button', { name: /學生編班/ }).click();
+  const students = page.getByRole('region', { name: '學生編班清單' });
+  await expect(page.getByText('左右滑動以查看完整資料').first()).toBeVisible();
+  const student = students.locator('tbody tr[data-class]').first();
+  const name = student.locator('td').nth(1);
+  const before = await name.boundingBox();
+  await students.focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => teachers.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => students.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect(Math.abs((await name.boundingBox()).x - before.x)).toBeLessThanOrEqual(3);
+  await student.locator('input.row-check').check();
+  await expect(student.locator('input.row-check')).toBeChecked();
+  await page.getByRole('button', { name: /角色與權限/ }).click();
+  const roles = page.getByRole('region', { name: '角色與權限清單' });
+  const roleRow = roles.locator('tbody tr').first();
+  const roleName = roleRow.locator('td').nth(1);
+  const roleBefore = await roleName.boundingBox();
+  await roles.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => roles.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect(Math.abs((await roleName.boundingBox()).x - roleBefore.x)).toBeLessThanOrEqual(3);
   await page.getByRole('button', { name: /批量編班/ }).click();
   await page.getByRole('button', { name: '載入示範資料' }).click();
   await page.getByRole('button', { name: '解析並預覽' }).click();
@@ -175,6 +198,230 @@ test('school admin tables remain keyboard-scrollable on mobile', async ({ page }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test('usage, subscriptions, and vendor accounts show readable mobile cards', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const [url, tab, row] of [
+    ['/usage-report.html', null, '#detailTbody tr'],
+    ['/subscriptions.html', '現有訂閱', '[data-pane="existing"] tbody tr'],
+    ['/vendor-data-console.html', '已建立的帳戶', '#acctTbody tr'],
+  ]) {
+    await page.goto(url);
+    if (tab) await page.getByRole('button', { name: tab }).click();
+    const cells = page.locator(row).first().locator('td');
+    expect((await cells.first().boundingBox()).width, url).toBeGreaterThanOrEqual(200);
+    await expect(cells.nth(1).locator('.mobile-cell-label')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(320);
+  }
+});
+
+test('journey and ecosystem documents keep navigation and comparison tables usable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  for (const url of [
+    '/EdCity_Ecosystem_Maps.html',
+    '/EdCity_Ecosystem_EnablementLayer.html',
+    '/EdCity_Ecosystem_TeacherFirst.html',
+    '/EdCity_Journeys_TeacherFirst.html',
+    '/EdCity_Journeys_EnablementLayer.html',
+    '/EdCity_Journeys_Value_Map.html',
+  ]) {
+    await page.goto(url);
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(width);
+    }
+    const table = page.getByRole('region', { name: 'Scrollable table' }).first();
+    await expect(table).toBeVisible();
+    await table.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => table.evaluate(el => el.scrollLeft), { message: url }).toBeGreaterThan(0);
+    for (const button of await page.locator('nav button[data-panel]').all()) {
+      await button.click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(375);
+    }
+  }
+});
+
+test('taxonomy rows keep their labels on mobile when enabled', async ({ page }) => {
+  await page.route('**/feature-flags.js', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('contentModeration: false', 'contentModeration: true') });
+  });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/tags.html');
+  const row = page.locator('table tbody tr').first();
+  expect((await row.locator('td').first().boundingBox()).width).toBeGreaterThanOrEqual(200);
+  await expect(row.getByText('官方課程框架對應')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+  test('card actions align right and stack primary-first at narrow widths', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/subscriptions.html');
+    const card = page.locator('#directTrialCard');
+    const primary = card.getByRole('button', { name: '批出（限 2 人）' });
+    const secondary = card.getByRole('button', { name: '詳情' });
+    const primaryWide = await primary.boundingBox();
+    const secondaryWide = await secondary.boundingBox();
+    const cardWide = await card.boundingBox();
+    expect(primaryWide.x).toBeGreaterThan(secondaryWide.x);
+    expect(Math.abs(primaryWide.y - secondaryWide.y)).toBeLessThan(2);
+    expect(cardWide.x + cardWide.width - (primaryWide.x + primaryWide.width)).toBeLessThanOrEqual(24);
+
+    await page.setViewportSize({ width: 320, height: 900 });
+    const primaryNarrow = await primary.boundingBox();
+    const secondaryNarrow = await secondary.boundingBox();
+    const actionsNarrow = await primary.locator('..').boundingBox();
+    expect(primaryNarrow.y + primaryNarrow.height).toBeLessThanOrEqual(secondaryNarrow.y);
+    expect(Math.abs(primaryNarrow.width - actionsNarrow.width)).toBeLessThan(2);
+    expect(Math.abs(secondaryNarrow.width - actionsNarrow.width)).toBeLessThan(2);
+    await secondary.click();
+    await expect(page.locator('#directTrialDetail')).toBeVisible();
+  });
+
+  test('approval cards use primary-first full-width actions and full-width tier choices on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/eddata-console.html');
+    const request = page.locator('.req:has(.tier-pick)').first();
+    const primary = request.locator('.btns .act:not(.deny)');
+    const secondary = request.locator('.btns .deny');
+    const choices = request.locator('.tier-pick');
+    const area = await choices.boundingBox();
+    for (const choice of await choices.locator('.tpick').all()) {
+      expect(Math.abs((await choice.boundingBox()).width - area.width)).toBeLessThan(2);
+    }
+    const first = await primary.boundingBox();
+    const second = await secondary.boundingBox();
+    const group = await primary.locator('..').boundingBox();
+    expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+    expect(Math.abs(first.width - group.width)).toBeLessThan(2);
+    await choices.locator('.tpick').first().click();
+    await expect(choices.locator('.tpick').first()).toHaveClass(/on/);
+  });
+
+test('card actions remain consistent across other workflows and feature flags', async ({ page }) => {
+  await page.route('**/feature-flags.js', async route => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace('toolTrial: false', 'toolTrial: true')
+      .replace('recordsApproval: false', 'recordsApproval: true')
+      .replace('contentModeration: false', 'contentModeration: true');
+    await route.fulfill({ response, body });
+  });
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const [url, selector] of [
+    ['/edata-console.html', '.req .card-actions'],
+    ['/records-console.html', '.req .card-actions'],
+    ['/dept-trial-evaluations.html', '.trial .card-actions'],
+    ['/trial-invites.html', '#waitingList .card-actions'],
+    ['/vetting.html', '.vendor-card .card-actions'],
+    ['/vendor-portal.html', '.card .card-actions'],
+    ['/tags.html', '.item .card-actions'],
+    ['/group-access-requests.html', '.scope-card .card-actions'],
+  ]) {
+    await page.goto(url);
+    const actions = page.locator(selector).first();
+    const primary = actions.locator('button').first();
+    const secondary = actions.locator('button').nth(1);
+    await expect(primary, url).toBeVisible();
+    await expect(secondary, url).toBeVisible();
+    const first = await primary.boundingBox();
+    const second = await secondary.boundingBox();
+    const availableWidth = await actions.evaluate(el => {
+      const style = getComputedStyle(el);
+      return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    });
+    expect(first.y + first.height, url).toBeLessThanOrEqual(second.y + 1);
+    expect(Math.abs(first.width - availableWidth), url).toBeLessThan(2);
+    expect(Math.abs(second.width - availableWidth), url).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(320);
+  }
+});
+
+test('parent discussion card keeps primary first and actions working on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/student.html');
+  await page.getByRole('button', { name: '家長視角' }).click();
+  const topic = page.locator('.q').first();
+  const primary = topic.getByRole('button', { name: '試過了' });
+  const secondary = topic.getByRole('button', { name: '換一題' });
+  expect((await primary.boundingBox()).y).toBeLessThan((await secondary.boundingBox()).y);
+  await primary.click();
+  await expect(primary).toBeDisabled();
+  await secondary.click();
+  await expect(primary).toBeEnabled();
+});
+
+test('vendor access and material checking actions align and fill on mobile', async ({ page }) => {
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/vendor-portal.html');
+    await page.getByRole('button', { name: '已獲學校批出的資料存取' }).click();
+    const link = page.getByRole('link', { name: /前往資料存取控制台/ });
+    const card = page.locator('[data-pane="access"] .card');
+    const linkBox = await link.boundingBox();
+    const cardBox = await card.boundingBox();
+    if (width === 320) expect(linkBox.width).toBeGreaterThan(cardBox.width - 50);
+    expect(cardBox.x + cardBox.width - linkBox.x - linkBox.width).toBeLessThanOrEqual(24);
+
+    await page.goto('/materials.html');
+    await page.locator('#modePlat').click();
+    const check = page.locator('#checkBtn');
+    const step = page.locator('#fileStep');
+    const checkBox = await check.boundingBox();
+    const stepBox = await step.boundingBox();
+    if (width === 320) expect(checkBox.width).toBeCloseTo(stepBox.width, 0);
+    expect(stepBox.x + stepBox.width - checkBox.x - checkBox.width).toBeLessThan(2);
+  }
+});
+
+test('bulk import and teaching suggestions keep usable actions on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/roster.html');
+  await page.getByRole('button', { name: /批量編班/ }).click();
+  const parse = page.getByRole('button', { name: '解析並預覽' });
+  const sample = page.getByRole('button', { name: '載入示範資料' });
+  const actions = page.locator('.bulk-actions');
+  expect((await parse.boundingBox()).y).toBeLessThan((await sample.boundingBox()).y);
+  expect((await parse.boundingBox()).width).toBeCloseTo((await actions.boundingBox()).width, 0);
+  await expect(parse).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+  await sample.click();
+  await parse.click();
+  await expect(page.getByRole('region', { name: '批量編班預覽' })).toBeVisible();
+
+  await page.goto('/insights.html');
+  const suggestions = page.locator('#impactCard .link-row');
+  for (const link of await suggestions.locator('a').all()) {
+    expect((await link.boundingBox()).width).toBeCloseTo((await suggestions.boundingBox()).width, 0);
+  }
+});
+
+test('library, generator and marketplace use consistent primary actions', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/material-library.html');
+  const upload = page.getByRole('button', { name: '上載教材' });
+  expect((await upload.boundingBox()).width).toBeCloseTo((await page.locator('.hero .page-head').boundingBox()).width, 0);
+  await upload.click();
+  await expect(page.locator('#upPanel')).toBeVisible();
+
+  await page.goto('/tool-form.html');
+  const generate = page.locator('#genBtn');
+  await expect(generate).toHaveCSS('background-image', 'none');
+  await expect(generate).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+  expect((await generate.boundingBox()).y).toBeGreaterThan((await page.locator('.hitl').boundingBox()).y);
+  await page.locator('#brief').fill('閱讀理解');
+  await generate.click();
+  await expect(page.locator('#output')).toBeVisible();
+
+  await page.goto('/agents.html');
+  await page.locator('#vendorGrid .acard').first().click();
+  const dialog = page.locator('#overlay');
+  const primary = dialog.locator('#mUse');
+  const secondary = dialog.getByRole('button', { name: '預覽' });
+  expect((await primary.boundingBox()).y).toBeLessThan((await secondary.boundingBox()).y);
+  expect((await primary.boundingBox()).width).toBeCloseTo((await secondary.boundingBox()).width, 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await primary.boundingBox()).x).toBeGreaterThan((await secondary.boundingBox()).x);
+});
 for (const path of ['/agents.html', '/material-library.html', '/trial-invites.html']) {
   test(`${path}: shared sidebar selects the current page`, async ({ page }) => {
     await page.goto(path);
@@ -239,7 +486,7 @@ test('mobile navigation keeps remaining links and profile available', async ({ p
   await expect(page.getByRole('dialog', { name: '用量與代幣' })).toBeVisible();
 });
 
-test('EdHub navigation opens its existing view and tracks source changes', async ({ page }) => {
+test('EdMarket and EdHub navigation replaces the source selector', async ({ page }) => {
   await page.goto('/index.html');
   const sidebar = page.locator('.ps-sidebar');
   await sidebar.getByRole('link', { name: 'EdHub', exact: true }).click();
@@ -248,8 +495,9 @@ test('EdHub navigation opens its existing view and tracks source changes', async
   await expect(page.locator('#vendorSect')).toBeHidden();
   await expect(sidebar.getByRole('link', { name: 'EdHub', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'EdHub', level: 1 })).toBeVisible();
+  await expect(page.getByRole('tablist', { name: '來源' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: '🛍 EdMarket' }).click();
+  await sidebar.getByRole('link', { name: 'EdMarket 應用程式' }).click();
   await expect(page.locator('#vendorSect')).toBeVisible();
   await expect(sidebar.getByRole('link', { name: 'EdMarket 應用程式' })).toHaveAttribute('aria-current', 'page');
   await page.goBack();
@@ -268,13 +516,18 @@ test('EdHub navigation opens its existing view and tracks source changes', async
   await page.getByRole('navigation', { name: '流動版導覽' }).getByRole('button', { name: '更多' }).click();
   await page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true }).click();
   await expect(page.locator('#hubSect')).toBeVisible();
+  await bar.getByRole('link', { name: 'EdMarket 應用程式' }).click();
+  await more.click();
+  await page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true }).click();
+  await expect(page.locator('#hubSect')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: '其他導覽' })).toBeHidden();
 });
 
 test('mobile navigation leaves the chat composer and demo navigation accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/chat.html');
   const bar = page.getByRole('navigation', { name: '流動版導覽' });
-  const demo = page.getByRole('button', { name: '🧭 示範導覽' });
+  const demo = page.getByRole('button', { name: '示範導覽' });
   await expect(demo).toBeVisible();
   const barBounds = await bar.boundingBox();
   const demoBounds = await demo.boundingBox();
@@ -454,6 +707,11 @@ test('chat tool preview blocks the mobile navigation', async ({ page }) => {
   await page.locator('.s-card').filter({ hasText: '寫作回饋工具' }).click();
   await page.getByRole('button', { name: '開啟 →' }).click();
   await expect(page.locator('#toolOverlay')).toBeVisible();
+  const primary = page.locator('#tmUse');
+  const secondary = page.locator('.tool-modal .tm-actions .secondary');
+  expect((await primary.boundingBox()).y).toBeLessThan((await secondary.boundingBox()).y);
+  expect((await primary.boundingBox()).width).toBeCloseTo((await secondary.boundingBox()).width, 0);
+  await expect(primary).toHaveCSS('background-color', 'rgb(11, 92, 160)');
   const nav = page.getByRole('navigation', { name: '流動版導覽' });
   const covered = await nav.evaluate(el => {
     const rect = el.getBoundingClientRect();

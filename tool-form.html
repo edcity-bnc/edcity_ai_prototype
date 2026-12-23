@@ -6,6 +6,7 @@
 <title>EdCity 教學工具 — 工具表單</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
+<link rel="stylesheet" href="components.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-red:#ED1A2E;--ec-green:#00AC6C;
@@ -67,10 +68,6 @@
   .chip-big small{display:block;font-size:.66rem;color:var(--ink-3);margin-top:3px;}
   .chip-big.on{border-color:var(--ec-blue);background:#f4fafd;box-shadow:0 0 0 2px #e6f4fb;font-weight:700;}
   .attach-note{font-size:.7rem;color:var(--ink-3);text-align:center;margin-top:10px;}
-  .cta{
-    width:100%;margin-top:22px;border:none;border-radius:13px;padding:14px;font-size:.92rem;font-weight:800;
-    cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(100deg,var(--ec-blue),var(--ec-green));transition:filter .15s ease;}
-  .cta:hover{filter:brightness(.93);}
   .cta:disabled{background:#e6ebf0;color:#8a97a3;cursor:default;}
   .hitl{font-size:.7rem;color:var(--ink-3);text-align:center;margin-top:10px;line-height:1.6;}
 
@@ -102,16 +99,16 @@
 <main class="main">
   <div class="topline">
     <a class="back" href="index.html">← 返回工具庫</a>
-    <button class="balance" type="button" data-usage-trigger disabled title="查看用量與代幣">🪙 學習代幣餘額 <b id="bal">12,500</b></button>
+    <button class="balance" type="button" data-usage-trigger disabled title="查看用量與代幣">學習代幣餘額 <b id="bal">12,500</b></button>
   </div>
 
-  <div class="form-card">
+  <div class="form-card card-action-container">
     <div class="f-head page-head">
       <div class="ph-text">
         <h1 id="toolName">工作紙生成器</h1>
         <div class="sub" id="toolDesc">按課文重點生成字詞、句式及理解練習工作紙，可調整深淺程度。</div>
       </div>
-      <span class="cost-badge">🪙 每次生成 5 代幣 · 學校配額支付</span>
+      <span class="cost-badge">每次生成 5 代幣 · 學校配額支付</span>
     </div>
 
     <div class="f-label">這份教材的主題或課文 *</div>
@@ -119,8 +116,8 @@
 
     <div class="f-label">學段 <span class="opt">（選填）</span></div>
     <div class="chips">
-      <button class="chip-opt on" onclick="toggleSolo(this)">🎒 小學</button>
-      <button class="chip-opt" onclick="toggleSolo(this)">🎓 中學</button>
+      <button class="chip-opt on" onclick="toggleSolo(this)">小學</button>
+      <button class="chip-opt" onclick="toggleSolo(this)">中學</button>
     </div>
 
     <div class="f-label">為哪些教學分組生成？ <span class="opt">（選填 · 可多選 · 對應你的分組）</span></div>
@@ -140,11 +137,11 @@
 
     <div class="attach-note">📎 可附加參考檔案：支援 PDF、DOCX、JPG（最大 5MB）</div>
 
-    <button class="cta" id="genBtn" onclick="generate()">✨ 生成（5 代幣）</button>
     <div class="hitl">生成內容只是草稿，經你審訂後方可派發或發佈。教師的判斷，永遠是最後一關。</div>
+    <div class="card-actions" style="margin-top:22px;"><button class="cta btn" id="genBtn" onclick="generate()">生成（5 代幣）</button></div>
   </div>
 
-  <div class="output" id="output">
+  <div class="output card-action-container" id="output">
     <div class="o-head"><b>草稿已生成 — 待你審訂</b><span class="o-tag">示例輸出</span></div>
     <ul>
       <li>《背影》段落細讀工作紙（核心組版）— 共 2 頁</li>
@@ -152,7 +149,7 @@
       <li>細節描寫分析 3 題 · 短答（附評分要點）</li>
       <li>能力標籤已預掛：推論、細節描寫 — 待批改後經審核計入</li>
     </ul>
-    <div class="o-actions">
+    <div class="o-actions card-actions">
       <button class="o-btn" onclick="toast('開啟編輯器審訂草稿')">審訂草稿</button>
       <button class="o-btn ghost" onclick="toast('儲存到我的工作區')">儲存</button>
       <button class="o-btn ghost" onclick="toast('再生成一版（5 代幣）')">再生成</button>

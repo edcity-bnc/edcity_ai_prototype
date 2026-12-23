@@ -89,7 +89,7 @@
   .up-actions{display:flex;gap:9px;align-items:center;margin-top:14px;flex-wrap:wrap;}
   .up-note{font-size:.7rem;color:var(--ink-3);line-height:1.6;margin-top:10px;}
   .toolbar{display:flex;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-md);flex-wrap:wrap;}
-  .search{flex:1;min-width:180px;max-width:280px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:.8rem;font-family:inherit;outline:none;background:#fff;}
+  .search{flex:1 1 100%;min-width:0;}
   .search:focus{border-color:var(--ec-blue);}
   .mobile-source,.source-clear{display:none;}
 
@@ -128,18 +128,20 @@
   @media (max-width:700px){
     .hero .ph-text{flex-basis:100%;min-width:0;}
     .hero .sub{margin-bottom:0;}
-    .hero .up-btn{min-height:44px;margin-bottom:18px;}
+    .hero .up-btn{width:100%;min-height:44px;margin-bottom:18px;}
     .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
     .stat{min-width:0;padding:10px 8px;font-size:.66rem;line-height:1.4;}
     .stat-label-full{display:none;}
     .stat-label-short{display:inline;}
     .toolbar{gap:4px 8px;}
+    .toolbar > .row-label{flex-basis:100%;}
     .toolbar > .pill-sm{display:none;}
     .mobile-source{display:block;min-width:0;min-height:44px;padding:8px 32px 8px 12px;border:1px solid var(--line);border-radius:10px;background-color:#fff;color:var(--ink);font:inherit;font-size:.8rem;appearance:none;
       background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
       background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
-    .source-clear:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ec-blue);border-radius:99px;background:#fff;color:var(--ec-blue-dark);font:inherit;font-size:.75rem;cursor:pointer;}
-    .search{flex:1 1 100%;max-width:none;min-height:44px;margin-top:4px;}
+    .source-clear:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #0f355c;border-radius:99px;background:#0f355c;color:#fff;font:inherit;font-size:.75rem;cursor:pointer;}
+    .source-clear:hover{background:#0b5ca0;}
+    .search{flex:1 1 100%;max-width:none;}
     .table-scroll{overflow:visible;}
     table,tbody{display:block;border:0;background:transparent;overflow:visible;}
     thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
@@ -170,28 +172,28 @@
         <h1 class="type-page-title">校本教材庫</h1>
         <div class="sub type-page-description">你上載的教材，以及經「教材檢視」製成的教材都會儲存在這裏。你可以看見哪些教材仍在課堂中使用。</div>
       </div>
-      <button class="btn up-btn" onclick="toggleUpload()">⬆ 上載教材</button>
+      <button class="btn up-btn" onclick="toggleUpload()">上載教材</button>
     </div>
   </section>
 
   <div class="stat-row" id="statRow"></div>
 
   <div class="toolbar compact-choices">
+    <input class="search list-search" id="searchBox" aria-label="搜尋教材" placeholder="🔍 搜尋教材…" oninput="render()">
     <label class="row-label" for="mobileSource">來源</label>
     <button class="pill-sm on" data-t="all" onclick="setFilter(this)">全部</button>
-    <button class="pill-sm" data-t="p1" onclick="setFilter(this)">🛡️ 把關與充實</button>
-    <button class="pill-sm" data-t="p2" onclick="setFilter(this)">🧺 組合教材</button>
-    <button class="pill-sm" data-t="p3" onclick="setFilter(this)">🔗 跨學科教材</button>
-    <button class="pill-sm" data-t="up" onclick="setFilter(this)">📄 我上載的</button>
+    <button class="pill-sm" data-t="p1" onclick="setFilter(this)">把關與充實</button>
+    <button class="pill-sm" data-t="p2" onclick="setFilter(this)">組合教材</button>
+    <button class="pill-sm" data-t="p3" onclick="setFilter(this)">跨學科教材</button>
+    <button class="pill-sm" data-t="up" onclick="setFilter(this)">我上載的</button>
     <select class="mobile-source" id="mobileSource" onchange="setSourceFilter(this.value)">
       <option value="all">全部來源</option>
-      <option value="p1">🛡️ 把關與充實</option>
-      <option value="p2">🧺 組合教材</option>
-      <option value="p3">🔗 跨學科教材</option>
-      <option value="up">📄 我上載的</option>
+      <option value="p1">把關與充實</option>
+      <option value="p2">組合教材</option>
+      <option value="p3">跨學科教材</option>
+      <option value="up">我上載的</option>
     </select>
-    <button class="source-clear" id="clearSource" onclick="setSourceFilter('all')" hidden></button>
-    <input class="search" id="searchBox" aria-label="搜尋教材" placeholder="🔍 搜尋教材…" oninput="render()">
+    <button class="source-clear" id="clearSource" onclick="clearSourceFilter()" hidden></button>
   </div>
 
   <section class="up-panel" id="upPanel">
@@ -247,6 +249,10 @@ let filter='all';
 let usageFilter='all';
 function setFilter(btn){
   setSourceFilter(btn.dataset.t);
+}
+function clearSourceFilter(){
+  setSourceFilter('all');
+  document.getElementById('mobileSource').focus();
 }
 function setSourceFilter(value){
   filter=value;

@@ -140,6 +140,7 @@
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <link rel="stylesheet" href="admin-responsive.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -149,13 +150,13 @@
 
 <aside class="sys-sidebar">
   <div class="sh-label">資訊科技統籌（馮 Sir）</div>
-  <div class="viewer-chip">🔧 學校行政層級 · 資訊科技統籌視圖</div>
+  <div class="viewer-chip">學校行政層級 · 資訊科技統籌視圖</div>
   <nav class="sys-nav">
     <h6>學校管理</h6>
-    <a href="subscriptions.html" class="active">🗂 訂閱管理</a>
-    <a href="usage-report.html">📊 使用報告</a>
+    <a href="subscriptions.html" class="active">訂閱管理</a>
+    <a href="usage-report.html">使用報告</a>
     <h6>其他系統（同一人，不同帳戶）</h6>
-    <a href="eddata-console.html">🔐 供應商資料存取審批 →</a>
+    <a href="eddata-console.html">供應商資料存取審批 →</a>
   </nav>
   <div class="sys-sidebar-foot">
     <a href="index.html">← 返回 EdCity.ai（教師視圖）</a>
@@ -188,7 +189,7 @@
   </div>
 
   <section class="tab-pane active" data-pane="pending">
-    <div class="req direct" id="directTrialCard">
+    <div class="req direct card-action-container" id="directTrialCard">
       <div class="ic">🧑‍🏫</div>
       <div class="body">
         <b>兩位中文科教師申請試用「智寫」寫作回饋工具。</b>
@@ -203,19 +204,19 @@
           <div class="detail-row"><span>提交日期</span><span>2026-07-24</span></div>
         </div>
       </div>
-      <div class="btns">
+      <div class="btns card-actions">
         <button class="btn" id="grantBtn" onclick="grant(this)">批出（限 2 人）</button>
         <button class="btn ghost" id="detailBtn" onclick="toggleDetail()">詳情</button>
       </div>
     </div>
-    <div class="req gated" id="deptTrialCard">
+    <div class="req gated card-action-container" id="deptTrialCard">
       <div class="ic">🏫</div>
       <div class="body">
         <b>中文科申請全科採用「智寫」寫作回饋工具。</b>
         <p>科主任提出全科訂閱申請。按管治規則，<b>須待科主任完成實測評估並提交建議</b>（可參考科組視圖中的工具試用評估）方可批出。全科採用與小規模試用，在把關程度上自然有所不同。</p>
         <span class="scope">⏳ 待科主任評估建議 · 暫不能批出</span>
       </div>
-      <div class="btns">
+      <div class="btns card-actions">
         <button class="btn" disabled>批出</button>
         <button class="btn ghost" onclick="remindPanelHead(this)">催辦</button>
       </div>
@@ -231,32 +232,32 @@
 
   <section class="tab-pane" data-pane="existing">
     <div class="admin-table-scroll" role="region" aria-label="現有訂閱清單" tabindex="0">
-    <table>
+    <table class="mobile-card-table" role="table">
       <thead><tr><th>工具</th><th>續期</th><th>範圍</th><th>狀態</th></tr></thead>
       <tbody>
         <tr>
           <td><span class="tool">AI 中文作文批改</span><span class="vend">墨言科技 · 教育城已審核</span></td>
-          <td>2027-08-31</td>
-          <td><span class="chip dept">中文科 · 全科</span></td>
-          <td><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span></td>
+          <td><span class="mobile-cell-label">續期</span>2027-08-31</td>
+          <td><span class="mobile-cell-label">範圍</span><span class="chip dept">中文科 · 全科</span></td>
+          <td><span class="mobile-cell-label">狀態</span><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span></td>
         </tr>
         <tr>
           <td><span class="tool">普通話朗讀評測</span><span class="vend">智語科技 · 教育城已審核</span></td>
-          <td>2026-12-31</td>
-          <td><span class="chip dept">中文科 · 全科</span></td>
-          <td><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span></td>
+          <td><span class="mobile-cell-label">續期</span>2026-12-31</td>
+          <td><span class="mobile-cell-label">範圍</span><span class="chip dept">中文科 · 全科</span></td>
+          <td><span class="mobile-cell-label">狀態</span><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span></td>
         </tr>
         <tr>
           <td><span class="tool">中文分級閱讀庫</span><span class="vend">點讀教育 · 教育城已審核</span></td>
-          <td>2026-08-15</td>
-          <td><span class="chip ind" id="diandu-teacher-count">個別教師 × 3</span></td>
-          <td><span class="chip warn">⚠ 34 天後續期</span></td>
+          <td><span class="mobile-cell-label">續期</span>2026-08-15</td>
+          <td><span class="mobile-cell-label">範圍</span><span class="chip ind" id="diandu-teacher-count">個別教師 × 3</span></td>
+          <td><span class="mobile-cell-label">狀態</span><span class="chip warn">⚠ 34 天後續期</span></td>
         </tr>
         <tr>
           <td><span class="tool">古典詩詞互動課件</span><span class="vend">文淵智學 · 教育城已審核</span></td>
-          <td>已於 2026-06-30 屆滿</td>
-          <td><span class="chip ind">個別教師 × 1</span></td>
-          <td><span class="chip warn">已屆滿 · 歷史數據保留</span></td>
+          <td><span class="mobile-cell-label">續期</span>已於 2026-06-30 屆滿</td>
+          <td><span class="mobile-cell-label">範圍</span><span class="chip ind">個別教師 × 1</span></td>
+          <td><span class="mobile-cell-label">狀態</span><span class="chip warn">已屆滿 · 歷史數據保留</span></td>
         </tr>
       </tbody>
     </table>
@@ -323,14 +324,14 @@ function renderCapacityAlerts(){
       if(req.status!=='pending') return;
       const check = capacityCheck(v.id, req.headcount);
       if(check.overBy>0){
-        alerts.push(`<div class="req capacity">
+        alerts.push(`<div class="req capacity card-action-container">
           <div class="ic">📊</div>
           <div class="body">
             <b>${teacherName(req.teacherId)}為${req.group}申請「${v.name}」${v.product}</b>
             <p>「${v.name}」${check.plan.plan}的學生名額目前用去 ${check.usage.students} / ${check.plan.studentCap} 個，批出這個請求需要另加 ${req.headcount} 個，會超出上限 ${check.overBy} 個。這是<b>方案容量</b>的決定，不是資料存取層級的決定，所以在進入供應商資料存取審批前，先由此攔截。</p>
             <span class="scope">⚠ 超出方案名額 ${check.overBy} 個 · 需要方案決定</span>
           </div>
-          <div class="btns">
+          <div class="btns card-actions">
             <button class="btn" onclick="toast('升級「${v.name}」方案並批出請求')">升級方案並批出</button>
             <button class="btn ghost" onclick="toast('婉拒，並請${teacherName(req.teacherId)}於 ${check.plan.renewal} 續期後重新申請')">婉拒</button>
           </div>
@@ -365,7 +366,7 @@ function showTab(name){
  * already used between dept-trial-evaluations.html and this page). */
 function grant(btn){
   const card = document.getElementById('directTrialCard');
-  card.className = 'req done';
+  card.className = 'req done card-action-container';
   card.innerHTML = `
     <div class="ic">✅</div>
     <div class="body">
@@ -390,7 +391,7 @@ function toggleDetail(){
 }
 function remindPanelHead(btn){
   const card = document.getElementById('deptTrialCard');
-  card.className = 'req reminded';
+  card.className = 'req reminded card-action-container';
   card.innerHTML = `
     <div class="ic">🔔</div>
     <div class="body">
@@ -398,7 +399,7 @@ function remindPanelHead(btn){
       <p>提醒已送出（示意）。李天佑主任會在<a href="dept-trial-evaluations.html" style="color:var(--ec-blue-dark);font-weight:700;">工具試用評估</a>開始一週實測評估；評估通過並提交建議後，全科採用的批出按鈕才會在此處解鎖——這是另一頁的獨立狀態，本頁不會自動偵測到評估完成，須你之後回來查看。</p>
       <span class="scope">⏳ 待科主任評估建議 · 暫不能批出</span>
     </div>
-    <div class="btns">
+    <div class="btns card-actions">
       <button class="btn ghost" onclick="location.href='dept-trial-evaluations.html'">前往工具試用評估 →</button>
     </div>`;
   toast('已提醒李天佑主任開始評估');

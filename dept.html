@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EdCity 科組視圖 — 科主任統計</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-red:#ED1A2E;--ec-green:#00AC6C;
@@ -127,13 +128,13 @@
   <div class="logo-wrap">
     <img src="edcity_logo.svg" alt="香港教育城 EdCity">
     <div class="logo-sub">AI 教學工具平台 · POC v0.1</div>
-    <div class="viewer-chip">📈 科組領導層級 · 科主任視圖</div>
+    <div class="viewer-chip">科組領導層級 · 科主任視圖</div>
   </div>
   <nav class="nav">
     <div class="nav-group">
       <h6>領導視圖</h6>
-      <a href="dept.html" class="active">📈 科組統計</a>
-      <a href="dept-trial-evaluations.html" data-feature="toolTrial">🧪 工具試用評估</a>
+      <a href="dept.html" class="active">科組統計</a>
+      <a href="dept-trial-evaluations.html" data-feature="toolTrial">工具試用評估</a>
     </div>
   </nav>
   <div class="user">
@@ -177,16 +178,16 @@
   <div class="trend-overview" id="deptOverview"></div>
 
   <h2>能力範疇趨勢（全科）</h2>
-  <table>
+  <table class="mobile-card-table" role="table">
     <thead><tr><th>能力範疇</th><th>學期趨勢</th><th>備註</th></tr></thead>
     <tbody>
-      <tr><td>閱讀理解 · 推論</td><td><div class="trend-cell"><span class="spark-slot" data-series="50,54,58,62,66,70" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td>新閱讀計劃重點範疇</td></tr>
-      <tr><td>閱讀理解 · 主旨理解</td><td><div class="trend-cell"><span class="spark-slot" data-series="52,55,58,61,64,67" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td>—</td></tr>
-      <tr><td>寫作 · 段落結構</td><td><div class="trend-cell"><span class="spark-slot" data-series="56,58,55,57,56,58" data-dir="flat"></span><span class="trend flat">▶ 大致持平</span></div></td><td>—</td></tr>
-      <tr><td>語文基礎 · 詞彙運用</td><td><div class="trend-cell"><span class="spark-slot" data-series="60,56,52,48,44,40" data-dir="down"></span><span class="trend down">▼ 需要關注</span></div></td><td>中三級回落較明顯</td></tr>
-      <tr class="dim-split"><td colspan="3">學習持續性 — 與成績並列的成效向度，非附註</td></tr>
-      <tr><td>課外自主閱讀（自願借閱／平台自選篇章）</td><td><div class="trend-cell"><span class="spark-slot" data-series="40,44,48,53,57,61" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td>非考核指標</td></tr>
-      <tr><td>自願重寫／訂正率（沒有分數誘因下）</td><td><div class="trend-cell"><span class="spark-slot" data-series="45,47,44,46,45,47" data-dir="flat"></span><span class="trend flat">▶ 大致持平</span></div></td><td>非考核指標</td></tr>
+      <tr><td>閱讀理解 · 推論</td><td><div class="trend-cell"><span class="spark-slot" data-series="50,54,58,62,66,70" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td><span class="mobile-cell-label">備註</span>新閱讀計劃重點範疇</td></tr>
+      <tr><td>閱讀理解 · 主旨理解</td><td><div class="trend-cell"><span class="spark-slot" data-series="52,55,58,61,64,67" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td><span class="mobile-cell-label">備註</span>—</td></tr>
+      <tr><td>寫作 · 段落結構</td><td><div class="trend-cell"><span class="spark-slot" data-series="56,58,55,57,56,58" data-dir="flat"></span><span class="trend flat">▶ 大致持平</span></div></td><td><span class="mobile-cell-label">備註</span>—</td></tr>
+      <tr><td>語文基礎 · 詞彙運用</td><td><div class="trend-cell"><span class="spark-slot" data-series="60,56,52,48,44,40" data-dir="down"></span><span class="trend down">▼ 需要關注</span></div></td><td><span class="mobile-cell-label">備註</span>中三級回落較明顯</td></tr>
+      <tr class="dim-split table-section"><td colspan="3">學習持續性 — 與成績並列的成效向度，非附註</td></tr>
+      <tr><td>課外自主閱讀（自願借閱／平台自選篇章）</td><td><div class="trend-cell"><span class="spark-slot" data-series="40,44,48,53,57,61" data-dir="up"></span><span class="trend up">▲ 進步中</span></div></td><td><span class="mobile-cell-label">備註</span>非考核指標</td></tr>
+      <tr><td>自願重寫／訂正率（沒有分數誘因下）</td><td><div class="trend-cell"><span class="spark-slot" data-series="45,47,44,46,45,47" data-dir="flat"></span><span class="trend flat">▶ 大致持平</span></div></td><td><span class="mobile-cell-label">備註</span>非考核指標</td></tr>
     </tbody>
   </table>
 </div>

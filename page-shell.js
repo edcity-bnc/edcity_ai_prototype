@@ -33,28 +33,28 @@
       persona:{name:'陳凱怡老師', detail:'中文科', avatar:'陳'},
       nav:TEACHER_NAV,
       subtitle:'教學工具平台 · POC v0.1',
-      viewer:'🧑‍🏫 課堂層級 · 教師視圖'
+      viewer:'課堂層級 · 教師視圖'
     },
     'school-admin':{
       roleClass:'ps-role-shell',
       persona:{name:'何主任', detail:'校務處文書主任', avatar:'何'},
       nav:[{label:'校務管理', items:[{href:'roster.html',label:'校務處控制台',icon:'library'}]}],
       subtitle:'學校管理系統 · SMS',
-      viewer:'📋 校務行政層級 · 校務處視圖'
+      viewer:'校務行政層級 · 校務處視圖'
     },
     vendor:{
       roleClass:'ps-role-shell',
       persona:{name:'方小姐', detail:'供應商關係主任', avatar:'方'},
       nav:[{label:'供應商工作台',items:[{href:'vendor-portal.html',label:'供應商入口',icon:'library'}]}],
       subtitle:'供應商平台',
-      viewer:'🏢 供應商層級'
+      viewer:'供應商層級'
     },
     student:{
       roleClass:'ps-role-shell',
       persona:{name:'Karen', detail:'學生／家長入口', avatar:'K'},
       nav:[{label:'學習入口',items:[{href:'student.html',label:'我的學習',icon:'grid'}]}],
       subtitle:'學生／家長平台',
-      viewer:'🎒 學生／家長視圖'
+      viewer:'學生／家長視圖'
     }
   };
 
@@ -123,6 +123,9 @@
       more.setAttribute('aria-expanded',String(open));
     }
     more.addEventListener('click',()=>setMore(menu.hidden));
+    menu.addEventListener('click',event=>{
+      if(event.target.closest('a')) setMore(false);
+    });
     document.addEventListener('click',event=>{
       if(!menu.hidden && !mobile.contains(event.target)) setMore(false);
     });
@@ -161,9 +164,9 @@
       sidebar.className='ps-admin-sidebar';
       sidebar.innerHTML=
         '<div class="ps-admin-label">校務處（何主任）</div>'+
-        '<div class="ps-admin-viewer">📋 校務行政層級 · 校務處視圖</div>'+
+        '<div class="ps-admin-viewer">校務行政層級 · 校務處視圖</div>'+
         '<nav class="ps-admin-nav"><a href="roster.html"'+
-          (active==='roster.html'?' class="active"':'')+'>📋 校務處控制台</a></nav>'+
+          (active==='roster.html'?' class="active"':'')+'>校務處控制台</a></nav>'+
         '<div class="ps-admin-foot"><a href="index.html">← 返回 EdCity.ai</a></div>';
     }else{
       sidebar.className=role==='teacher'?'ps-sidebar':'ps-sidebar ps-role-sidebar';

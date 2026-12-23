@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-red:#ED1A2E;--ec-green:#00AC6C;
@@ -79,7 +80,7 @@
   .impact h3{font-size:.92rem;font-weight:700;margin-bottom:8px;}
   .impact p{font-size:.79rem;color:var(--ink-2);line-height:1.7;}
   .impact .link-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap;}
-  .lbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-size:.78rem;color:var(--ec-blue-dark);font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;}
+  .lbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-size:.78rem;color:var(--ec-blue-dark);font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;}
   .lbtn:hover{border-color:var(--ec-blue);}
 
   .caution{
@@ -109,7 +110,7 @@
         <div class="sub">學生使用校內工具或已對接並完成標籤對應的供應商工具後，所留下的能力標籤會計入你班別的學習數據。<br>所有批改及工具使用紀錄，都會轉為看得見的教學依據。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel">中二乙班</b><span id="classMeta">· 中文 · 35 人</span><span class="car">▾</span></button>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel">中二乙班</b><span id="classMeta">· 中文 · 35 人</span><span class="car">▾</span></button>
         <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別">
           <button type="button" class="class-opt on" data-c="2b">中二乙班<small>中文 · 35 人 · 任教中</small></button>
           <button type="button" class="class-opt" data-c="1c">中一丙班<small>中文 · 35 人 · 本學期剛接手</small></button>
@@ -121,8 +122,8 @@
   <div class="source-note">ℹ️ 數據來源：AI 批改，以及已完成標籤對應、通過教育城核實的供應商工具——所有標籤須先對應到共用分類法（科目 × 能力範疇 × 掌握程度），<b>再經內容審核</b>，才會計入。未完成對應或未經審核的標籤不會出現在這裏。只有你看到本班的完整概覽；科組只見趨勢方向，學生只見自己。</div>
 
 
-  <div class="gchips">
-    <span class="lbl">按分組檢視</span>
+  <div class="gchips compact-choices labeled-filter">
+    <span class="lbl row-label">按分組檢視</span>
     <button class="gchip pill-sm on" data-g="all" onclick="setG(this)">全班</button>
     <button class="gchip pill-sm" data-g="stretch" onclick="setG(this)">增潤組</button>
     <button class="gchip pill-sm" data-g="core" onclick="setG(this)">核心組</button>
@@ -133,19 +134,19 @@
 
   <h2 id="tblTitle">能力總覽 · 全班</h2>
   <div class="table-scroll" role="region" aria-label="能力總覽" tabindex="0">
-  <table>
+  <table class="mobile-card-table" role="table">
     <thead><tr><th>能力範疇</th><th>近六週掌握程度走勢</th><th>評估次數</th><th>教學建議</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table>
   </div>
 
-  <div class="impact" id="impactCard">
+  <div class="impact card-action-container" id="impactCard">
     <h3>🔎 教學成效追蹤：工作紙 v2 評估</h3>
     <p>自 5 月底為支援組加入分層提問工作紙後，經過四次練習，該組在「推論」技巧的達標率由 3/10 提升至 6/10。目前數據量尚淺，暫未能作定論，但進展值得繼續觀察。</p>
-    <div class="link-row">
-      <a class="lbtn" href="materials.html">📚 再生成分層教材 →</a>
-      <a class="lbtn" href="groups.html">👥 調整教學分組 →</a>
-      <a class="lbtn" href="marking.html">✍️ 用 AI 批改增加樣本 →</a>
+    <div class="link-row card-actions equal-actions">
+      <a class="lbtn" href="materials.html">再生成分層教材 →</a>
+      <a class="lbtn" href="groups.html">調整教學分組 →</a>
+      <a class="lbtn" href="marking.html">用 AI 批改增加樣本 →</a>
     </div>
   </div>
 
@@ -288,12 +289,12 @@ function render(g){
   if(d.rows.length===0){
     document.getElementById('tbody').innerHTML =
       `<tr class="empty-row"><td colspan="4">尚未累積足夠樣本，這裏會顯示能力總覽<br>
-       <a class="lbtn" href="marking.html">✍️ 用 AI 批改開始累積 →</a></td></tr>`;
+       <a class="lbtn" href="marking.html">用 AI 批改開始累積 →</a></td></tr>`;
     return;
   }
   document.getElementById('tbody').innerHTML = d.rows.map(r=>{
     const {dir,label} = trendMeta(r.series);
-    return `<tr><td>${r.name}</td><td><div class="trend-cell">${sparklineSVG(r.series,TREND_COLOR[dir])}<div class="trend-lbl"><span class="trend ${dir}">${label}</span><small>近六週</small></div></div></td><td><span class="n-chip">${r.sample}</span></td><td style="font-size:.76rem;color:var(--ink-2);">${r.insight}</td></tr>`;
+    return `<tr role="row"><td role="cell">${r.name}</td><td role="cell"><div class="trend-cell">${sparklineSVG(r.series,TREND_COLOR[dir])}<div class="trend-lbl"><span class="trend ${dir}">${label}</span><small>近六週</small></div></div></td><td role="cell"><span class="mobile-cell-label">評估次數</span><span class="n-chip">${r.sample}</span></td><td role="cell" style="font-size:.76rem;color:var(--ink-2);"><span class="mobile-cell-label">教學建議</span>${r.insight}</td></tr>`;
   }).join('');
 }
 let tt;

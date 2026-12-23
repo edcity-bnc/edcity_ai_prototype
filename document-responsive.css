@@ -1,0 +1,15 @@
+.document-table-hint,.document-nav-hint{display:none;}
+.document-table-scroll{max-width:100%;overflow-x:auto;}
+.document-table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+@media(max-width:700px){
+  .layout{flex-direction:column;}
+  .layout > nav{position:relative;width:100%;height:auto;max-height:200px;border-right:0;border-bottom:1px solid var(--border);}
+  .document-nav-hint{display:block;color:var(--text2);font-size:13px;margin:0;padding:0 24px 8px;}
+  .layout > main{width:100%;min-width:0;padding:24px 18px;}
+  .document-table-hint{display:block;color:var(--text2);font-size:13px;margin:12px 0 4px;}
+  .document-table-scroll table{min-width:640px;}
+  .document-table-scroll table.matrix{min-width:900px;}
+  .valuegrid{grid-template-columns:1fr;}
+  .sysrow{flex-wrap:wrap;}
+}

@@ -13,6 +13,26 @@
   --type-page-description-leading:1.6;
 }
 
+.card-action-container{container-type:inline-size;}
+.card-actions.card-actions{
+  display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;
+  flex-wrap:wrap;gap:8px;width:100%;flex-basis:100%;align-self:stretch;
+}
+.card-actions > :is(button,a,label){max-width:100%;}
+.card-actions > .go{width:auto;}
+.card-actions.card-actions.equal-actions{flex-direction:row;justify-content:flex-end;}
+.tier-pick .tpick{flex:1 1 150px;min-width:min(150px,100%);}
+@container (max-width:480px){
+  .card-actions.card-actions{flex-direction:column;align-items:stretch;}
+  .card-actions.card-actions.equal-actions{flex-direction:column;}
+  .card-actions > :is(button,a,label){width:100%;}
+}
+.dialog-actions.dialog-actions{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px;}
+@media (max-width:700px){
+  .dialog-actions.dialog-actions{flex-direction:column;align-items:stretch;}
+  .dialog-actions > button{width:100%;}
+}
+
 .page-head .ph-text > h1:not(.page-logo),
 .wrap > h1{
   color:var(--ink);

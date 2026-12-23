@@ -60,7 +60,7 @@ const FEATURE_FLAGS = {
   // true to reinstate the always-visible "this isn't real" corner disclaimer.
   pocRibbon: false,
 
-  // 🧭 示範導覽 — the floating walkthrough pill, and the only route to the
+  // 示範導覽 — the floating walkthrough pill, and the only route to the
   // non-teacher pages (dept, roster, the consoles, vendor portal). It is fixed
   // to the bottom-right, so it can sit on top of whatever a page puts in that
   // corner — notably the worksheet panel's 交給「教材檢視」 button on chat.html.
@@ -75,7 +75,7 @@ function featureOn(key){
 /* Generic auto-hide: any element tagged data-feature="someFlag" is hidden on
  * load if that flag is off — no per-page JS needed. Used for the permanent
  * sidebar nav links (each page's own left-hand .nav, not the floating
- * 🧭示範導覽 panel, which demo-nav.js already filters separately). Safe to
+ * 示範導覽 panel, which demo-nav.js already filters separately). Safe to
  * apply the same data-feature attribute to any other static link/section later. */
 /* Injected synchronously, NOT on DOMContentLoaded. The old version waited for
  * the DOM to finish parsing and then set el.style.display='none' — by which

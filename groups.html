@@ -113,16 +113,13 @@
   .sg-member small{color:var(--ink-3);}
   .sg-expiry{font-size:.68rem;color:#8a5a00;background:#fdf1c7;border-radius:99px;padding:3px 10px;display:inline-block;margin-top:4px;}
   .sg-create{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:16px 18px;margin-top:12px;}
-  .sg-create input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:.8rem;font-family:inherit;margin-bottom:8px;}
+  .sg-create input[type=text]:not(.list-search){width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:.8rem;font-family:inherit;margin-bottom:8px;}
   .sg-create .sg-pick-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
   .sg-pick-col{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:9px;}
   .sg-pick-col h6{font-size:.68rem;color:var(--ink-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:normal;display:flex;align-items:center;gap:4px;}
   .sg-pick-col h6 .sg-pick-sel{color:var(--ec-teal);text-transform:none;letter-spacing:0;font-weight:600;}
   .sg-pick-search{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:.74rem;font-family:inherit;margin-bottom:6px;box-sizing:border-box;}
   .sg-pick-gfilter{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;}
-  .sg-pick-gchip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 9px;font-size:.68rem;color:var(--ink-2);cursor:pointer;font-family:inherit;transition:border-color .15s ease;}
-  .sg-pick-gchip:not(.on):hover{border-color:var(--ec-blue);}
-  .sg-pick-gchip.on{background:var(--ec-teal);border-color:var(--ec-teal);color:#fff;}
   .sg-pick-list{max-height:200px;overflow-y:auto;}
   .sg-pick-opt{display:flex;align-items:center;gap:6px;font-size:.76rem;padding:3px 0;}
   .sg-pick-no{display:inline-block;min-width:20px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:.7rem;}
@@ -150,15 +147,15 @@
         <div class="sub">把班級分成小組，按需要指派不同的練習與教材。名單直接取自校管系統，毋須重新輸入。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
         <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別"></div>
       </div>
     </div>
   </section>
 
   <div class="toolbar">
-    <button class="btn" onclick="toast('建立新分組')">＋ 新增分組</button>
-    <input type="text" class="board-search" id="boardSearchInput" placeholder="搜尋姓名或班號" oninput="onBoardSearch(this)">
+    <button class="btn" onclick="toast('建立新分組')">新增分組</button>
+    <input type="text" class="board-search list-search" id="boardSearchInput" aria-label="搜尋姓名或班號" placeholder="搜尋姓名或班號" oninput="onBoardSearch(this)">
     <span class="hint-move">提示：拖放學生到另一組</span>
   </div>
 
@@ -167,7 +164,7 @@
   <div class="tool-link">
     <div class="tl-ic">🔐</div>
     <div class="tl-body"><b>要為分組申請批改工具？</b><small>組建分組是一回事，申請資料存取權是另一個決定，分開處理，也讓「學生工具申請」看到的一律是你分組的最新狀態。</small></div>
-    <a class="lbtn" href="group-access-requests.html">🔐 學生工具申請 →</a>
+    <a class="lbtn" href="group-access-requests.html">學生工具申請 →</a>
   </div>
 
   <div class="sync"><span class="ic">🔄</span><span><b>自動同步示例：</b>簡愛琳（Karen）上週由乙班轉到丙班，系統已自動把她從所有分組移除（下方以灰色示意）。校管系統的名冊一經更新，這裏亦隨即更新，<b>毋須任何手動步驟</b>。</span></div>
@@ -318,7 +315,7 @@ function render(){
       ${assignedHtml}
       <div class="assign-wrap">
         ${menuHtml}
-        <button class="assign" onclick="toggleAssignMenu('${activeClassId}','${grp.id}')">${assigned ? '🔁 更換教材／練習' : '📎 指派教材／練習給此組'}</button>
+        <button class="assign" onclick="toggleAssignMenu('${activeClassId}','${grp.id}')">${assigned ? '更換教材／練習' : '指派教材／練習給此組'}</button>
       </div>
     </div>`;
   }).join('');
@@ -368,12 +365,12 @@ function renderStudyGroups(){
       `<span class="sg-member">${m.n}<small>· ${m.className}</small> <span style="cursor:pointer;" onclick="removeStudyGroupMember('${sg.id}','${m.classId}','${m.n}')">✕</span></span>`
     ).join('') || '<span class="sg-member" style="color:var(--ink-3);">目前沒有成員</span>';
     const expiryHtml = sg.expiresAt ? `<div class="sg-expiry">⏳ 期限至 ${sg.expiresAt}</div>` : '';
-    return `<div class="sg-card">
+    return `<div class="sg-card card-action-container">
       <div class="sg-head"><b>${sg.name}</b><span class="sg-n">${members.length} 人 · 跨班</span></div>
       <div class="sg-goal">${sg.goal||'（未填寫目的）'}</div>
       <div>${memberChips}</div>
       ${expiryHtml}
-      <div style="margin-top:10px;"><button class="btn ghost" onclick="deleteStudyGroup('${sg.id}')" style="font-size:.72rem;padding:6px 12px;">刪除此學習小組</button></div>
+      <div class="card-actions" style="margin-top:10px;"><button class="btn ghost" onclick="deleteStudyGroup('${sg.id}')" style="font-size:.72rem;padding:6px 12px;">刪除此學習小組</button></div>
     </div>`;
   }).join('') : '<div class="sg-card" style="color:var(--ink-3);text-align:center;">尚未建立任何跨班學習小組</div>';
 }
@@ -402,10 +399,11 @@ function renderSgPickRow(){
     const gfilter = sgPickFilters[cl.id].group;
     return `<div class="sg-pick-col">
       <h6>${cl.className}<span class="sg-pick-sel" id="sgSelCount-${cl.id}"></span></h6>
-      <input type="text" class="sg-pick-search" placeholder="搜尋姓名或班號" data-cls="${cl.id}" oninput="onSgPickSearch(this)">
-      <div class="sg-pick-gfilter">
-        <button type="button" class="sg-pick-gchip ${gfilter==='all'?'on':''}" data-cls="${cl.id}" data-g="all" onclick="onSgPickGroupFilter(this)">全部</button>
-        ${cl.groups.map(g=>`<button type="button" class="sg-pick-gchip ${gfilter===g.id?'on':''}" data-cls="${cl.id}" data-g="${g.id}" onclick="onSgPickGroupFilter(this)">${g.name}</button>`).join('')}
+      <input type="text" class="sg-pick-search list-search" aria-label="${cl.className}：搜尋姓名或班號" placeholder="搜尋姓名或班號" data-cls="${cl.id}" oninput="onSgPickSearch(this)">
+      <div class="sg-pick-gfilter compact-choices labeled-filter">
+        <span class="row-label">分組</span>
+        <button type="button" class="sg-pick-gchip pill-sm ${gfilter==='all'?'on':''}" aria-pressed="${gfilter==='all'}" data-cls="${cl.id}" data-g="all" onclick="onSgPickGroupFilter(this)">全部</button>
+        ${cl.groups.map(g=>`<button type="button" class="sg-pick-gchip pill-sm ${gfilter===g.id?'on':''}" aria-pressed="${gfilter===g.id}" data-cls="${cl.id}" data-g="${g.id}" onclick="onSgPickGroupFilter(this)">${g.name}</button>`).join('')}
       </div>
       <div class="sg-pick-list" id="sgPickList-${cl.id}"></div>
     </div>`;
@@ -443,7 +441,10 @@ function onSgPickSearch(input){
 function onSgPickGroupFilter(btn){
   const classId = btn.dataset.cls;
   sgPickFilters[classId].group = btn.dataset.g;
-  document.querySelectorAll(`.sg-pick-gchip[data-cls="${classId}"]`).forEach(b=>b.classList.toggle('on', b===btn));
+  document.querySelectorAll(`.sg-pick-gchip[data-cls="${classId}"]`).forEach(b=>{
+    b.classList.toggle('on', b===btn);
+    b.setAttribute('aria-pressed', b===btn);
+  });
   renderSgPickList(classId);
 }
 function onSgPickCheck(cb){

@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-green:#00AC6C;--ec-amber:#F5A623;
@@ -145,7 +147,7 @@
   .toolbar-group-label{font-size:.68rem;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:normal;}
   .toolbar-divider{width:1px;align-self:stretch;background:var(--line);}
   .search-group{flex:1;min-width:180px;}
-  .search-group input[type=text]{width:100%;font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;}
+  .search-group input[type=text]{width:100%;}
   /* Active-filters row: separate from the toolbar controls above it, and only
    * shown once a filter is actually applied — so "what's narrowing the list
    * right now" is a distinct, scannable row rather than baked into the
@@ -174,8 +176,10 @@
 
   .bulk-input textarea{width:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.76rem;border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical;}
   .bulk-actions{display:flex;gap:10px;margin:10px 0 4px;flex-wrap:wrap;align-items:center;}
-  .bulk-actions .file-act{position:relative;overflow:hidden;}
+  .bulk-actions .file-act{position:relative;overflow:hidden;display:inline-flex;justify-content:center;}
   .bulk-actions .file-act input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .bulk-actions .act.primary{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;}
+  .bulk-actions .act.primary:hover{background:var(--ec-blue-dark);}
   .bulk-hint{font-size:.72rem;color:var(--ink-3);}
   .bulk-summary{background:#eef6fb;border:1px solid #cfe6f3;border-radius:8px;padding:10px 14px;font-size:.79rem;color:var(--ink);margin:14px 0;}
   .bulk-toggle{font-size:.76rem;color:var(--ink-2);display:flex;align-items:center;gap:6px;margin-bottom:10px;}
@@ -255,7 +259,7 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" id="teacherSearch" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderTeachers()">
+        <input type="text" class="list-search" id="teacherSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderTeachers()">
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">
@@ -284,7 +288,7 @@
     </div>
 
     <div class="admin-table-scroll" role="region" aria-label="教師名冊清單" tabindex="0">
-    <table>
+    <table class="mobile-card-table" role="table">
       <thead><tr><th>教師</th><th>教師編號</th><th>所屬科組</th><th>聯絡方式</th><th>狀態</th><th></th></tr></thead>
       <tbody id="teacherTbody"></tbody>
     </table>
@@ -293,7 +297,7 @@
     <h2 style="margin-top:26px;">其他職員（非教學）</h2>
     <div class="sect-sub" style="margin-bottom:12px;">圖書館、資訊科技組、總務處等非教學同工——只作名冊記錄，不涉及任教編配、角色與權限等課堂層級功能。</div>
     <div class="admin-table-scroll" role="region" aria-label="其他職員名冊" tabindex="0">
-    <table>
+    <table class="mobile-card-table" role="table">
       <thead><tr><th>姓名</th><th>職員編號</th><th>所屬部門</th><th>狀態</th></tr></thead>
       <tbody id="supportStaffTbody"></tbody>
     </table>
@@ -311,7 +315,7 @@
     </div>
 
     <div class="admin-table-scroll" role="region" aria-label="任教編配清單" tabindex="0">
-    <table>
+    <table class="mobile-card-table assignment-table" role="table">
       <thead><tr><th>老師</th><th>班別</th><th>科目</th><th>學年</th><th></th></tr></thead>
       <tbody id="assignTbody"></tbody>
     </table>
@@ -330,11 +334,13 @@
     <div class="bulk-input">
       <textarea id="bulkCsvInput" rows="6" placeholder="姓名,學生編號(選填),目標班別代碼,HKID尾4碼(選填),家長聯絡電話(選填),SEN備註(選填)"></textarea>
     </div>
-    <div class="bulk-actions">
-      <label class="act file-act">📎 上載 CSV 檔案<input type="file" id="bulkCsvFile" accept=".csv,text/csv" onchange="loadCsvFile(this)"></label>
-      <button class="act" onclick="loadSampleCsv()">載入示範資料</button>
-      <button class="act" onclick="parseBulkCsv()">解析並預覽</button>
+    <div class="card-action-container">
       <span class="bulk-hint">有效班別代碼：<span id="validClassCodes"></span></span>
+      <div class="bulk-actions card-actions">
+        <button class="act primary" onclick="parseBulkCsv()">解析並預覽</button>
+        <button class="act" onclick="loadSampleCsv()">載入示範資料</button>
+        <label class="act file-act">上載 CSV 檔案<input type="file" id="bulkCsvFile" accept=".csv,text/csv" onchange="loadCsvFile(this)"></label>
+      </div>
     </div>
 
     <div id="bulkPreviewWrap"></div>
@@ -352,7 +358,7 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" id="studentSearch" placeholder="🔍 搜尋學生姓名…" oninput="renderStudents()">
+        <input type="text" class="list-search" id="studentSearch" aria-label="搜尋學生姓名" placeholder="🔍 搜尋學生姓名…" oninput="renderStudents()">
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">
@@ -388,8 +394,9 @@
 
     <div id="bulkSelectBar"></div>
 
-    <div class="admin-table-scroll" role="region" aria-label="學生編班清單" tabindex="0">
-    <table>
+    <p class="table-scroll-hint" id="studentScrollHint">左右滑動以查看完整資料</p>
+    <div class="admin-table-scroll" role="region" aria-label="學生編班清單" aria-describedby="studentScrollHint" tabindex="0">
+    <table class="comparison-table">
       <thead><tr><th></th><th>學生</th><th>學生編號</th><th>班別</th><th>狀態</th><th></th></tr></thead>
       <tbody id="studentTbody"></tbody>
     </table>
@@ -411,7 +418,7 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" id="roleSearch" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderRoles()">
+        <input type="text" class="list-search" id="roleSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderRoles()">
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">
@@ -441,8 +448,9 @@
 
     <div class="bulk-select-banner" id="roleBulkBar" style="display:none;"></div>
 
-    <div class="admin-table-scroll" role="region" aria-label="角色與權限清單" tabindex="0">
-    <table>
+    <p class="table-scroll-hint" id="roleScrollHint">左右滑動以查看完整資料</p>
+    <div class="admin-table-scroll" role="region" aria-label="角色與權限清單" aria-describedby="roleScrollHint" tabindex="0">
+    <table class="comparison-table">
       <thead><tr><th></th><th>教師</th><th>所屬科組</th><th>目前角色</th><th></th></tr></thead>
       <tbody id="roleTbody"></tbody>
     </table>
@@ -585,9 +593,9 @@ function renderAssignments(){
   document.getElementById('assignTbody').innerHTML = ASSIGNMENTS.map(a=>`
     <tr data-id="${a.id}">
       <td><b>${teacherLabel(a.teacherId)}</b></td>
-      <td>${a.cls}</td>
-      <td>${subjectName(a.subjectId)}</td>
-      <td>${a.year}</td>
+      <td><span class="mobile-cell-label">班別</span>${a.cls}</td>
+      <td><span class="mobile-cell-label">科目</span>${subjectName(a.subjectId)}</td>
+      <td><span class="mobile-cell-label">學年</span>${a.year}</td>
       <td><button class="act" onclick="startReassign('${a.id}')">重新編配</button></td>
     </tr>`).join('');
 }
@@ -909,7 +917,7 @@ function renderTeachers(){
     const pendingReq = TEACHER_STATUS_REQUESTS.find(r=>r.teacherId===t.id && r.status==='pending');
     const statusCell = pendingReq
       ? `${STATUS_LABEL[t.status]}　<span class="st warn">⏳ 已請求改為「${STATUS_LABEL[pendingReq.newStatus]}」，待校務紀錄組審批</span>`
-      : `<select class="status-pick" onchange="proposeTeacherStatus(this,'${t.id}')">
+      : `<select class="status-pick" aria-label="更改${t.name}的狀態" onchange="proposeTeacherStatus(this,'${t.id}')">
           <option value="active" ${t.status==='active'?'selected':''}>在職</option>
           <option value="leave" ${t.status==='leave'?'selected':''}>請假</option>
           <option value="departed" ${t.status==='departed'?'selected':''}>已離職</option>
@@ -917,10 +925,10 @@ function renderTeachers(){
     return `
     <tr data-teacher-id="${t.id}">
       <td><b>${t.name}</b></td>
-      <td>${t.id}</td>
-      <td>${subjectName(t.subjectId)}</td>
-      <td>${t.contact}</td>
-      <td>${statusCell}</td>
+      <td><span class="mobile-cell-label">教師編號</span>${t.id}</td>
+      <td><span class="mobile-cell-label">所屬科組</span>${subjectName(t.subjectId)}</td>
+      <td>${t.contact ? `<span class="mobile-cell-label">聯絡方式</span>${t.contact}` : ''}</td>
+      <td><span class="mobile-cell-label">狀態</span>${statusCell}</td>
       <td></td>
     </tr>`;
   }).join('');
@@ -1150,7 +1158,8 @@ function renderBulkPreview(){
 
   wrap.innerHTML = `
     <label class="bulk-toggle"><input type="checkbox" id="bulkShowSensitive" ${showSensitive?'checked':''} onchange="renderBulkPreview()"> 顯示敏感欄位（HKID／家長聯絡電話／SEN 備註）— 預設隱藏 <span class="toggle-note">（僅供核對，執行後不會保留在校管系統內）</span></label>
-    <div class="admin-table-scroll" role="region" aria-label="批量編班預覽" tabindex="0">
+    <p class="table-scroll-hint" id="bulkScrollHint">左右滑動以查看完整資料</p>
+    <div class="admin-table-scroll" role="region" aria-label="批量編班預覽" aria-describedby="bulkScrollHint" tabindex="0">
     <table>
       <thead><tr><th>姓名</th><th>學生編號</th><th>判定</th><th>目標班別</th><th>狀態</th>${sensitiveHeaders}</tr></thead>
       <tbody>${rowsHtml}</tbody>
@@ -1364,9 +1373,9 @@ function renderSupportStaff(){
   document.getElementById('supportStaffTbody').innerHTML = SUPPORT_STAFF.map(s=>`
     <tr>
       <td><b>${s.name}</b></td>
-      <td>${s.id}</td>
-      <td>${s.dept}</td>
-      <td>${STATUS_LABEL[s.status]}</td>
+      <td><span class="mobile-cell-label">職員編號</span>${s.id}</td>
+      <td><span class="mobile-cell-label">所屬部門</span>${s.dept}</td>
+      <td><span class="mobile-cell-label">狀態</span>${STATUS_LABEL[s.status]}</td>
     </tr>`).join('');
 }
 

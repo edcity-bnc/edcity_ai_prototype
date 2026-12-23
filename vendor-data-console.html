@@ -116,6 +116,8 @@
   .tab-pane.active{display:block;}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
+<link rel="stylesheet" href="admin-responsive.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -123,12 +125,12 @@
 </head>
 <body>
 
-<aside class="sys-sidebar">
+<aside class="sys-sidebar" data-mobile-nav-label="供應商導覽">
   <div class="sh-label">供應商系統</div>
-  <div class="viewer-chip">🏢 供應商層級 · 智寫科技視圖</div>
+  <div class="viewer-chip">供應商層級 · 智寫科技視圖</div>
   <nav class="sys-nav">
-    <a href="vendor-portal.html">📈 EdMarket 認證進度</a>
-    <a href="vendor-data-console.html" class="active">🔓 資料存取控制台</a>
+    <a href="vendor-portal.html">EdMarket 認證進度</a>
+    <a href="vendor-data-console.html" class="active">資料存取控制台</a>
   </nav>
   <div class="sys-sidebar-foot">
     <a href="index.html">← 返回 EdCity.ai</a>
@@ -173,7 +175,7 @@
   </section>
 
   <section class="tab-pane" data-pane="accounts">
-    <table>
+    <table class="mobile-card-table" role="table">
       <thead><tr><th>學生</th><th>班別</th><th>對應組別（本系統）</th><th>狀態</th></tr></thead>
       <tbody id="acctTbody"></tbody>
     </table>
@@ -184,7 +186,7 @@
     <div class="sync-card">
       <div id="syncList"></div>
       <div class="sync-actions">
-        <button class="btn" onclick="runSync()">🔄 立即同步名冊</button>
+        <button class="btn" onclick="runSync()">立即同步名冊</button>
         <button class="btn ghost" onclick="toast('查看完整同步紀錄')">查看完整記錄</button>
       </div>
     </div>
@@ -207,9 +209,9 @@ function renderAccounts(){
   document.getElementById('acctTbody').innerHTML = accounts.map(a=>`
     <tr>
       <td><b>${a.name}</b></td>
-      <td>${a.cls}</td>
-      <td>${a.mapped}</td>
-      <td>${a.status==='active' ? '<span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span>' : '<span class="chip masked">已移除</span>'}</td>
+      <td><span class="mobile-cell-label">班別</span>${a.cls}</td>
+      <td><span class="mobile-cell-label">對應組別（本系統）</span>${a.mapped}</td>
+      <td><span class="mobile-cell-label">狀態</span>${a.status==='active' ? '<span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 使用中</span>' : '<span class="chip masked">已移除</span>'}</td>
     </tr>`).join('');
 }
 function renderSync(){
@@ -233,5 +235,6 @@ renderAccounts();
 renderSync();
 </script>
 <script src="demo-nav.js"></script>
+<script src="admin-responsive.js"></script>
 </body>
 </html>

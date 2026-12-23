@@ -157,11 +157,17 @@
   .tab-count{font-size:.64rem;font-weight:700;background:#fdf1c7;color:#8a6d00;border-radius:99px;padding:2px 7px;margin-left:6px;}
   .tab-pane{display:none;}
   .tab-pane.active{display:block;}
+  @media (max-width:700px){
+    .step:not(:last-child)::after{display:none;}
+    .conform{flex-wrap:wrap;}
+    .conform > span:nth-child(2){flex:1;min-width:0;}
+  }
   .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:36px;font-size:.68rem;color:var(--ink-3);text-align:center;line-height:1.7;}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
+<link rel="stylesheet" href="admin-responsive.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -169,12 +175,12 @@
 </head>
 <body>
 
-<aside class="sys-sidebar">
+<aside class="sys-sidebar" data-mobile-nav-label="供應商導覽">
   <div class="sh-label">供應商系統</div>
-  <div class="viewer-chip">🏢 供應商層級 · 智寫科技視圖</div>
+  <div class="viewer-chip">供應商層級 · 智寫科技視圖</div>
   <nav class="sys-nav">
-    <a href="vendor-portal.html" class="active">📈 EdMarket 認證進度</a>
-    <a href="vendor-data-console.html">🔓 資料存取控制台</a>
+    <a href="vendor-portal.html" class="active">EdMarket 認證進度</a>
+    <a href="vendor-data-console.html">資料存取控制台</a>
   </nav>
   <div class="sys-sidebar-foot">
     <a href="index.html">← 返回 EdCity.ai</a>
@@ -219,7 +225,7 @@
       <b>共用分類法輸出不會擋你上架 EdMarket。</b>它不是合規閘的一部分——合規閘（下方）全數通過後，你可以先以<b>「有條件上架」</b>方式進入 EdMarket，教師已經可以開始使用你的工具。但它是「基準認證」徽章的必要條件：合規閘通過起計 90 天內（即 <b>2026-09-26</b> 前）完成分類法對應（包括所有待人手覆核的項目），才會獲發基準認證徽章；90 天後仍未完成，有條件上架資格將被暫停，直至完成為止。
     </div>
 
-    <div class="card">
+    <div class="card card-action-container">
       <h3>合規閘進度 — 準則公開，非過即不過</h3>
       <div class="gate-row"><span class="st p"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg></span><span>個人資料（PDPO）與數據治理<small>你提交的數據流程圖及儲存方案已獲核實</small></span></div>
       <div class="gate-row"><span class="st p"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg></span><span>內容安全（含國家安全內容過濾）<small>過濾機制測試通過</small></span></div>
@@ -228,7 +234,7 @@
       <div class="gate-row fail"><span class="st f">✗</span><span>課程對應證據 — <b>需補交</b><small>審核備註如下</small>
         <span class="fix-note">「課程對齊」不能只是宣傳語句。請提交內容與官方課程框架的<b>實際對應文件</b>（例如練習類型對應學習重點編碼），並準備在覆核會議上即場示範。</span>
       </span></div>
-      <div style="margin-top:14px;display:flex;gap:9px;">
+      <div class="card-actions" style="margin-top:14px;">
         <button class="btn" id="submitBtn" onclick="resubmit(this)">上傳對應文件</button>
         <button class="btn ghost" onclick="toast('查看公開審核準則全文')">查看公開準則</button>
       </div>
@@ -239,7 +245,7 @@
       <div class="conform"><span class="ic">🔗</span><span>單一登入（SSO）對接<small>學校授權後，教師在教育城介面內直接開啟你的工具，無需另行登入</small></span><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 測試通過</span></div>
     </div>
 
-    <div class="card tagmap-card">
+    <div class="card tagmap-card card-action-container">
       <div class="tagmap-head">
         <div><span class="tagmap-ic">🏷</span><h3>共用分類法輸出 — 你的標籤如何對應教育城分類</h3></div>
         <span class="chip tagmap-head-chip" id="tagMapChip"></span>
@@ -250,7 +256,7 @@
         <div class="tagmap-note" style="margin-bottom:10px;">對應由系統比對你提交的分類名稱與教育城共用分類產生——<b>只是建議，不會自動生效</b>：信心不足的對應與完全對應不到的分類，都要教育城人手覆核或確認排除後，才會（或不會）計入平台統計。與 tags.html 對 AI 建議標籤的把關，是同一個原則，只是這裏把關的是你整批分類對應，不是單一學生作答。</div>
         <div id="tagMapList"></div>
       </div>
-      <div style="margin-top:12px;"><button class="btn ghost" id="tagMapBtn" onclick="toggleTagMap()">收起標籤對應表 ▴</button></div>
+      <div class="card-actions" style="margin-top:12px;"><button class="btn ghost" id="tagMapBtn" onclick="toggleTagMap()">收起標籤對應表 ▴</button></div>
     </div>
 
     <div class="remind">ℹ️ 提醒：「符合教育城基準準則」是合規認證，<b>不是教育城的採購推薦</b>。教育城秉持採購中立：工具上架後，由學校依據公開的適配資料自行判斷。</div>
@@ -265,7 +271,7 @@
         <label>班別<select id="inv-class" onchange="populateGroupSelect()"></select></label>
         <label>組別範圍<select id="inv-group"></select></label>
         <label>試用工具／方案名稱<input type="text" id="inv-tool" placeholder="例如：寫作回饋工具 · 進階版試用"></label>
-        <button class="btn" onclick="sendInvite()">📨 發出試用邀請</button>
+        <button class="btn" onclick="sendInvite()">發出試用邀請</button>
       </div>
       <div id="inviteBlock"></div>
       <h4 style="font-size:.8rem;margin:16px 0 8px;color:var(--ink-2);">已發出的邀請</h4>
@@ -274,11 +280,11 @@
   </section>
 
   <section class="tab-pane" data-pane="access">
-    <div class="card">
+    <div class="card card-action-container">
       <h3>已獲學校批出的資料存取</h3>
       <div class="conform"><span class="ic">🔐</span><span>認證與上架是一回事，個別學校批出多少資料是另一回事——每間學校各自獨立審批供應商資料存取，範圍不會因為認證而自動擴大<small>已有學校批出存取權限？查看實際接收到的資料範圍與帳戶狀態</small></span></div>
-      <div style="margin-top:12px;">
-        <a class="btn" href="vendor-data-console.html" style="display:inline-flex;align-items:center;text-decoration:none;">🔓 前往資料存取控制台 →</a>
+      <div class="card-actions" style="margin-top:12px;">
+        <a class="btn" href="vendor-data-console.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">前往資料存取控制台 →</a>
       </div>
     </div>
   </section>
@@ -442,5 +448,6 @@ populateGroupSelect();
 renderInvites();
 </script>
 <script src="demo-nav.js"></script>
+<script src="admin-responsive.js"></script>
 </body>
 </html>

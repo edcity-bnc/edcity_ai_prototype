@@ -9,9 +9,10 @@
   menu.className='admin-mobile-nav';
   menu.style.backgroundColor=getComputedStyle(sidebar).backgroundColor;
   const summary=document.createElement('summary');
-  summary.textContent='☰ 學校行政導覽';
+  const label=sidebar.dataset.mobileNavLabel || '學校行政導覽';
+  summary.textContent=label;
   const nav=sourceNav.cloneNode(true);
-  nav.setAttribute('aria-label','學校行政導覽');
+  nav.setAttribute('aria-label',label);
   const active=nav.querySelector('a.active');
   if(active) active.setAttribute('aria-current','page');
   nav.appendChild(footerLink.cloneNode(true));

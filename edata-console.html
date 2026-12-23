@@ -167,15 +167,15 @@ function renderReqs(){
   if(!REQUESTS.length){ box.innerHTML = '<div class="empty-msg">目前沒有待處理的存取請求</div>'; return; }
   box.innerHTML = REQUESTS.map(r=>{
     const statusLabel = r.status==='pending' ? '⏳ 待審批' : r.status==='approved' ? '✓ 已核准 · '+r.tier : '✕ 已拒絕';
-    return `<div class="req" id="req-${r.id}">
+    return `<div class="req card-action-container" id="req-${r.id}">
       <div class="r-head">
         <div><b>${r.teacher} · ${r.group}</b><small>申請使用：${r.product}</small><small>${r.src}</small></div>
         <span class="src">${r.src.replace('來自','')}</span>
         <span class="status ${r.status}">${statusLabel}</span>
       </div>
       ${tierPickHtml(r)}
-      <div class="btns">
-        <button class="act" id="approve-${r.id}" ${r.status!=='pending'?'disabled':''} onclick="approve('${r.id}')">✓ 核准</button>
+      <div class="btns card-actions">
+        <button class="act" id="approve-${r.id}" ${r.status!=='pending'?'disabled':''} onclick="approve('${r.id}')">核准</button>
         <button class="act deny" ${r.status!=='pending'?'disabled':''} onclick="deny('${r.id}')">拒絕</button>
       </div>
     </div>`;

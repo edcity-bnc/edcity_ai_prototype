@@ -52,11 +52,13 @@ and both Ideas Lab pages. Its desktop sidebar can be collapsed; at 900px and
 below, a bottom bar provides four shortcuts and a More menu containing the
 remaining destinations and usage action. The layout and colors are a manual
 Figma snapshot, with the More menu added to accommodate the prototype's links.
-EdHub has its own sidebar entry and appears under More on mobile; it opens the
-existing EdHub source view in the marketplace prototype.
+EdMarket and EdHub have separate sidebar entries (EdHub appears under More on
+mobile); each opens its own catalogue view without an additional source switch.
 Role-specific pages still use their own sidebars. Subscription management, usage
-reports, EdData and the roster use a compact school-admin navigation menu on
-narrow screens. Their wide tables scroll in labelled, keyboard-accessible regions.
+reports, EdData, the records console and the roster use a compact school-admin
+navigation menu on narrow screens; vendor pages and vetting use the same pattern
+with their own labels.
+Wide comparison tables scroll in labelled, keyboard-accessible regions.
 
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
@@ -81,6 +83,18 @@ remains in each page; the Ideas Lab material-source and learning-record group
 filters use the shared small pill. The primary button's hover state uses the
 Figma on-light 25% black state layer. Button dimensions and colors are a manual
 Figma snapshot; the prototype does not import the React design-system package.
+
+Sidebar and mobile navigation retain their line icons. Other labelled controls
+omit decorative icons; keep selection and status indicators, and icons where
+a control becomes icon-only, such as in the compact chat composer.
+
+For card actions, load `application-baseline.css` and put `.card-actions` inside
+the card's `.card-action-container`. Place the primary action first in the
+markup, followed by secondary actions. The primary appears on the right in a
+wide card and first in a full-width stack when the card is narrow.
+Use `.equal-actions` alongside `.card-actions` when alternatives have no
+primary action. Dialogs can use `.dialog-actions` for the same ordering,
+stacking at the mobile viewport breakpoint.
 
 The class selectors on groups, insights, access requests and trial invitations
 share styles in `components.css` and interaction in `class-switcher.js`. Each
@@ -109,6 +123,20 @@ The remaining mobile filter pills use content-sized, 36px-high visual controls
 with at least 44px touch targets; `.compact-choices` opts a group into this treatment.
 The material library presents readable material cards on mobile, with a source
 dropdown and a removable pill for the selected source; desktop retains its table.
+The material-composition source filter uses the same mobile pattern. Selected
+mobile filter pills use Figma's dark brand-strong fill while retaining 44px
+touch targets. List searches use `.list-search` for shared sizing and focus
+styling; labels and filtering behavior remain specific to each page. The
+library status cards and roster multi-select and sorting remain separate
+controls. These styles are adapted to the prototype rather than a pixel-exact
+implementation of the Figma examples.
+
+At 700px and below, `responsive-tables.css` turns trend, directory, usage,
+subscription and account rows into labelled cards while preserving desktop tables.
+Roster selection and bulk-preview tables remain scrollable comparisons; student
+and role comparisons keep their selection and name columns visible. The journey
+and ecosystem documents use `document-responsive.css` and
+`document-responsive.js` for mobile navigation and scrollable comparison tables.
 
 Teacher pages use the `--space-*` variables in `page-shell.css`, a manual snapshot
 of the 2px–80px primary spacing tokens in Figma's `edcity` mode. Page gutters use 32px

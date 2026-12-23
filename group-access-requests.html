@@ -99,7 +99,7 @@
         <div class="sub">為分組或全班申請批改工具的資料存取權，與「教學分組」的組建工作分開處理；這裏一律讀取分組的即時人數，不會用到過時的名單。</div>
       </div>
       <div class="class-dd">
-        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false">📋 <b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
+        <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
         <div class="class-menu" id="classMenu" role="group" aria-label="選擇班別"></div>
       </div>
     </div>
@@ -192,23 +192,27 @@ function isCertified(vendorId){
 function renderScopeCards(){
   document.getElementById('groupScopeGrid').innerHTML = classGroups(activeClassId).map(g=>{
     const n = groupHeadcount(activeClassId, g.id);
-    return `<div class="scope-card" id="scopeCard-${g.id}">
+    return `<div class="scope-card card-action-container" id="scopeCard-${g.id}">
       <div class="sc-head"><span class="dot" style="background:${g.color}"></span><b>${g.name}</b><span class="n">${n} 人</span></div>
       <div class="goal">${g.goal}</div>
       <select id="vendorPick-${g.id}" onchange="refreshTrialButton('${g.id}')">${vendorOptionsHtml()}</select>
-      <button class="go" onclick="submitRequest('${g.id}')">送出正式申請 →</button>
-      <button class="go trial-go" id="trialBtn-${g.id}" onclick="submitTrialRequest('${g.id}')" style="margin-top:6px;background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">🧪 申請試用（14 天）</button>
       <div id="overlapNote-${g.id}"></div>
+      <div class="card-actions">
+        <button class="go" onclick="submitRequest('${g.id}')">送出正式申請 →</button>
+        <button class="go trial-go" id="trialBtn-${g.id}" onclick="submitTrialRequest('${g.id}')" style="background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">申請試用（14 天）</button>
+      </div>
     </div>`;
   }).join('');
   const wc = wholeClassMembers(activeClassId).length;
-  document.getElementById('wholeScopeGrid').innerHTML = `<div class="scope-card whole" id="scopeCard-__whole_class__">
+  document.getElementById('wholeScopeGrid').innerHTML = `<div class="scope-card whole card-action-container" id="scopeCard-__whole_class__">
     <div class="sc-head"><b>全班</b><span class="n">${wc} 人</span></div>
     <div class="goal">不分組別，整班學生的資料一併申請，適合全班統一使用的工具。</div>
     <select id="vendorPick-__whole_class__" onchange="refreshTrialButton('__whole_class__')">${vendorOptionsHtml()}</select>
-    <button class="go" onclick="submitRequest('__whole_class__')">送出正式申請 →</button>
-    <button class="go trial-go" id="trialBtn-__whole_class__" onclick="submitTrialRequest('__whole_class__')" style="margin-top:6px;background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">🧪 申請試用（14 天）</button>
     <div id="overlapNote-__whole_class__"></div>
+    <div class="card-actions">
+      <button class="go" onclick="submitRequest('__whole_class__')">送出正式申請 →</button>
+      <button class="go trial-go" id="trialBtn-__whole_class__" onclick="submitTrialRequest('__whole_class__')" style="background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">申請試用（14 天）</button>
+    </div>
   </div>`;
   classGroups(activeClassId).forEach(g=>refreshTrialButton(g.id));
   refreshTrialButton('__whole_class__');
@@ -228,13 +232,15 @@ function renderStudyGroupScopeCards(){
   grid.innerHTML = STUDY_GROUPS.map(sg=>{
     const scopeKey = '__study_group__'+sg.id;
     const n = studyGroupHeadcount(sg.id);
-    return `<div class="scope-card" id="scopeCard-${scopeKey}" style="border-top:3px solid var(--ec-teal);">
+    return `<div class="scope-card card-action-container" id="scopeCard-${scopeKey}" style="border-top:3px solid var(--ec-teal);">
       <div class="sc-head"><span class="dot" style="background:var(--ec-teal)"></span><b>${sg.name}</b><span class="n">${n} 人 · 跨班</span></div>
       <div class="goal">${sg.goal||'（未填寫目的）'}</div>
       <select id="vendorPick-${scopeKey}" onchange="refreshTrialButton('${scopeKey}')">${vendorOptionsHtml()}</select>
-      <button class="go" onclick="submitRequest('${scopeKey}')">送出正式申請 →</button>
-      <button class="go trial-go" id="trialBtn-${scopeKey}" onclick="submitTrialRequest('${scopeKey}')" style="margin-top:6px;background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">🧪 申請試用（14 天）</button>
       <div id="overlapNote-${scopeKey}"></div>
+      <div class="card-actions">
+        <button class="go" onclick="submitRequest('${scopeKey}')">送出正式申請 →</button>
+        <button class="go trial-go" id="trialBtn-${scopeKey}" onclick="submitTrialRequest('${scopeKey}')" style="background:#fff;border:1px solid var(--ec-purple);color:var(--ec-purple);">申請試用（14 天）</button>
+      </div>
     </div>`;
   }).join('');
   STUDY_GROUPS.forEach(sg=>refreshTrialButton('__study_group__'+sg.id));

@@ -1,6 +1,7 @@
 .admin-mobile-nav{display:none;}
 .admin-table-scroll{max-width:100%;overflow-x:auto;}
 .admin-table-scroll:focus-visible{outline:2px solid var(--ec-blue-dark);outline-offset:2px;}
+.table-scroll-hint{display:none;}
 
 @media (max-width:900px){
   body.admin-responsive{flex-direction:column;}
@@ -26,6 +27,16 @@
   .admin-responsive .cmp-row{grid-template-columns:minmax(0,1fr) 60px;}
   .admin-responsive .cmp-label{grid-column:1/-1;}
   .admin-table-scroll table{min-width:620px;}
+  .table-scroll-hint{display:block;color:var(--ink-2);font-size:.72rem;margin:0 0 8px;}
+  .admin-table-scroll table.comparison-table{min-width:800px;}
+  .comparison-table th:first-child,.comparison-table tr:not(.group-head) td:first-child:not([colspan]){
+    position:sticky;left:0;z-index:2;width:48px;min-width:48px;max-width:48px;background:#fff;
+  }
+  .comparison-table th:nth-child(2),.comparison-table tr:not(.group-head) td:nth-child(2){
+    position:sticky;left:48px;z-index:2;min-width:120px;background:#fff;
+  }
+  .comparison-table thead th:first-child,.comparison-table thead th:nth-child(2){z-index:3;background:#f6f8fa;}
+  .comparison-table tr.row-selected td:first-child,.comparison-table tr.row-selected td:nth-child(2){background:#eaf1fd;}
 }
 
 @media (max-width:600px){

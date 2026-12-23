@@ -95,6 +95,7 @@
   @media (max-width:900px){.sidebar{display:none;}.main{padding:0 18px 60px;}.role-banner{margin:0 -18px;padding:9px 18px;}}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -106,12 +107,12 @@
   <div class="logo-wrap">
     <img src="edcity_logo.svg" alt="香港教育城 EdCity">
     <div class="logo-sub">AI 教學工具平台 · POC v0.1</div>
-    <div class="viewer-chip">🏷 平台營運層級 · 內容審核視圖</div>
+    <div class="viewer-chip">平台營運層級 · 內容審核視圖</div>
   </div>
   <nav class="nav">
     <div class="nav-group">
       <h6>內容審核</h6>
-      <a href="tags.html" class="active">🏷 標籤審核與管理</a>
+      <a href="tags.html" class="active">標籤審核與管理</a>
     </div>
   </nav>
   <div class="user">
@@ -143,41 +144,41 @@
 
   <h2>審核佇列</h2>
   <div class="queue">
-    <div class="item">
+    <div class="item card-action-container">
       <div class="i-head"><span class="src">中二 · 閱讀理解</span><span class="src">來源：AI 批改（故事 1）</span>作答摘錄</div>
       <div class="ans">「作者寫父親的背影，係想講佢對兒子嘅愛，雖然佢冇講出口。」</div>
       <div class="prop">
         <span class="lbl">AI 建議：</span><span class="ptag sec">推論 · 穩固</span>
-        <div class="btns"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="toast('修正標籤')">修正</button></div>
+        <div class="btns card-actions"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="toast('修正標籤')">修正</button></div>
       </div>
     </div>
-    <div class="item flagged">
+    <div class="item flagged card-action-container">
       <div class="i-head"><span class="src">中二 · 閱讀理解</span><span class="src">來源：供應商工具（已核准對接）</span>作答摘錄</div>
       <div class="warn">⚠ 值得細看：此答案先寫結論、後倒敘論證——結構不常見，AI 標籤可能誤判為推理薄弱。</div>
       <div class="ans">「愛不必說出口——這是全文答案。回看攀月台、買橘子、揀座位三件小事，每件都是證據，只是兒子當時未讀懂。」</div>
       <div class="prop">
         <span class="lbl">AI 建議：</span><span class="ptag dev">推論 · 發展中</span>
-        <div class="btns"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="fixTag(this)">修正為「穩固」</button></div>
+        <div class="btns card-actions"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="fixTag(this)">修正為「穩固」</button></div>
       </div>
     </div>
-    <div class="item">
+    <div class="item card-action-container">
       <div class="i-head"><span class="src">中一 · 字詞理解</span><span class="src">來源：AI 批改（故事 1）</span>作答摘錄</div>
       <div class="ans">「『蹣跚』意思係行路好穩陣。」</div>
       <div class="prop">
         <span class="lbl">AI 建議：</span><span class="ptag dev">詞彙運用 · 發展中</span>
-        <div class="btns"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="toast('修正標籤')">修正</button></div>
+        <div class="btns card-actions"><button class="btn" onclick="approve(this)">核准</button><button class="btn fix" onclick="toast('修正標籤')">修正</button></div>
       </div>
     </div>
   </div>
 
   <h2>分類法管理 — 與官方課程對應</h2>
-  <table>
+  <table class="mobile-card-table" role="table">
     <thead><tr><th>能力範疇</th><th>官方課程框架對應</th><th>狀態</th></tr></thead>
     <tbody>
-      <tr><td>閱讀理解 · 推論</td><td><span class="code">中國語文 · 閱讀範疇 3.2</span></td><td><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 對應已核實</span></td></tr>
-      <tr><td>閱讀理解 · 主旨理解</td><td><span class="code">中國語文 · 閱讀範疇 3.1</span></td><td><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 對應已核實</span></td></tr>
-      <tr><td>寫作 · 段落結構</td><td><span class="code">中國語文 · 寫作範疇 2.3</span></td><td><span class="chip pending">待工作小組定案</span></td></tr>
-      <tr><td>語文基礎 · 詞彙運用</td><td><span class="code">中國語文 · 詞彙運用範疇 1.4</span></td><td><span class="chip pending">待工作小組定案</span></td></tr>
+      <tr><td>閱讀理解 · 推論</td><td><span class="mobile-cell-label">官方課程框架對應</span><span class="code">中國語文 · 閱讀範疇 3.2</span></td><td><span class="mobile-cell-label">狀態</span><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 對應已核實</span></td></tr>
+      <tr><td>閱讀理解 · 主旨理解</td><td><span class="mobile-cell-label">官方課程框架對應</span><span class="code">中國語文 · 閱讀範疇 3.1</span></td><td><span class="mobile-cell-label">狀態</span><span class="chip ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 對應已核實</span></td></tr>
+      <tr><td>寫作 · 段落結構</td><td><span class="mobile-cell-label">官方課程框架對應</span><span class="code">中國語文 · 寫作範疇 2.3</span></td><td><span class="mobile-cell-label">狀態</span><span class="chip pending">待工作小組定案</span></td></tr>
+      <tr><td>語文基礎 · 詞彙運用</td><td><span class="mobile-cell-label">官方課程框架對應</span><span class="code">中國語文 · 詞彙運用範疇 1.4</span></td><td><span class="mobile-cell-label">狀態</span><span class="chip pending">待工作小組定案</span></td></tr>
     </tbody>
   </table>
   <div class="tax-note">分類法（科目 × 能力範疇 × 掌握程度）由跨職能工作小組負責，<b>內容尚未定案</b>，上表僅為示意。所謂「與政府對齊」，實質就是對應官方課程框架：供應商工具、AI 批改與科組統計使用同一套語言，而這套語言以官方課程為本，並非平台自創。</div>

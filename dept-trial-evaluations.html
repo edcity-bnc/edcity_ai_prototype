@@ -92,13 +92,13 @@
   <div class="logo-wrap">
     <img src="edcity_logo.svg" alt="香港教育城 EdCity">
     <div class="logo-sub">AI 教學工具平台 · POC v0.1</div>
-    <div class="viewer-chip">📈 科組領導層級 · 科主任視圖</div>
+    <div class="viewer-chip">科組領導層級 · 科主任視圖</div>
   </div>
   <nav class="nav">
     <div class="nav-group">
       <h6>領導視圖</h6>
-      <a href="dept.html">📈 科組統計</a>
-      <a href="dept-trial-evaluations.html" class="active" data-feature="toolTrial">🧪 工具試用評估</a>
+      <a href="dept.html">科組統計</a>
+      <a href="dept-trial-evaluations.html" class="active" data-feature="toolTrial">工具試用評估</a>
     </div>
   </nav>
   <div class="user">
@@ -143,8 +143,8 @@ function renderTrials(){
     } else if(t.status==='progress'){
       stateChip = `<span class="state-chip progress">🧪 實測評估中 · 第 3/7 天</span>`;
       body = `<p>正以真實學生作文檢驗回饋質素。完成一週後，請在下方記錄評估結果：通過會交資訊科技統籌批出全科訂閱，不通過須說明原因，並進入冷靜期。</p>`;
-      btns = `<button class="btn" onclick="passEval('${t.id}')"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 通過，建議全科採用</button>
-              <button class="btn ghost" onclick="declineEval('${t.id}')">✕ 不通過</button>`;
+      btns = `<button class="btn" onclick="passEval('${t.id}')">通過，建議全科採用</button>
+              <button class="btn ghost" onclick="declineEval('${t.id}')">不通過</button>`;
     } else if(t.status==='passed'){
       stateChip = `<span class="state-chip passed"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 已建議全科採用</span>`;
       body = `<p>評估通過，建議已交資訊科技統籌（訂閱管理），全科訂閱能否批出由他決定名額與方案。</p>`;
@@ -155,14 +155,14 @@ function renderTrials(){
               <div class="cooldown-note">🔒 冷靜期至 ${t.cooldownUntil}，在此日期前，${cjkPad(t.vendor)}不能就「${t.product}」再次申請全科評估。</div>`;
       btns = `<button class="btn ghost" onclick="toast('🔒 冷靜期至 ${t.cooldownUntil}，暫時不能重新申請全科評估')">供應商嘗試重新申請（示範）</button>`;
     }
-    return `<div class="trial ${t.status==='pending'?'':t.status}" id="trial-${t.id}">
+    return `<div class="trial card-action-container ${t.status==='pending'?'':t.status}" id="trial-${t.id}">
       <div class="t-ic">🧪</div>
       <div class="t-body">
         <b>「${t.vendor}」${t.product} — 全科訂閱申請</b>
         ${body}
         ${stateChip}
       </div>
-      <div class="btns">${btns}</div>
+      <div class="btns card-actions">${btns}</div>
     </div>`;
   }).join('');
 }

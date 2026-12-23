@@ -278,9 +278,9 @@
 
 <aside class="sys-sidebar">
   <div class="sh-label">資訊科技統籌（馮 Sir）</div>
-  <div class="viewer-chip">🔧 校務行政層級 · 資訊科技統籌視圖</div>
+  <div class="viewer-chip">校務行政層級 · 資訊科技統籌視圖</div>
   <nav class="sys-nav">
-    <a href="eddata-console.html" class="active">🔐 供應商資料存取審批</a>
+    <a href="eddata-console.html" class="active">供應商資料存取審批</a>
   </nav>
   <div class="sys-sidebar-foot">
     <a href="subscriptions.html">← 返回 EdCity.ai（訂閱管理）</a>
@@ -469,7 +469,7 @@ function renderVendors(){
     const blocked = v.vetting.status!=='certified';
     const pendingHtml = pending.length
       ? pending.map(r=>{
-          return `<div class="req" id="req-${v.id}-${r.id}">
+          return `<div class="req card-action-container" id="req-${v.id}-${r.id}">
             <div class="r-head">
               <div class="req-context">
                 <span class="actor"><span class="ic">${teacherName(r.teacherId)[0]}</span>${teacherName(r.teacherId)}</span>
@@ -483,8 +483,8 @@ function renderVendors(){
             ${driftNoteHtml(r, v.id, 'pending')}
             ${blocked ? `<div class="block-note">🚫 此供應商尚未通過供應商審核，按管治規則不能核准任何資料層級，請先完成合規閘，或拒絕此請求。</div>` : ''}
             ${!blocked ? tierPickHtml(v.id, r, v.name) : ''}
-            <div class="btns">
-              <button class="act" id="approve-${v.id}-${r.id}" ${blocked?'disabled':''} onclick="approve('${v.id}','${r.id}')"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 核准</button>
+            <div class="btns card-actions">
+              <button class="act" id="approve-${v.id}-${r.id}" ${blocked?'disabled':''} onclick="approve('${v.id}','${r.id}')">核准</button>
               <button class="act deny" onclick="deny('${v.id}','${r.id}')">拒絕</button>
             </div>
           </div>`;
@@ -554,26 +554,26 @@ function renderTrials(){
 
     let foot = '';
     if(t.status==='pending_it'){
-      foot = `<div class="t-foot">
-        <button class="act" onclick="confirmTrial('${t.id}')"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 確認試用（Tier 1 · 14 天）</button>
+      foot = `<div class="t-foot card-actions">
+        <button class="act" onclick="confirmTrial('${t.id}')">確認試用（Tier 1 · 14 天）</button>
         <button class="act deny" onclick="declineTrial('${t.id}')">拒絕</button>
       </div>`;
     } else if(t.status==='active'){
       foot = `<div class="t-foot">
         <span class="cd-note">試用期滿後，如${teacherName(t.teacherId)}認為值得繼續，可直接轉為正式申請，不必重新填寫。</span>
-        <button class="act" onclick="graduateTrial('${t.id}')">🎓 轉為正式申請</button>
+        <div class="card-actions"><button class="act" onclick="graduateTrial('${t.id}')">轉為正式申請</button></div>
       </div>`;
     } else if(t.status==='declined'){
       foot = `<div class="t-foot">
         <span class="tchip cooldown">🔒 冷靜期至 ${t.cooldownUntil}</span>
         <span class="cd-note">在此日期前，${cjkPad(t.vendor)}不能就同一組別再次發起試用請求。</span>
-        <button class="act" onclick="toast('🔒 冷靜期至 ${t.cooldownUntil}，暫時不能重新提交')">供應商嘗試重新提交（示範）</button>
+        <div class="card-actions"><button class="act" onclick="toast('🔒 冷靜期至 ${t.cooldownUntil}，暫時不能重新提交')">供應商嘗試重新提交（示範）</button></div>
       </div>`;
     } else if(t.status==='graduated'){
       foot = `<div class="t-foot"><span class="cd-note">已於「供應商關係」分頁提出正式申請，等候你選定資料層級。</span></div>`;
     }
 
-    return `<div class="trial-zone" id="trial-${t.id}">
+    return `<div class="trial-zone card-action-container" id="trial-${t.id}">
       <div class="t-head">
         <div class="v-ic">${t.vendor[0]}</div>
         <div><b>${t.vendor}</b><small>${t.tool}</small></div>
@@ -646,11 +646,12 @@ function toggleRevoke(vendorId, idx){
   if(isOpen) return;
   const v = VENDORS.find(x=>x.id===vendorId);
   const g = v.grants[idx];
+  zone.classList.add('card-action-container');
   zone.innerHTML = `
     <div class="rz-warn">⚠ 撤銷後，<b>${v.name}</b> 將立即失去 <b>${g.group}</b> 的 ${g.tier} 存取權——教育城平台這邊會停止再提供新資料，但已同步至供應商系統的既有資料需由供應商自行刪除。此操作會記錄在稽核記錄，且不能復原；如日後需要，須重新提出申請並再次核准。</div>
     <label>撤銷原因</label>
     <select id="revokeReason-${vendorId}-${idx}">${REVOKE_REASONS.map(r=>`<option>${r}</option>`).join('')}</select>
-    <div style="display:flex;gap:8px;">
+    <div class="card-actions">
       <button class="act deny" onclick="confirmRevoke('${vendorId}',${idx})">確認撤銷</button>
       <button class="act" onclick="toggleRevoke('${vendorId}',${idx})">取消</button>
     </div>`;

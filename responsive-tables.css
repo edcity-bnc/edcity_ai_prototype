@@ -1,0 +1,19 @@
+.mobile-cell-label{display:none;}
+
+@media (max-width:700px){
+  .admin-table-scroll table.mobile-card-table{min-width:0;}
+  .mobile-card-table{display:block;width:100%;border:0;background:transparent;overflow:visible;}
+  .mobile-card-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .mobile-card-table tbody{display:block;}
+  .mobile-card-table tbody tr:not(.table-section){
+    display:block;margin-bottom:12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  }
+  .mobile-card-table tbody td{display:block;width:100%;padding:0;border:0;overflow-wrap:anywhere;}
+  .mobile-card-table tbody td + td{margin-top:8px;}
+  .mobile-card-table tbody td:empty{display:none;}
+  .assignment-table tbody tr:not(.transfer-row) td:last-child{text-align:right;}
+  .mobile-card-table tbody td:first-child{font-weight:700;}
+  .mobile-card-table .mobile-cell-label{display:inline;color:var(--ink-2);font-weight:600;margin-right:8px;}
+  .mobile-card-table tbody tr.table-section{display:block;margin:16px 0 8px;}
+  .mobile-card-table tbody tr.table-section td{padding:8px 12px;border-radius:8px;}
+}

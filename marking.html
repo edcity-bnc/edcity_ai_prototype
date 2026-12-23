@@ -6,6 +6,7 @@
 <title>EdCity AI 批改 — 批改與教學分組（教師版）</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
+<link rel="stylesheet" href="components.css">
 <style>
   :root{
     --ec-blue:#008BD1;--ec-blue-dark:#0072ab;--ec-red:#ED1A2E;--ec-green:#00AC6C;
@@ -168,7 +169,7 @@
         <h1>AI 批改 — 閱讀理解短答</h1>
         <div class="sub">批改時可同步標記能力標籤；完成後，成績會<b>自動存入校管系統</b>，毋須匯出試算表，也毋須重複輸入名單。</div>
       </div>
-      <div class="class-pick">📋 中二乙班 · 中文 · <b>《背影》閱讀理解</b> <span class="chev">▼</span></div>
+      <div class="class-pick">中二乙班 · 中文 · <b>《背影》閱讀理解</b> <span class="chev">▼</span></div>
     </div>
   </section>
 
@@ -211,12 +212,12 @@
   <!-- ─── Stage 2: results ─── -->
   <div id="stageResults" style="display:none;">
   <button class="back-setup" onclick="backToSetup()">← 返回設定</button>
-  <div class="groups">
-    <span class="g-label">教學分組</span>
-    <button class="gchip on" data-g="all" onclick="setGroup(this)">全班 <span class="n">32</span></button>
-    <button class="gchip" data-g="stretch" onclick="setGroup(this)">增潤組 <span class="n">3</span></button>
-    <button class="gchip" data-g="core" onclick="setGroup(this)">核心組 <span class="n">5</span></button>
-    <button class="gchip" data-g="support" onclick="setGroup(this)">支援組 <span class="n">2</span></button>
+  <div class="groups compact-choices labeled-filter">
+    <span class="g-label row-label">教學分組</span>
+    <button class="gchip pill-sm on" data-g="all" onclick="setGroup(this)">全班 <span class="n">32</span></button>
+    <button class="gchip pill-sm" data-g="stretch" onclick="setGroup(this)">增潤組 <span class="n">3</span></button>
+    <button class="gchip pill-sm" data-g="core" onclick="setGroup(this)">核心組 <span class="n">5</span></button>
+    <button class="gchip pill-sm" data-g="support" onclick="setGroup(this)">支援組 <span class="n">2</span></button>
     <span class="g-note">分組只屬於你，不會出現在行政系統或科組統計</span>
   </div>
 

@@ -118,6 +118,7 @@
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <link rel="stylesheet" href="admin-responsive.css">
+<link rel="stylesheet" href="responsive-tables.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
      hide feature-flagged elements, and those must exist before first paint
      or the flagged nav row and the 提案中 ribbons flash in and out. -->
@@ -127,13 +128,13 @@
 
 <aside class="sys-sidebar">
   <div class="sh-label">資訊科技統籌（馮 Sir）</div>
-  <div class="viewer-chip">🔧 學校行政層級 · 資訊科技統籌視圖</div>
+  <div class="viewer-chip">學校行政層級 · 資訊科技統籌視圖</div>
   <nav class="sys-nav">
     <h6>學校管理</h6>
-    <a href="subscriptions.html">🗂 訂閱管理</a>
-    <a href="usage-report.html" class="active">📊 使用報告</a>
+    <a href="subscriptions.html">訂閱管理</a>
+    <a href="usage-report.html" class="active">使用報告</a>
     <h6>其他系統（同一人，不同帳戶）</h6>
-    <a href="eddata-console.html">🔐 供應商資料存取審批 →</a>
+    <a href="eddata-console.html">供應商資料存取審批 →</a>
   </nav>
   <div class="sys-sidebar-foot">
     <a href="index.html">← 返回 EdCity.ai（教師視圖）</a>
@@ -174,7 +175,7 @@
 
   <h2>各組別項目</h2>
   <div class="admin-table-scroll" role="region" aria-label="各組別使用清單" tabindex="0">
-  <table>
+  <table class="mobile-card-table" role="table">
     <thead><tr><th>工具</th><th>組別</th><th>負責老師</th><th>已核准人數</th><th>本週活躍人數</th><th>最後使用日期</th></tr></thead>
     <tbody id="detailTbody"></tbody>
   </table>
@@ -292,11 +293,11 @@ function renderDetailTable(){
       rows.push(`
       <tr>
         <td><span class="tool">${v.name}</span><span class="vend">${v.product}</span></td>
-        <td>${g.label}</td>
-        <td>${teacherLabel(g.teacherId)}</td>
-        <td>${granted} 人</td>
-        <td>${g.activeThisWeek} 人 <span class="chip ${severityClass(pct)}" style="margin-left:6px;">${pct}%</span></td>
-        <td>${g.lastActive}</td>
+        <td><span class="mobile-cell-label">組別</span>${g.label}</td>
+        <td><span class="mobile-cell-label">負責老師</span>${teacherLabel(g.teacherId)}</td>
+        <td><span class="mobile-cell-label">已核准人數</span>${granted} 人</td>
+        <td><span class="mobile-cell-label">本週活躍人數</span>${g.activeThisWeek} 人 <span class="chip ${severityClass(pct)}" style="margin-left:6px;">${pct}%</span></td>
+        <td><span class="mobile-cell-label">最後使用日期</span>${g.lastActive}</td>
       </tr>`);
     });
   });

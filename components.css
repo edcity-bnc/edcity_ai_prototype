@@ -46,11 +46,22 @@ body.ps-teacher-shell .shared-tabs{gap:var(--space-xl);margin-bottom:var(--space
 /* Status chips share shape while each page retains its semantic colors. */
 .ichip,.rchip{display:inline-flex;align-items:center;gap:4px;min-height:20px;padding:2px 8px;border-radius:99px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;}
 
+/* Search is shared by list toolbars; page layouts control its width. */
+.labeled-filter > .row-label{font-size:.68rem;font-weight:600;color:var(--ink-2);}
+:is(input,div).list-search{
+  min-width:0;min-height:44px;border:1px solid var(--line);border-radius:9999px;
+  padding:8px 18px;background:#fff;color:var(--ink);font:inherit;font-size:.85rem;
+}
+div.list-search{display:flex;align-items:center;gap:8px;}
+div.list-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;}
+.list-search:focus,.list-search:focus-within{outline:2px solid var(--ec-blue);outline-offset:2px;}
+.list-search svg{flex-shrink:0;color:var(--ink-3);}
+
 .mobile-filter-select,.mobile-filter-clear{display:none;}
 @media (max-width:700px){
   .labeled-filter.compact-choices{row-gap:var(--space-2xs);column-gap:var(--space-xs);}
   .labeled-filter > .row-label{flex-basis:100%;margin-right:0;}
-  .use-mobile-select > button[data-cat],.use-mobile-select > button[data-type]{display:none;}
+  .use-mobile-select > button[data-cat],.use-mobile-select > button[data-type],.use-mobile-select > button[data-s]{display:none;}
   .use-mobile-select > .mobile-filter-select{
     display:block;min-width:0;max-width:100%;min-height:44px;padding:8px 32px 8px 12px;
     border:1px solid var(--line);border-radius:10px;background-color:#fff;color:var(--ink);font:inherit;font-size:.8rem;appearance:none;
@@ -58,9 +69,10 @@ body.ps-teacher-shell .shared-tabs{gap:var(--space-xl);margin-bottom:var(--space
     background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;
   }
   .use-mobile-select > .mobile-filter-clear:not([hidden]){
-    display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ec-blue);
-    border-radius:99px;background:#fff;color:var(--ec-blue-dark);font:inherit;font-size:.75rem;cursor:pointer;
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #0f355c;
+    border-radius:99px;background:#0f355c;color:#fff;font:inherit;font-size:.75rem;cursor:pointer;
   }
+  .use-mobile-select > .mobile-filter-clear:hover{background:#0b5ca0;}
   .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice){
     position:relative;isolation:isolate;min-width:44px;min-height:44px;
     background:transparent;border:1px solid transparent;
