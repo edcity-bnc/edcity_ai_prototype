@@ -17,7 +17,7 @@
     background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
 
 
-  .main{flex:1;min-width:0;padding:44px 34px 80px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-6xl);}
 
   .ribbon{
     display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;
@@ -148,7 +148,7 @@
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:var(--space-md);}}
 
 </style>
 <link rel="stylesheet" href="application-baseline.css">

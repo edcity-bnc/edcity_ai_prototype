@@ -29,7 +29,7 @@
   .lab-ic{width:1.05em;height:1.05em;flex-shrink:0;}
   .idea-pill .lab-ic{width:.95em;height:.95em;vertical-align:-.12em;margin-right:5px;}
 
-  .main{flex:1;min-width:0;padding:44px 34px 80px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-6xl);}
   .ribbon{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;color:#8a6d00;background:#fdf1c7;border:1px solid #f0dfa0;border-radius:99px;padding:5px 14px;margin-bottom:16px;}
   .hero{margin-bottom:24px;border-bottom:1px solid var(--line);}
   h1{font-size:1.8rem;font-weight:800;color:var(--ec-blue);margin-bottom:16px;}
@@ -173,7 +173,7 @@
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:var(--space-md);}}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that

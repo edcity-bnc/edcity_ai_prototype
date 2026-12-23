@@ -16,7 +16,7 @@
   body{font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
     background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
 
-  .main{flex:1;min-width:0;padding:26px 34px 80px;}
+  .main{flex:1;min-width:0;padding:var(--space-xl) var(--space-2xl) var(--space-6xl);}
   .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
   .back{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 16px;cursor:pointer;font-family:inherit;text-decoration:none;}
   .back:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
@@ -89,7 +89,7 @@
   .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:var(--space-md);}}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that

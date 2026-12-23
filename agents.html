@@ -32,10 +32,10 @@
 
   .ps-user .ps-meta{font-size:1rem;line-height:normal;}
   /* ─── Main ─── */
-  .main{flex:1;min-width:0;padding:44px 34px 60px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-5xl);}
 
   .hero{
-    margin-bottom:24px;border-bottom:1px solid var(--line);position:relative;
+    margin-bottom:var(--space-xl);border-bottom:1px solid var(--line);position:relative;
   }
   .hero .eyebrow{font-size:.7rem;letter-spacing:normal;color:var(--ec-green);font-weight:600;margin-bottom:12px;}
   h1{color:var(--ec-blue);margin-bottom:16px;}
@@ -44,11 +44,11 @@
   .hero .guide-btn:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
 
   /* Type filters */
-  .type-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 4px;padding-bottom:16px;border-bottom:1px dashed var(--line);}
+  .type-tabs{display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap;margin:var(--space-xl) 0 var(--space-2xs);padding-bottom:var(--space-md);border-bottom:1px dashed var(--line);}
   .type-tab .ic{width:15px;height:15px;}
 
   /* Filter bar */
-  .filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .filterbar{display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap;}
   .lib-search{
     flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;gap:8px;background:#fff;
     border:1px solid var(--line);border-radius:99px;padding:8px 18px;
@@ -70,7 +70,7 @@
    * margin-top is 0 on purpose: the description above sits inside .page-head,
    * and because .ph-text is a flex item its 32px bottom margin cannot collapse
    * out — so that 32px already sets the gap. Any margin here would stack on it. */
-  .pill-row{display:flex;align-items:center;gap:8px;margin:0 0 32px;flex-wrap:wrap;}
+  .pill-row{display:flex;align-items:center;gap:var(--space-xs);margin:0 0 var(--space-2xl);flex-wrap:wrap;}
   .row-label{font-size:.68rem;letter-spacing:normal;color:var(--ink-2);font-weight:600;margin-right:6px;}
 
   /* Trailing ghost card, last cell of the EdHub grid. Inside #grid rather than
@@ -90,7 +90,7 @@
   .create-tile small{font-size:.7rem;color:var(--ink-3);line-height:1.5;}
 
   /* ─── Cards ─── */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--space-md);}
   /* Grid rows already stretch every card to the tallest one's height. Making the
    * card a flex column lets .body take that leftover space, so .meta can sit on
    * the card's bottom edge instead of floating wherever the title happened to
@@ -148,7 +148,7 @@
     border-radius:99px;padding:4px 10px;display:flex;align-items:center;gap:5px;
   }
   .acard .type-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
-  .acard .body{padding:14px 16px 15px;flex:1;display:flex;flex-direction:column;}
+  .acard .body{padding:var(--space-md);flex:1;display:flex;flex-direction:column;}
   /* Top-aligned, not centre-aligned. CJK has a min-content width of one
    * character, so a long title shrinks and wraps rather than overflowing —
    * and with align-items:center the licence badge then floated to the vertical
@@ -239,7 +239,7 @@
   .modal .primary{flex:1;}
 
   footer.note{margin-top:44px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){ .main{padding:18px;} }
+  @media (max-width:900px){ .main{padding:var(--space-md);} }
   @media (max-width:700px){
     .hero .ph-text{min-width:0;}
     .type-tab{flex:0 0 auto;justify-content:center;min-height:44px;white-space:nowrap;}

@@ -17,9 +17,9 @@
   body{font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
     background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
 
-  .main{flex:1;min-width:0;padding:44px 34px 80px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-6xl);}
   .ribbon{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;color:#8a6d00;background:#fdf1c7;border:1px solid #f0dfa0;border-radius:99px;padding:5px 14px;margin-bottom:16px;}
-  .hero{margin-bottom:24px;border-bottom:1px solid var(--line);}
+  .hero{margin-bottom:var(--space-xl);border-bottom:1px solid var(--line);}
   .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
   h1{font-size:1.8rem;font-weight:800;color:var(--ec-blue);margin-bottom:16px;}
   .sub{font-size:.9rem;color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:1.6;}
@@ -35,7 +35,7 @@
   .tab-pane.active{display:block;}
 
   .scope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:8px;}
-  .scope-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;}
+  .scope-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:var(--space-md);}
   .scope-card.whole{border:1px solid #c4e5f5;background:#f7fbfe;}
   .scope-card .sc-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
   .scope-card .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
@@ -75,7 +75,7 @@
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:var(--space-md);}}
 
   /* Feature flags (see feature-flags.js) — hides without deleting anything. */
   body.ff-hide-trial .trial-go{display:none !important;}

@@ -17,10 +17,10 @@
   body{font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
     background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
 
-  .main{flex:1;min-width:0;padding:44px 34px 80px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-6xl);}
   .ribbon{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;color:#8a6d00;background:#fdf1c7;border:1px solid #f0dfa0;border-radius:99px;padding:5px 14px;margin-bottom:16px;}
   .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  .hero{margin-bottom:24px;border-bottom:1px solid var(--line);}
+  .hero{margin-bottom:var(--space-xl);border-bottom:1px solid var(--line);}
   h1{font-size:1.8rem;font-weight:800;color:var(--ec-blue);margin-bottom:16px;}
   .sub{font-size:.9rem;color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:1.6;}
   .ownership{
@@ -28,7 +28,7 @@
     padding:11px 15px;font-size:.76rem;color:#0c6b48;line-height:1.65;max-width:52em;
   }
 
-  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar{display:flex;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-md);flex-wrap:wrap;}
   .hint-move{font-size:.7rem;color:var(--ink-3);}
 
   .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start;}
@@ -93,7 +93,7 @@
   /* Study groups — deliberately distinct visual language from the per-class
      board above (teal accent, not blue/purple/green) so nobody mistakes a
      cross-class study group for one of 教學分組's per-class sub-groups. */
-  .sg-section{margin-top:30px;}
+  .sg-section{margin-top:var(--space-2xl);}
   /* Section heading, not a second page title — this was an <h1> shrunk with an
    * inline font-size, which broke the document outline and inherited the
    * page-title margin. */
@@ -103,7 +103,7 @@
   .sg-note{background:#effafa;border:1px solid #bfe0e0;border-radius:12px;padding:11px 15px;
     font-size:.76rem;color:#0f6b6b;line-height:1.65;max-width:56em;margin-bottom:14px;}
   .sg-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
-  .sg-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ec-teal);border-radius:14px;padding:15px 17px;}
+  .sg-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ec-teal);border-radius:14px;padding:var(--space-md);}
   .sg-card .sg-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px;}
   .sg-card b{font-size:.88rem;}
   .sg-card .sg-n{margin-left:auto;font-size:.7rem;color:var(--ink-3);white-space:nowrap;}
@@ -130,7 +130,7 @@
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
-  @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:900px){.main{padding:var(--space-md);}}
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that

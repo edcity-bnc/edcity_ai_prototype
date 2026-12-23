@@ -38,6 +38,7 @@
 
 /* Line tabs retain their page-specific accent and counter colors. */
 .shared-tabs{display:flex;gap:22px;margin:16px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+body.ps-teacher-shell .shared-tabs{gap:var(--space-xl);margin-bottom:var(--space-xl);}
 .shared-tabs .tab-btn{display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;padding:8px;font-size:14px;line-height:22px;font-weight:600;color:var(--ink-3);cursor:pointer;font-family:inherit;}
 .shared-tabs .tab-btn.active{color:var(--tab-accent,var(--ec-blue-dark));border-bottom-color:var(--tab-accent,var(--ec-blue-dark));}
 .shared-tabs .tab-count{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;}

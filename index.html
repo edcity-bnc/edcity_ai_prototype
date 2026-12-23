@@ -85,10 +85,10 @@
   .sidebar .user .meta span{font-size:.68rem;color:var(--ink-3);}
 
   /* ─── Main ─── */
-  .main{flex:1;min-width:0;padding:50px 34px 60px;}
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-5xl);}
 
   .hero{
-    margin-bottom:28px;border-bottom:1px solid var(--line);position:relative;
+    margin-bottom:var(--space-xl);border-bottom:1px solid var(--line);position:relative;
   }
   .hero .eyebrow{
     font-size:.7rem;letter-spacing:normal;color:var(--ec-blue-dark);font-weight:600;margin-bottom:12px;
@@ -103,7 +103,7 @@
   .hero .guide-btn:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
 
   /* ─── Search + toggle row ─── */
-  .controls{display:flex;gap:14px;align-items:center;margin:0 0 6px;flex-wrap:wrap;}
+  .controls{display:flex;gap:var(--space-sm);align-items:center;margin:0 0 6px;flex-wrap:wrap;}
   .search{
     flex:1 1 340px;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;background:#fff;
     border:1px solid var(--line);border-radius:99px;padding:8px 18px;
@@ -132,8 +132,8 @@
 
   /* ─── Category tabs ─── */
   .tabs-row{
-    display:flex;align-items:center;gap:8px;margin:22px 0 4px;flex-wrap:wrap;
-    padding-bottom:16px;border-bottom:1px dashed var(--line);
+    display:flex;align-items:center;gap:var(--space-xs);margin:var(--space-xl) 0 var(--space-2xs);flex-wrap:wrap;
+    padding-bottom:var(--space-md);border-bottom:1px dashed var(--line);
   }
   /* Neutral, not an accent colour — these row labels ("你的工具箱", "科目")
    * only name the filter beside them; colouring them implied a category
@@ -150,7 +150,7 @@
   }
 
   /* ─── Subject row (inside hero) ─── */
-  .filter-groups{display:flex;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin-bottom:32px;}
+  .filter-groups{display:flex;align-items:flex-start;gap:var(--space-sm) var(--space-xl);flex-wrap:wrap;margin-bottom:var(--space-2xl);}
   .pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .level-filter{display:flex;align-items:center;gap:8px;}
   .pill .soon{
@@ -166,11 +166,11 @@
   .coming-soon p{font-size:.82rem;color:var(--ink-2);max-width:30em;margin:0 auto;line-height:1.7;}
 
   /* ─── Grid + cards ─── */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--space-md);}
   .card{
     display:block;color:inherit;text-decoration:none;
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 18px 18px 22px;position:relative;cursor:pointer;
+    padding:var(--space-md) var(--space-md) var(--space-md) var(--space-lg);position:relative;cursor:pointer;
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
   .card:focus-visible{outline:3px solid var(--ec-blue);outline-offset:3px;}
@@ -257,7 +257,7 @@
 
   @media (max-width:900px){
     .sidebar{display:none;}
-    .main{padding:18px;}
+    .main{padding:var(--space-md);}
   }
   @media (max-width:600px){
     .hero .ph-text{min-width:0;}

@@ -1,5 +1,51 @@
 const { test, expect } = require('@playwright/test');
 
+test('teacher pages share responsive content gutters without covering the mobile navigation', async ({ page }) => {
+  for (const path of [
+    '/index.html', '/agents.html', '/material-library.html', '/trial-invites.html',
+    '/materials.html', '/insights.html', '/groups.html', '/group-access-requests.html',
+    '/marking.html', '/tool-form.html'
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await expect(page.locator('main.main'), path).toHaveCSS('padding-left', '32px');
+    await expect(page.locator('main.main'), path).toHaveCSS('padding-right', '32px');
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(page.locator('main.main'), path).toHaveCSS('padding-left', '16px');
+    await expect(page.locator('main.main'), path).toHaveCSS('padding-right', '16px');
+    expect(await page.locator('main.main').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom)), path)
+      .toBeGreaterThanOrEqual(80);
+  }
+});
+
+test('teacher catalogues use consistent card and filter spacing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html');
+  await expect(page.locator('.grid')).toHaveCSS('gap', '16px');
+  await expect(page.locator('.card').first()).toHaveCSS('padding-top', '16px');
+  await expect(page.locator('.card').first()).toHaveCSS('padding-left', '20px');
+  await page.goto('/agents.html');
+  await expect(page.locator('#vendorGrid')).toHaveCSS('gap', '16px');
+  await expect(page.locator('.acard .body').first()).toHaveCSS('padding', '16px');
+  await page.goto('/material-library.html');
+  await expect(page.locator('.toolbar')).toHaveCSS('gap', '8px');
+  await page.goto('/groups.html');
+  await expect(page.locator('.toolbar')).toHaveCSS('gap', '8px');
+});
+
+test('chat content and composer share responsive horizontal gutters', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/chat.html');
+  for (const selector of ['.chat-scroll', '.composer-wrap']) {
+    await expect(page.locator(selector)).toHaveCSS('padding-left', '32px');
+  }
+  await page.setViewportSize({ width: 375, height: 900 });
+  for (const selector of ['.chat-scroll', '.composer-wrap']) {
+    await expect(page.locator(selector)).toHaveCSS('padding-left', '16px');
+  }
+});
+
 for (const path of ['/index.html', '/agents.html', '/material-library.html']) {
   test(`${path}: header layout is controlled by the shared stylesheet`, async ({ page }) => {
     await page.route('**/components.css', async route => {

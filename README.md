@@ -108,6 +108,14 @@ with at least 44px touch targets; `.compact-choices` opts a group into this trea
 The material library presents readable material cards on mobile, with a source
 dropdown and a removable pill for the selected source; desktop retains its table.
 
+Teacher pages use the `--space-*` variables in `page-shell.css`, a manual snapshot
+of the 2px–80px primary spacing tokens in Figma's `edcity` mode. Page gutters use 32px
+on desktop and 16px at 900px and below; chat uses the same horizontal gutters.
+Recurring card, filter and section spacing uses the scale where appropriate.
+Out-of-scale values, border compensation, compact controls and mobile
+navigation clearance remain intentional exceptions. The snapshot does not
+automatically sync with Figma.
+
 For a shared page-heading row, use `.page-head.shared-page-head` with a
 `.ph-text` child containing the title and description. Place any page action
 beside `.ph-text`; the row wraps as needed. The surrounding `.hero`, colors,
