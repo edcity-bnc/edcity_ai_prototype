@@ -2,8 +2,9 @@
 (function(){
   const TEACHER_NAV = [
     {label:'教學工具', items:[
-      {href:'chat.html', label:'EdCity.ai', icon:'chat'},
-      {href:'index.html', label:'教學工具箱', icon:'grid'},
+      {href:'index.html', label:'EdCity.ai', icon:'chat'},
+      {href:'poc-hub.html', label:'科目 AI 助理', icon:'spark'},
+      {href:'toolbox.html', label:'教學工具箱', icon:'grid'},
       {href:'agents.html', label:'EdMarket 應用程式', mobileLabel:'EdMarket', icon:'bot'},
       {href:'agents.html#edhub', label:'EdHub', icon:'share', mobileMore:true},
       {href:'material-library.html', label:'校本教材庫', icon:'library'},
@@ -17,6 +18,7 @@
 
   const ICONS = {
     chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-9 8.36 8.5 8.5 0 01-3.4-.7L3 21l1.84-5.6A8.38 8.38 0 013.5 11.5a8.5 8.5 0 018.5-8.5 8.38 8.38 0 019 8.5z"/></svg>',
+    spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 14.4 9.6 21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3z"/></svg>',
     grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>',
     share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4M9 13.5l6 4"/></svg>',
@@ -148,84 +150,6 @@
     return mobileUser;
   }
 
-  function addSubjectNavigation(sidebar){
-    const mobileHeader=document.createElement('header');
-    mobileHeader.className='ps-subject-mobile';
-    const desktop=document.createElement('div');
-    desktop.className='ps-subject-desktop';
-    sidebar.querySelector('.ps-logo').after(desktop);
-    sidebar.after(mobileHeader);
-
-    function render(container){
-      const current=window.SubjectContext.current();
-      container.replaceChildren();
-      const details=document.createElement('details');
-      details.className='ps-subject';
-      const summary=document.createElement('summary');
-      summary.setAttribute('aria-label','科目：'+(current?current.name:'選擇科目'));
-      summary.innerHTML='<span class="ps-subject-label">科目</span><strong class="ps-subject-value"></strong>'+
-        (!current?'<span class="ps-subject-compact" aria-hidden="true">科目</span>':'')+
-        '<span class="ps-subject-arrow" aria-hidden="true">▾</span>';
-      summary.querySelector('.ps-subject-value').textContent=current?current.name:'選擇科目';
-      const menu=document.createElement('div');
-      menu.className='ps-subject-menu';
-      const heading=document.createElement('p');
-      heading.className='ps-subject-heading';
-      heading.textContent='選擇目前科目';
-      menu.append(heading);
-      const help=document.createElement('p');
-      help.className='ps-subject-help';
-      help.textContent='選擇科目只供瀏覽參考，不會改變平台內容。';
-      menu.append(help);
-      window.SubjectContext.subjects.forEach(subject=>{
-        const row=document.createElement('div');
-        row.className='ps-subject-row';
-        const button=document.createElement('button');
-        button.type='button';
-        button.textContent=subject.name+'科';
-        button.setAttribute('aria-pressed',String(!!current && subject.key===current.key));
-        button.addEventListener('click',()=>{
-          window.SubjectContext.select(subject.key);
-          render(desktop);
-          render(mobileHeader);
-          const next=container.querySelector('summary');
-          next.focus();
-        });
-        row.append(button);
-        if(subject.url){
-          const link=document.createElement('a');
-          link.href=subject.url;
-          link.textContent='前往科目助理';
-          link.setAttribute('aria-label','前往'+subject.name+'科助理');
-          link.addEventListener('click',()=>window.SubjectContext.select(subject.key));
-          row.append(link);
-        }else{
-          const status=document.createElement('span');
-          status.textContent='科目助理連結尚未提供';
-          row.append(status);
-        }
-        menu.append(row);
-      });
-      details.append(summary,menu);
-      details.addEventListener('keydown',event=>{
-        if(event.key==='Escape' && details.open){
-          details.open=false;
-          summary.focus();
-        }
-      });
-      container.append(details);
-    }
-
-    render(desktop);
-    render(mobileHeader);
-    document.addEventListener('click',event=>{
-      [desktop,mobileHeader].forEach(container=>{
-        const details=container.querySelector('details');
-        if(!details.contains(event.target)) details.open=false;
-      });
-    });
-  }
-
   function mount(config){
     config=config || {};
     if(config.standalone || config.role==='standalone') return;
@@ -273,10 +197,6 @@
     else document.body.insertBefore(sidebar,document.body.firstChild);
 
     const mobileUser=role==='teacher'?addTeacherNavigation(sidebar,active,utilities):null;
-    if(role==='teacher'){
-      loadScript('subject-context.js').then(()=>addSubjectNavigation(sidebar))
-        .catch(error=>console.error(error));
-    }
     if(utilities.includes('usageModal')){
       loadScript('usage-modal.js').then(()=>{
         const user=sidebar.querySelector('button.ps-user');

@@ -3,145 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity.ai — 選擇科目</title>
+<title>科目 AI 助理 — EdCity.ai</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="page-shell.css">
 <style>
   :root{
-    --ec-blue:#008BD1;
-    --ec-blue-dark:#0072ab;
-    --ec-red:#ED1A2E;
-    --ec-green:#00AC6C;
-    --ec-maroon:#7B2539;
-    --ec-amber:#F5A623;
-    --ec-purple:#7C5CDB;
-    --ink:#1e2a35;
-    --ink-2:#55636f;
-    --ink-3:#8a97a3;
-    --line:#e6ebf0;
-    --bg:#f1f2f8;
-    --card:#ffffff;
-    --radius:14px;
-    font-size:18px;
+    --ec-blue:#0b5ca0;--ec-blue-dark:#0f477c;--ec-red:#ED1A2E;--ec-green:#00AC6C;
+    --ink:#092340;--ink-2:#475569;--ink-3:#64748b;--line:#cbd5e1;--bg:#f1f5f9;
+    font-size:var(--type-root-size);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
-    background:var(--bg);color:var(--ink);
-    min-height:100vh;
-  }
-
-  /* The hub is separate from the teacher workspace navigation. */
-  .wrap{max-width:920px;margin:0 auto;padding:40px 24px 60px;}
-
-  .top-logo{display:flex;align-items:center;gap:12px;margin-bottom:34px;}
-  .top-logo img{height:34px;width:auto;display:block;}
-  .top-logo .div{width:1px;height:22px;background:var(--line);}
-  .top-logo .sub{font-size:.78rem;color:var(--ink-3);}
-
-  .hero{
-    border-radius:18px;padding:34px 38px;position:relative;overflow:hidden;
-    background:#e8f5fc;
-    border:1px solid #ddeef7;margin-bottom:30px;
-  }
-  .hero .eyebrow{font-size:.7rem;letter-spacing:normal;color:var(--ec-blue-dark);font-weight:600;margin-bottom:10px;}
-  h1{font-size:1.9rem;font-weight:700;margin-bottom:16px;}
-  h1 em{font-style:normal;border-bottom:3px solid var(--ec-blue);padding-bottom:2px;}
-  .sub{font-size:.9rem;color:var(--ink-2);max-width:52em;line-height:1.7;margin-bottom:32px;}
-  /* Standard page header — one shape suite-wide:
-   *   .hero > .ribbon? + .page-head > .ph-text > (h1 + .sub) + action? + pill-row?
-   * Centred headers below override .page-head back to block: they share the
-   * vocabulary so future edits are one pattern, but a space-between flex row
-   * would break their centring. */
-  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  .page-head .ph-text{flex:1;min-width:280px;}
-
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--type-family-ui);}
+  .main{flex:1;min-width:0;}
+  .wrap{max-width:1184px;margin:0 auto;padding:var(--space-3xl) var(--space-2xl);}
+  .page-head{max-width:42rem;margin-bottom:var(--space-2xl);}
+  .eyebrow{margin:0 0 var(--space-xs);color:var(--ec-blue-dark);font-size:.75rem;font-weight:700;}
+  h1{margin:0;font-size:1.75rem;line-height:1.3;}
+  .intro{margin:var(--space-sm) 0 0;color:var(--ink-2);line-height:1.7;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-md);}
   .poc-card{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:26px 24px;position:relative;text-align:left;
+    display:flex;flex-direction:column;min-width:0;min-height:188px;
+    padding:var(--space-xl);background:#fff;border:1px solid var(--line);border-radius:12px;
   }
-  .poc-card::before{
-    content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:99px;
-    background:var(--accent,var(--ec-blue));
+  .poc-card h2{margin:0;font-size:1.05rem;line-height:1.4;}
+  .poc-card p{margin:var(--space-xs) 0 var(--space-lg);color:var(--ink-2);font-size:.85rem;line-height:1.6;}
+  .poc-action{margin-top:auto;display:flex;justify-content:flex-end;align-items:center;}
+  .poc-action a{
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;
+    border-radius:8px;background:var(--ec-blue);color:#fff;font-size:.85rem;font-weight:700;text-decoration:none;
   }
-  .poc-card .tile{
-    width:46px;height:46px;border-radius:12px;margin-bottom:16px;
-    display:flex;align-items:center;justify-content:center;font-size:1.3rem;
-    background:color-mix(in srgb, var(--accent,var(--ec-blue)) 12%, white);
-  }
-  .poc-card h3{font-size:1.05rem;font-weight:700;margin-bottom:4px;}
-  .poc-card .en{font-size:.68rem;color:var(--ink-3);font-weight:500;display:block;margin-bottom:10px;}
-  .poc-card p{font-size:.8rem;color:var(--ink-2);line-height:1.6;margin-bottom:16px;}
-  .poc-card .enter{
-    display:block;width:100%;margin-top:16px;padding:10px 12px;border:0;border-radius:8px;
-    background:var(--ec-blue-dark);color:#fff;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;
-  }
-  .poc-card .enter:hover{background:#005b89;}
-  .poc-card .enter:focus-visible,.status-pill:focus-visible{outline:2px solid #0b5ca0;outline-offset:2px;}
-  .status-pill{
-    display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;
-    border-radius:99px;padding:5px 12px;
-  }
-  .status-pill.soon{color:#8a5a09;background:#fdf6ec;border:1px solid #f3e3c3;}
-  .status-pill.ready{color:#0c6b48;background:#effaf5;border:1px solid #bfe8d7;}
-
-  footer.note{margin-top:44px;font-size:.72rem;color:var(--ink-3);text-align:center;line-height:1.7;}
-  footer.note a{color:var(--ec-blue-dark);text-decoration:none;font-weight:600;}
+  .poc-action a:hover{background:var(--ec-blue-dark);}
+  .poc-action a:focus-visible{outline:2px solid var(--ec-blue-dark);outline-offset:3px;}
+  .poc-status{color:var(--ink-3);font-size:.8rem;}
+  @media (max-width:900px){.wrap{padding:var(--space-xl) var(--space-md);}}
+  @media (max-width:600px){.poc-action a{width:100%;}}
 </style>
-<!-- Loaded in <head>, not at the end of <body>: it injects the rules that
-     hide feature-flagged elements, and those must exist before first paint
-     or the flagged nav row and the 提案中 ribbons flash in and out. -->
+<link rel="stylesheet" href="application-baseline.css">
 <script src="feature-flags.js"></script>
 </head>
 <body>
-
-<div class="wrap">
-  <div class="top-logo">
-    <img src="edcity_logo.svg" alt="香港教育城 EdCity">
-    <div class="div"></div>
-    <div class="sub">AI 教學工具</div>
-  </div>
-
-  <div class="hero">
-    <div class="eyebrow">EDCITY.AI</div>
-    <div class="page-head">
+<main class="main">
+  <div class="wrap">
+    <header class="page-head shared-page-head">
       <div class="ph-text">
-        <h1>選擇一個<em>科目</em>，進入 EdCity.ai</h1>
-        <p class="sub">選擇科目後進入 EdCity.ai。你可以隨時切換科目，亦可在連結提供後前往相應的科目助理。</p>
+        <p class="eyebrow">EDCITY.AI</p>
+        <h1>科目 AI 助理</h1>
+        <p class="sub intro">按科目瀏覽專屬的 AI 教學助理。</p>
       </div>
-    </div>
+    </header>
+    <div class="grid" id="pocGrid"></div>
   </div>
-
-  <div class="grid" id="pocGrid"></div>
-
-  <footer class="note">選擇科目只供瀏覽參考，不會改變平台內容。</footer>
-</div>
-
+</main>
 <script src="subject-context.js"></script>
+<script src="page-shell.js"></script>
 <script>
-function renderPocGrid(){
-  document.getElementById('pocGrid').innerHTML = SubjectContext.subjects.map(p=>{
-    const tag = p.url
-      ? `<a class="status-pill ready" href="${p.url}" data-subject="${p.key}" aria-label="前往${p.name}科助理">前往科目助理</a>`
-      : `<span class="status-pill soon">科目助理連結尚未提供</span>`;
-    return `<div class="poc-card" style="--accent:${p.accent};">
-      <div class="tile">${p.tile}</div>
-      <h3>${p.name}</h3>
-      <span class="en">${p.en}</span>
-      <p>以${p.name}科作為目前科目，瀏覽 EdCity.ai。</p>
-      ${tag}
-      <button class="enter" type="button" data-subject="${p.key}">以${p.name}科進入 EdCity.ai</button>
-    </div>`;
-  }).join('');
-}
-renderPocGrid();
-document.getElementById('pocGrid').addEventListener('click',event=>{
-  const control=event.target.closest('[data-subject]');
-  if(!control) return;
-  SubjectContext.select(control.dataset.subject);
-  if(control.tagName==='BUTTON') location.href='chat.html';
+PageShell.mount();
+const grid=document.getElementById('pocGrid');
+SubjectContext.subjects.forEach(subject=>{
+  const card=document.createElement('article');
+  card.className='poc-card';
+  const heading=document.createElement('h2');
+  heading.textContent=subject.name+'科 AI 助理';
+  const description=document.createElement('p');
+  description.textContent='探索'+subject.name+'科 AI 教學助理。';
+  const action=document.createElement('div');
+  action.className='poc-action';
+  if(subject.url){
+    const link=document.createElement('a');
+    link.href=subject.url;
+    link.textContent='前往助理';
+    link.setAttribute('aria-label','前往'+subject.name+'科助理');
+    link.addEventListener('click',()=>SubjectContext.select(subject.key));
+    action.append(link);
+  }else{
+    const status=document.createElement('span');
+    status.className='poc-status';
+    status.textContent='科目助理連結尚未提供';
+    action.append(status);
+  }
+  card.append(heading,description,action);
+  grid.append(card);
 });
 </script>
-
 </body>
 </html>

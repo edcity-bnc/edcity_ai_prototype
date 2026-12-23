@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-for (const path of ['/index.html', '/chat.html', '/edata-console.html', '/vendor-portal.html']) {
+for (const path of ['/toolbox.html', '/index.html', '/edata-console.html', '/vendor-portal.html']) {
   test(`${path}: application typography requests Noto Sans HK`, async ({ page }) => {
     await page.route('https://fonts.googleapis.com/**', route =>
       route.fulfill({ status: 200, contentType: 'text/css', body: '' })
@@ -16,7 +16,7 @@ for (const path of ['/index.html', '/chat.html', '/edata-console.html', '/vendor
 }
 
 test('shared shell and usage dialog use the application font', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect(page.locator('.ps-sidebar')).toHaveCSS('font-family', /^"Noto Sans HK",/);
   await page.locator('.ps-user').click();
   await expect(page.locator('.um-modal')).toHaveCSS('font-family', /^"Noto Sans HK",/);
@@ -24,7 +24,7 @@ test('shared shell and usage dialog use the application font', async ({ page }) 
 
 test('application remains usable when Google Fonts is unavailable', async ({ page }) => {
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect(page.getByRole('heading', { name: '教學工具箱' })).toBeVisible();
   await expect(page.getByRole('button', { name: '評估', exact: true })).toBeVisible();
 });
@@ -46,7 +46,7 @@ for (const path of ['/agents.html', '/roster.html', '/material-library.html', '/
 
 test('toolbox pilot uses the Figma HK typography and branded colors', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const title = page.locator('.hero h1');
   const description = page.locator('.hero .sub');
   const selectedSubject = page.getByRole('button', { name: '中文', exact: true });
@@ -73,7 +73,7 @@ test('toolbox pilot uses the Figma HK typography and branded colors', async ({ p
 
 for (const path of [
   '/agents.html', '/dept-trial-evaluations.html', '/dept.html', '/edata-console.html',
-  '/eddata-console.html', '/group-access-requests.html', '/groups.html', '/index.html',
+  '/eddata-console.html', '/group-access-requests.html', '/groups.html', '/toolbox.html',
   '/insights.html', '/marking.html', '/material-library.html', '/materials.html',
   '/records-console.html', '/roster.html', '/student.html', '/subscriptions.html',
   '/tags.html', '/tool-form.html', '/trial-invites.html', '/usage-report.html',
@@ -102,7 +102,7 @@ for (const path of [
 }
 
 test('chat keeps its image-based heading while using the shared colors', async ({ page }) => {
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await expect(page.locator('.hero-chat h1')).toHaveCSS('line-height', '0px');
   await expect(page.locator('.hero-chat h1 img')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 245, 249)');

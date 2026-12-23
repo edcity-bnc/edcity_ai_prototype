@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EdCity 教學工具箱 — 教師版</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="page-shell.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  :root{
+    --ec-blue:#0b5ca0;
+    --ec-blue-dark:#0f477c;
+    --ec-red:#ED1A2E;
+    --ec-green:#00AC6C;
+    --ec-maroon:#7B2539;
+    --ec-amber:#F5A623;
+    --ec-purple:#7C5CDB;
+    --ink:#092340;
+    --ink-2:#475569;
+    --ink-3:#64748b;
+    --line:#cbd5e1;
+    --bg:#f1f5f9;
+    --card:#ffffff;
+    --radius:14px;
+    font-size:var(--type-root-size);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:var(--type-family-ui);
+    background:var(--bg);color:var(--ink);
+    display:flex;min-height:100vh;
+  }
+
+  /* ─── Sidebar ─── */
+  .sidebar{
+    width:248px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+  }
+  .sidebar .logo-wrap{padding:20px 16px 20px;border-bottom:1px solid var(--line);}
+  .sidebar .logo-wrap img{width:100%;height:auto;display:block;}
+  .sidebar .logo-sub{font-size:.8rem;font-weight:700;color:var(--ink-2);margin-top:16px;letter-spacing:normal;}
+  .nav{padding:14px 10px;flex:1;overflow-y:auto;}
+  .nav-group{margin-bottom:18px;}
+  .nav-group h6{
+    font-size:.66rem;font-weight:600;color:var(--ec-blue);letter-spacing:normal;
+    padding:0 10px 8px;text-transform:uppercase;
+  }
+  .nav a{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+    color:var(--ink-2);text-decoration:none;font-size:.85rem;margin-bottom:2px;
+  }
+  /* Ideas Lab — screens that are proposals, not built features. Grouped and
+   * pill-tagged so the status is visible from the nav and from the page
+   * headline, without having to open the page and read its ribbon. */
+  .nav-group.ideas{background:#fbf7ef;border:1px solid #f0e4cf;border-radius:12px;padding:10px 4px 8px;margin-top:14px;}
+  /* The nav no longer carries a per-link "Ideas Lab" pill — the group heading
+   * above already says it, so the pill was pure repetition, and it was the pill
+   * rather than the label that made the 248px sidebar tight. nowrap is kept so
+   * a long label still can't reflow onto a second line. */
+  .nav a{white-space:nowrap;}
+  /* Hover/active inside the Ideas Lab box use the box's own amber family —
+   * the default blue tints read as a different system sitting inside a warm
+   * container. (The bronze nav pill this once had to coexist with is gone.) */
+  .nav-group.ideas a:hover{background:#f4e9d6;}
+  .nav-group.ideas a.active{background:#ecdcbe;color:#7a4f08;font-weight:600;}
+  /* Flask marks the Ideas Lab section: these pages are experiments, not built
+   * features. Sized to the text it sits beside rather than to the nav icons —
+   * it labels the group, it isn't a nav item of its own. */
+  .nav-group.ideas h6{display:flex;align-items:center;gap:6px;color:#8a5a09;}
+  .lab-ic{width:1.05em;height:1.05em;flex-shrink:0;}
+  .nav a:hover{background:#f2f6f9;}
+  .nav a.active{background:#e6f4fb;color:var(--ec-blue-dark);font-weight:600;}
+  .nav a .ic{width:17px;height:17px;flex-shrink:0;}
+  .sidebar .user{
+    border-top:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:10px;
+  }
+  .sidebar .user .avatar{
+    width:34px;height:34px;border-radius:50%;background:var(--ec-blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;
+  }
+  .sidebar .user .meta{line-height:1.25;}
+  .sidebar .user .meta b{font-size:.8rem;display:block;}
+  .sidebar .user .meta span{font-size:.68rem;color:var(--ink-3);}
+
+  /* ─── Main ─── */
+  .main{flex:1;min-width:0;padding:var(--space-4xl) var(--space-2xl) var(--space-5xl);}
+
+  .hero{
+    margin-bottom:var(--space-xl);border-bottom:1px solid var(--line);position:relative;
+  }
+  .hero .eyebrow{
+    font-size:.7rem;letter-spacing:normal;color:var(--ec-blue-dark);font-weight:600;margin-bottom:12px;
+  }
+  h1{color:var(--ink);margin-bottom:16px;}
+  h1 em{font-style:normal;}
+  .sub{color:var(--ink);margin:6px 0 32px;max-width:52em;}
+  .hero .guide-btn{
+    position:absolute;top:28px;right:30px;background:#fff;border:1px solid var(--line);
+    border-radius:99px;padding:8px 16px;font-size:.8rem;color:var(--ink-2);cursor:pointer;
+  }
+  .hero .guide-btn:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
+
+  /* ─── Search + toggle row ─── */
+  .controls{display:flex;gap:var(--space-sm);align-items:center;margin:0 0 6px;flex-wrap:wrap;}
+  .search{
+    flex:1 1 340px;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;background:#fff;
+    border:1px solid var(--line);border-radius:99px;padding:8px 18px;
+  }
+  .search svg{flex-shrink:0;color:var(--ink-3);}
+  .search:focus-within{outline:2px solid var(--ec-blue);outline-offset:2px;}
+  .search input{
+    flex:1;min-width:0;border:none;outline:none;font-size:.88rem;background:transparent;color:var(--ink);
+    font-family:inherit;
+  }
+  /* Segmented toggle — two views of the same thing, not a filter row, so it
+   * keeps its enclosing track and stays distinct from .pill / .pill-sm.
+   * Hover tints the inactive segment only; a border on hover would break
+   * the seamless track, which is why this control had no hover until now.
+   * Active fill stays page-specific (blue here, green on student.html). */
+  .seg-toggle{
+    display:flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px;
+  }
+  .seg-toggle button{
+    border:none;background:transparent;border-radius:99px;padding:8px 20px;
+    font-size:.82rem;color:var(--ink-2);cursor:pointer;font-family:inherit;font-weight:500;
+    transition:background .15s ease, color .15s ease;
+  }
+  .seg-toggle button:not(.on):hover{background:#f2f6f9;color:var(--ec-blue-dark);}
+  .seg-toggle button.on{background:var(--ec-blue);color:#fff;font-weight:600;}
+
+  /* ─── Category tabs ─── */
+  .tabs-row{
+    display:flex;align-items:center;gap:var(--space-xs);margin:var(--space-xl) 0 var(--space-2xs);flex-wrap:wrap;
+    padding-bottom:var(--space-md);border-bottom:1px dashed var(--line);
+  }
+  /* Neutral, not an accent colour — these row labels ("你的工具箱", "科目")
+   * only name the filter beside them; colouring them implied a category
+   * meaning that doesn't exist. */
+  .row-label{font-size:.68rem;letter-spacing:normal;color:var(--ink-2);font-weight:600;margin-right:6px;}
+  .result-count{font-size:.75rem;color:var(--ink-3);margin:14px 2px 12px;}
+
+  /* Recommended tools aren't a separate section — they're sorted first
+   * within the normal grid (see applyFilters()) and just wear this small
+   * inline tag next to their name, same row as the isNew badge. */
+  .rec-tag{
+    font-size:.6rem;font-weight:700;color:#8a5a09;background:#fdf6ec;
+    border:1px solid #f3e3c3;padding:2px 8px;border-radius:99px;letter-spacing:normal;
+  }
+
+  /* ─── Subject row (inside hero) ─── */
+  .filter-groups{display:flex;align-items:flex-start;gap:var(--space-sm) var(--space-xl);flex-wrap:wrap;margin-bottom:var(--space-2xl);}
+  .pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .level-filter{display:flex;align-items:center;gap:8px;}
+  .pill .soon{
+    font-size:.58rem;font-weight:700;color:var(--ec-amber);background:#fdf6ec;
+    border:1px solid #f3e3c3;border-radius:99px;padding:2px 7px;letter-spacing:normal;
+  }
+  .pill.on .soon{color:#fff;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);}
+  .coming-soon{
+    display:none;padding:70px 0;text-align:center;
+  }
+  .coming-soon .cs-icon{font-size:2.4rem;margin-bottom:14px;}
+  .coming-soon h3{font-size:1.05rem;font-weight:700;margin-bottom:8px;}
+  .coming-soon p{font-size:.82rem;color:var(--ink-2);max-width:30em;margin:0 auto;line-height:1.7;}
+
+  /* ─── Grid + cards ─── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--space-md);}
+  .card{
+    display:block;color:inherit;text-decoration:none;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:var(--space-md) var(--space-md) var(--space-md) var(--space-lg);position:relative;cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .card:focus-visible{outline:3px solid var(--ec-blue);outline-offset:3px;}
+  .card::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:99px;
+    background:var(--accent,var(--ec-blue));
+  }
+  /* Travelling border highlight on hover. --angle must be registered via
+   * @property or the browser can't interpolate it and the conic gradient
+   * would jump rather than rotate. The ::after holds a conic gradient with
+   * one bright arc; the two stacked masks knock out everything but a 1px
+   * ring at the edge, so only that ring paints and the arc appears to run
+   * around the card. (::before is already taken by the left accent bar.) */
+  @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:conic-gradient(from var(--angle),
+      transparent 0deg, transparent 200deg,
+      rgba(0,139,209,.55) 250deg, #4fb8e8 285deg, var(--ec-blue) 300deg,
+      rgba(0,139,209,.55) 330deg, transparent 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+            mask-composite:exclude;
+    opacity:0;transition:opacity .25s ease;pointer-events:none;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#c4e5f5;box-shadow:0 10px 26px rgba(0,139,209,.16);}
+  .card:hover::after{opacity:1;animation:border-trace 2.4s linear infinite;}
+  @keyframes border-trace{to{--angle:360deg;}}
+  @media (prefers-reduced-motion:reduce){
+    .card:hover::after{animation:none;}
+    .card:hover{border-color:var(--ec-blue);}
+  }
+  /* The level badge used to be position:absolute in the card's top-right,
+   * which took it out of flow — a long title (or a title plus the 推薦 tag)
+   * had no idea it was there and ran underneath it. It now sits as the
+   * third flex child of .top, so the title column is measured against it
+   * and simply wraps earlier instead of colliding. min-width:0 on the
+   * title column is what actually lets it shrink; without it a flex item
+   * refuses to go below its content's intrinsic width. */
+  .card .top{display:flex;align-items:flex-start;gap:12px;}
+  .card .top .ttl{flex:1;min-width:0;}
+  /* The tag cluster sits on the SAME ROW as the Chinese title, not beside
+   * the whole title column — otherwise it reserves width from every line
+   * under it too, and the English name wrapped early despite having plenty
+   * of room. Scoping it to .hd means only the title competes with the
+   * tags; .en below spans the full column. */
+  .card .top .hd{display:flex;align-items:flex-start;gap:8px;}
+  .card .top .hd h3{flex:1;min-width:0;}
+  .card .top .badges{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:1px;}
+  .card .tile{
+    width:42px;height:42px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--accent,var(--ec-blue)) 12%, white);
+    color:var(--accent,var(--ec-blue));
+  }
+  .card .tile svg{width:21px;height:21px;}
+  .card h3{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card .en{font-size:.68rem;color:var(--ink-3);font-weight:500;display:block;margin-top:2px;}
+  .card p{font-size:.8rem;color:var(--ink-2);margin-top:10px;line-height:1.55;}
+  .card .external-note{display:block;font-size:.7rem;font-weight:600;color:var(--ec-blue-dark);margin-top:12px;}
+  .badge-new{
+    font-size:.58rem;font-weight:700;color:#fff;background:var(--ec-purple);
+    padding:2px 7px;border-radius:99px;letter-spacing:.06em;
+  }
+  .badge-level{
+    flex-shrink:0;margin-top:2px;font-size:.62rem;font-weight:600;white-space:nowrap;
+    color:var(--ink-3);background:var(--bg);border:1px solid var(--line);
+    padding:3px 8px;border-radius:99px;
+  }
+  .badge-level.p-only{color:var(--ec-green);border-color:#bfe8d7;background:#effaf5;}
+  .badge-level.s-only{color:var(--ec-maroon);border-color:#e5cdd4;background:#faf1f3;}
+
+  /* Empty states use three names, by container rather than by page:
+   *   .empty        — standalone (a block in a grid, or a bordered card)
+   *   .empty-row td — inside a table, where it has to be a <tr>
+   *   .empty-note   — a small inline note beside other content
+   * Values stay page-appropriate; only the vocabulary is shared. */
+  .empty{padding:60px 0;text-align:center;color:var(--ink-3);font-size:.85rem;display:none;}
+
+  footer.note{
+    margin-top:44px;font-size:.68rem;color:var(--ink-3);text-align:center;
+  }
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .main{padding:var(--space-md);}
+  }
+  @media (max-width:700px){
+    .filter-groups{display:block;}
+    .level-filter{flex-direction:column;align-items:flex-start;gap:var(--space-2xs);margin-top:var(--space-lg);}
+  }
+  @media (max-width:600px){
+    .hero .ph-text{min-width:0;}
+    .pill-row .pill{justify-content:center;min-height:44px;padding:8px 10px;white-space:nowrap;}
+    .search{flex:auto;}
+    .seg-toggle{width:max-content;max-width:100%;padding:0 3px;}
+    .seg-toggle button{min-height:44px;padding:8px 16px;}
+    .tabs-row .pill-sm{min-height:44px;white-space:nowrap;}
+  }
+
+  .viewer-chip{display:inline-flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border:1px solid #c4e5f5;border-radius:99px;padding:4px 10px;margin-top:14px;}
+</style>
+<link rel="stylesheet" href="application-baseline.css">
+<!-- Loaded in <head>, not at the end of <body>: it injects the rules that
+     hide feature-flagged elements, and those must exist before first paint
+     or the flagged nav row and the 提案中 ribbons flash in and out. -->
+<script src="feature-flags.js"></script>
+</head>
+<body>
+
+<!-- ───────── Main ───────── -->
+<main class="main">
+
+  <section class="hero">
+    <div class="page-head shared-page-head">
+      <div class="ph-text">
+        <h1 class="type-page-title"><em>教學工具箱</em></h1>
+        <p class="sub type-page-description">一站瀏覽備課、評估及教學工具。<br>選擇科目和學段，找出適合你的工具。</p>
+      </div>
+    </div>
+
+    <div class="filter-groups">
+      <div class="pill-row compact-choices labeled-filter" role="tablist" aria-label="科目">
+        <span class="row-label">科目</span>
+        <button class="pill" data-subj="sci" onclick="setSubject(this)">科學</button>
+        <button class="pill on" data-subj="chi" onclick="setSubject(this)">中文</button>
+        <button class="pill" data-subj="maths" onclick="setSubject(this)">數學<span class="soon">即將推出</span></button>
+        <button class="pill" data-subj="eng" onclick="setSubject(this)">英文<span class="soon">即將推出</span></button>
+      </div>
+      <div class="level-filter">
+        <span class="row-label">學段</span>
+        <div class="seg-toggle compact-choices" role="tablist" aria-label="學段">
+          <button id="btn-primary" class="seg-choice on" onclick="setLevel('primary')">小學</button>
+          <button id="btn-secondary" class="seg-choice" onclick="setLevel('secondary')">中學</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="controls">
+    <div class="search list-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" aria-label="搜尋工具" placeholder="搜尋工具">
+    </div>
+  </div>
+
+  <div class="tabs-row compact-choices labeled-filter use-mobile-select">
+    <span class="row-label">工具類別</span>
+    <button class="pill-sm on" data-cat="all" onclick="setCat(this)">全部工具</button>
+    <button class="pill-sm" data-cat="planning" onclick="setCat(this)">課堂準備</button>
+    <button class="pill-sm" data-cat="assessment" onclick="setCat(this)">評估</button>
+    <button class="pill-sm" data-cat="literacy" onclick="setCat(this)">讀寫教學</button>
+    <button class="pill-sm" data-cat="admin" onclick="setCat(this)">行政與家校</button>
+    <select class="mobile-filter-select" id="categorySelect" aria-label="工具類別" onchange="setCategory(this.value)">
+      <option value="all">全部工具</option>
+      <option value="planning">課堂準備</option>
+      <option value="assessment">評估</option>
+      <option value="literacy">讀寫教學</option>
+      <option value="admin">行政與家校</option>
+    </select>
+    <button class="mobile-filter-clear" id="clearCategory" onclick="clearCategoryFilter()" hidden></button>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">找不到符合的工具，試試其他關鍵字。</div>
+  <div class="coming-soon" id="comingSoon">
+    <div class="cs-icon">🚧</div>
+    <h3 id="csTitle">即將推出</h3>
+    <p id="csBody">現正籌備此科目的教學工具。</p>
+  </div>
+</main>
+
+<script>
+/* icons: minimal inline set, keyed by name */
+const IC = {
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
+  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
+  rubric:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="14" height="12" rx="2"/><path d="M6 7V5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2h-2"/></svg>',
+  slides:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  comment:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20s1-4 4-7 9-9 11-7-4 8-7 11-7 4-7 4z"/><path d="M14.5 5.5l4 4"/></svg>',
+  scroll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4a2 2 0 00-2-2H6a2 2 0 00-2 2v15.5z"/><path d="M9 7h6M9 11h6"/></svg>',
+  debate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5M5 8v8a7 4 0 0014 0V8"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 10h16M12 3l9 5H3l9-5zM6 10v9M10 10v9M14 10v9M18 10v9"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>'
+};
+
+/* levels: 'both' | 'primary' | 'secondary' | 'unspecified'
+ * subject: 'chi' | 'sci' | 'maths' | 'eng' — which subject's catalog a tool
+ *   belongs to. Entries without it default to 'chi' (see applyFilters), since
+ *   this catalog was Chinese-only before 科學 gained its first live tool and
+ *   backfilling the field onto every entry would be noise.
+ * `recommended:true` sorts a tool to the top of the grid (see applyFilters())
+ * and gives it a small "⭐ 推薦" tag — not a separate list, just an ordering
+ * + label on the same catalog. */
+const TOOLS = [
+  /* STAR, EMM and OQB are real, existing EdCity/EDB services (not AI, not
+   * built in this prototype) — `link` points to their actual live sites
+   * with target:'_blank' so this prototype tab stays open. They lead the
+   * catalog, and are tagged recommended, because they are available to
+   * teachers today rather than being concept previews.
+   * Facts checked 2026-07-30 / EMM 2026-08-03:
+   *   STAR — P1–S3 中文／英文／數學 (spans primary + junior secondary)
+   *   EMM  — EDB 教育多媒體, video library across all KLAs, free to use
+   *   OQB  — HKDSE past-paper based, secondary-only
+   * Order within the recommended block follows this array (applyFilters()
+   * uses a stable sort), so STAR → EMM → OQB is set here, not by score. */
+  {name:'STAR 學與教評估平台', en:'STAR Assessment Platform', cat:'assessment', level:'both', color:'var(--ec-red)', icon:'star', isNew:true, recommended:true,
+   link:'https://star.hkedcity.net/zh-hant', target:'_blank',
+   desc:'超過 73,000 條評估題目，涵蓋小一至中三的中文、英文及數學，並設「學生自選評估」，讓學生可以自主挑選練習內容。'},
+  {name:'EMM 教育多媒體', en:'Educational Multimedia', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'slides', isNew:true, recommended:true,
+   link:'https://emm.edcity.hk/', target:'_blank',
+   desc:'教育局製作的教學影片資源庫，涵蓋各學習領域及幼稚園至高中。影片可直接在課堂播放，部分更附有教學資源供下載。'},
+  {name:'OQB 網上試題學習平台', en:'Online Question Bank', cat:'assessment', level:'secondary', color:'var(--ec-red)', icon:'bank', isNew:true, recommended:true,
+   link:'https://teacher.edcity.hk/zh-hant/oqb/introduction/', target:'_blank',
+   desc:'超過 10,000 條各科 DSE 公開試題，供學校靈活組卷練習，並提供作答數據分析。以全校、全科目模式訂購。'},
+  /* Unlike the rest of this catalog (which drill into the tool-form.html
+   * concept preview), AI 批改 is a real, already-built page — link straight
+   * to it via `link`, no query-string placeholder. See applyFilters()'s
+   * onclick for the branch that checks this field. */
+  {name:'AI 批改', en:'AI Marking Assistant', cat:'assessment', level:'both', color:'var(--ec-red)', icon:'pen', isNew:false, link:'marking.html', recommended:true,
+   desc:'協助批改學生作答，自動標示能力標籤並生成回饋重點，與學習紀錄庫共用同一套分類。'},
+  {name:'教案生成器', en:'Lesson Plan Generator', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'doc', isNew:false, recommended:true,
+   desc:'只需輸入課文或單元主題，即可生成包含學習目標、教學流程及分層活動的中文科教案。'},
+  {name:'工作紙生成器', en:'Worksheet Generator', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'pen', isNew:false,
+   desc:'按課文重點生成字詞、句式及理解練習的工作紙，可按需要調整程度深淺。'},
+  {name:'簡報生成器', en:'Presentation Generator', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'slides', isNew:false,
+   desc:'將課文重點轉化為課堂簡報大綱及頁面，並支援下載為 PPTX 檔案。'},
+  {name:'測驗題生成器', en:'Quiz Generator', cat:'assessment', level:'both', color:'var(--ec-red)', icon:'quiz', isNew:true, recommended:true,
+   desc:'生成選擇、填充、短答等混合題型的測驗，並提供答案及評分建議。'},
+  {name:'評分準則生成器', en:'Rubric Generator', cat:'assessment', level:'both', color:'var(--ec-red)', icon:'rubric', isNew:false,
+   desc:'為寫作及說話任務建立清晰評分準則，方便與學生和家長溝通。'},
+  {name:'閱讀理解生成器', en:'Reading Comprehension', cat:'literacy', level:'both', color:'var(--ec-green)', icon:'read', isNew:false,
+   desc:'按主題及程度生成篇章和理解題目，涵蓋記敘、說明及議論三類文體。'},
+  {name:'詞語學習卡', en:'Vocabulary Flashcards', cat:'literacy', level:'both', color:'var(--ec-green)', icon:'cards', isNew:false,
+   desc:'生成詞語及成語學習卡，附例句、近義詞以及常見誤用提示。'},
+  {name:'成績表評語助手', en:'Report Card Comments', cat:'admin', level:'both', color:'var(--ec-amber)', icon:'comment', isNew:false,
+   desc:'按學生表現重點生成個人化評語，語氣正面而具體，方便老師快速完成成績表。'},
+  {name:'家校通訊生成器', en:'Class Newsletter', cat:'admin', level:'both', color:'var(--ec-amber)', icon:'mail', isNew:false,
+   desc:'協助快速撰寫班級通訊及家長信，涵蓋學習重點、活動資訊及溫馨提示。'},
+  /* Primary only */
+  {name:'看圖寫作助手', en:'Picture Composition Helper', cat:'literacy', level:'primary', color:'var(--ec-green)', icon:'brush', isNew:true, recommended:true,
+   desc:'為看圖寫作課堂生成圖畫描述框架、提問階梯以及範例句式。'},
+  {name:'筆順練習生成器', en:'Stroke Order Practice', cat:'literacy', level:'primary', color:'var(--ec-green)', icon:'pen', isNew:false,
+   desc:'按課文生字生成筆順練習和田字格工作紙，並支援分級字表設定。'},
+  /* Secondary only */
+  {name:'文言文解讀助手', en:'Classical Chinese Assistant', cat:'literacy', level:'secondary', color:'var(--ec-green)', icon:'scroll', isNew:true, recommended:true,
+   desc:'為文言篇章生成語譯對照、重點虛詞解說，以及課堂提問設計。'},
+  {name:'議論文寫作教練', en:'Argumentative Writing Coach', cat:'literacy', level:'secondary', color:'var(--ec-green)', icon:'debate', isNew:false,
+   desc:'協助建立論點、論據及駁論結構，並生成寫作評改重點。'},
+
+  /* ── 科學科 ──
+   * Real product, confirmed 2026-08-03 from EdCity's own screenshot deck
+   * (sci_ed_ai_sc.pptx, last updated 2026-03-02). In-product it brands as
+   * "SciAi", under 教育局 科學教育組, subtitled 科學教育人工智能教學助理.
+   * Its home screen exposes eight tools: 教學進度安排／教案設計／科學知識樹／
+   * 課業或評估設計／評量表設計／紙筆評估設計／課堂提問模擬器／課程銜接工具,
+   * with primary and secondary levels selectable. No public URL captured, so
+   * this stays on the tool-form.html concept preview like the rest. */
+  {name:'SciAi 科學教育 AI 教學助理', en:'EDB Science Department AI', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'doc', isNew:true, subject:'sci',
+   desc:'由教育局科學教育組開發的教學助理工具，涵蓋教學進度安排、教案設計、科學知識樹、課業及評估設計、評量表、紙筆評估、課堂提問模擬以及課程銜接。小學及中學均適用。'},
+  {name:'Figure Lab', en:'即時繪圖與課堂數據共用', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'slides', subject:'sci', external:true,
+   link:'https://enzyme-workshop-figurelab-groupsync.netlify.app/',
+   desc:'即時繪製圖表，並整合全班的實驗數據。'},
+  {name:'Catalase Lab', en:'過氧化氫酶實驗', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'quiz', subject:'sci', external:true,
+   link:'https://enzyme-workshop-catalase-kennedy.netlify.app/',
+   desc:'透過不同方式呈現數據，連繫科學概念。'},
+  {name:'Amylase Lab', en:'澱粉酶模擬實驗', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'quiz', subject:'sci', external:true,
+   link:'https://enzyme-workshop-amylaselab.netlify.app/',
+   desc:'利用模擬實驗探索澱粉酶。'},
+  {name:'Remix Amylase Lab', en:'澱粉酶自主學習平台', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'book', subject:'sci', external:true,
+   link:'https://enzyme-workshop-remix-amylaselab.netlify.app/',
+   desc:'以自主學習方式探索澱粉酶。'},
+  {name:'Pancreatic Protease Investigation', en:'胰臟蛋白酶探究', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'read', subject:'sci', external:true,
+   link:'https://script.google.com/macros/s/AKfycbzpBwrLJBWYZhXzxR_Q4lo31lC3swnmVjZQu4O1BP68OHVwfF7b9kD1iT0Me0Dnu4GT/exec',
+   desc:'促進實驗中的實證推理；第 1 組的活動可能需要輸入 PIN。'},
+  {name:'Experimental Design 資源', en:'實驗設計引導學習', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'doc', subject:'sci', external:true,
+   link:'https://drive.google.com/drive/folders/1PG3va5LuD8lKjqJOmlhoGuZMEOvcbuv7',
+   desc:'開啟實驗設計的引導學習資源資料夾。'},
+  {name:'Poster Studio', en:'個人化資訊圖表', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'slides', subject:'sci', external:true,
+   link:'https://enzyme-workshop-poster-studio.netlify.app/',
+   desc:'製作實驗設計相關的個人化資訊圖表。'}
+];
+
+let level = 'primary';
+let cat = 'all';
+let subject = 'chi';
+const SUBJ_NAME = {chi:'中文', maths:'數學', eng:'英文', sci:'科學'};
+
+function setSubject(btn){
+  subject = btn.dataset.subj;
+  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  applyFilters();
+}
+
+function setLevel(l){
+  level = l;
+  document.getElementById('btn-primary').classList.toggle('on', l==='primary');
+  document.getElementById('btn-secondary').classList.toggle('on', l==='secondary');
+  applyFilters();
+}
+function setCat(btn){
+  setCategory(btn.dataset.cat);
+}
+function setCategory(value){
+  cat = value;
+  applyFilters();
+}
+function clearCategoryFilter(){
+  setCategory('all');
+  document.getElementById('categorySelect').focus();
+}
+function matchesLevel(tool){
+  return tool.level==='both' || tool.level==='unspecified' || tool.level===level;
+}
+function syncCategories(tools){
+  const available = new Set(tools.filter(matchesLevel).map(tool=>tool.cat));
+  if(cat!=='all' && !available.has(cat)) cat='all';
+  document.querySelectorAll('.tabs-row [data-cat]').forEach(btn=>{
+    btn.disabled = btn.dataset.cat!=='all' && !available.has(btn.dataset.cat);
+    btn.classList.toggle('on',btn.dataset.cat===cat);
+    btn.setAttribute('aria-pressed',String(btn.dataset.cat===cat));
+    if(btn.disabled) btn.title='此科目及學段沒有這類工具';
+    else btn.removeAttribute('title');
+  });
+  const select = document.getElementById('categorySelect');
+  [...select.options].forEach(option=>{option.disabled=option.value!=='all' && !available.has(option.value);});
+  select.value=cat;
+  const clear = document.getElementById('clearCategory');
+  const label=select.selectedOptions[0].textContent;
+  clear.hidden=cat==='all';
+  clear.textContent=label+' ×';
+  clear.setAttribute('aria-label','移除工具類別篩選：'+label);
+}
+function levelBadge(t){
+  if(t.level==='primary') return '<span class="badge-level p-only">小學</span>';
+  if(t.level==='secondary') return '<span class="badge-level s-only">中學</span>';
+  if(t.level==='unspecified') return '<span class="badge-level">學段未註明</span>';
+  return '<span class="badge-level">小·中</span>';
+}
+/* Recommended shelf — a curated highlight above the filterable catalog.
+ * Cards here still also appear in their normal category down in the main
+ * grid; this is a shortcut to a few tools worth trying first, not a
+ * separate/exclusive list. Uses the same onclick branch (real `link` vs
+ * tool-form.html placeholder) as the main grid. */
+function applyFilters(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const grid = document.getElementById('grid');
+  const cs = document.getElementById('comingSoon');
+  /* Coming-soon is now driven by whether the subject actually has any tools,
+   * rather than a hardcoded `subject !== 'chi'`. That check predated 科學
+   * having a live tool and would have kept the 即將推出 panel up even once
+   * one existed. Subjects with an empty catalog still fall through to it. */
+  const forSubject = TOOLS.filter(t => (t.subject || 'chi') === subject);
+   syncCategories(forSubject);
+  if(forSubject.length === 0){
+    grid.innerHTML = '';
+    document.getElementById('empty').style.display = 'none';
+    cs.style.display = 'block';
+    document.getElementById('csTitle').textContent = SUBJ_NAME[subject] + '科 · 即將推出';
+    document.getElementById('resultCount').textContent = SUBJ_NAME[subject] + '科工具籌備中';
+    document.getElementById('csBody').textContent =
+      '此科目的教學工具正在籌備中，請稍後再來看看。';
+    return;
+  }
+  cs.style.display = 'none';
+  const shown = forSubject.filter(t =>
+    matchesLevel(t) &&
+    (cat==='all' || t.cat===cat) &&
+    (!q || t.name.toLowerCase().includes(q) || t.en.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+  );
+  /* Recommended tools float to the top of whatever's already showing —
+   * a stable sort, so within "recommended" and within "not recommended"
+   * the original catalog order is preserved. No separate list, no
+   * duplication; just a "推薦" tag (see .rec-tag) so it reads as a label,
+   * not a different set of tools. */
+  shown.sort((a,b) => (b.recommended?1:0) - (a.recommended?1:0));
+  grid.innerHTML = shown.map(t => `
+    ${t.external
+      ? `<a class="card" style="--accent:${t.color}" href="${t.link}" target="_blank" rel="noopener noreferrer">`
+      : `<div class="card" style="--accent:${t.color}" tabindex="0" role="button" aria-label="${t.name}" onclick="${t.link ? (t.target==='_blank' ? `window.open('${t.link}','_blank')` : `location.href='${t.link}'`) : `location.href='tool-form.html?n='+encodeURIComponent('${t.name}')+'&d='+encodeURIComponent('${t.desc}')`}">`}
+      <div class="top">
+        <div class="tile">${IC[t.icon]}</div>
+        <div class="ttl">
+          <div class="hd">
+            <h3>${t.name}</h3>
+            <div class="badges">${t.recommended ? '<span class="rec-tag">⭐ 推薦</span>' : ''}${levelBadge(t)}</div>
+          </div>
+          <span class="en">${t.en}</span>
+        </div>
+      </div>
+      <p>${t.desc}</p>
+      ${t.external ? '<span class="external-note">另開新分頁 ↗</span>' : ''}
+    </${t.external ? 'a' : 'div'}>`).join('');
+  document.getElementById('empty').style.display = shown.length ? 'none' : 'block';
+  document.getElementById('resultCount').textContent =
+    `顯示 ${shown.length} 個工具 · ${level==='primary'?'小學':'中學'}${shown.some(t=>t.level==='unspecified')?'篩選 · 部分工具學段未註明':'適用'}`;
+}
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+applyFilters();
+</script>
+<script src="page-shell.js"></script>
+<script>PageShell.mount();</script>
+</body>
+</html>

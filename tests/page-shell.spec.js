@@ -1,32 +1,155 @@
 const { test, expect } = require('@playwright/test');
 
-test('subject choice carries from the POC hub through the teacher workspace', async ({ page }) => {
-  await page.goto('/poc-hub.html');
-  await expect(page.getByText('科目助理連結尚未提供')).toHaveCount(3);
-  await page.getByRole('button', { name: '以英文科進入 EdCity.ai' }).click();
-  await expect(page).toHaveURL(/\/chat\.html$/);
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
-  await page.locator('.ps-nav').getByRole('link', { name: '教學工具箱' }).click();
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
-  await page.reload();
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
-  await expect(page.getByRole('button', { name: '中學' })).toBeVisible();
+test('home introduces the four destinations in order without a fixed composer', async ({ page }) => {
+  for (const width of [320, 375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/index.html');
+    const home = page.locator('#hero');
+    await expect(home.locator('.composer')).toBeVisible();
+    const scrollWidths = await page.locator('#chatScroll').evaluate(el => [el.scrollWidth, el.clientWidth]);
+    expect(scrollWidths[0]).toBeLessThanOrEqual(scrollWidths[1]);
+    const sections = home.locator('.home-section');
+    await expect(sections).toHaveCount(4);
+    expect(await sections.locator('h2').allTextContents()).toEqual([
+      '科目 AI 助理', '教學工具箱', 'EdMarket', 'EdHub'
+    ]);
+    expect(await sections.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
+      'poc-hub.html', 'toolbox.html', 'agents.html', 'agents.html#edhub'
+    ]);
+    await sections.last().scrollIntoViewIfNeeded();
+    const composer = await home.locator('.composer').boundingBox();
+    expect(composer.y + composer.height).toBeLessThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
 
-test('subject switcher remains usable on mobile and in the collapsed sidebar', async ({ page }) => {
-  await page.goto('/agents.html');
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('選擇科目');
-  await page.getByRole('button', { name: '收合側邊欄' }).click();
-  await page.locator('.ps-subject-desktop summary').click();
-  await page.locator('.ps-subject-desktop').getByRole('button', { name: '科學科' }).click();
+test('sending a home question opens chat and a new conversation restores the home', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/index.html');
+  await page.getByRole('textbox', { name: '輸入訊息' }).fill('幫我準備課堂活動');
+  await page.getByRole('button', { name: '送出', exact: true }).click();
+  await expect(page.locator('#thread')).toContainText('幫我準備課堂活動');
+  await expect(page.locator('#hero')).toBeHidden();
+  await expect(page.locator('.composer')).toBeVisible();
+  await page.getByRole('button', { name: '更多操作' }).click();
+  await page.getByRole('button', { name: '新對話' }).click();
+  await expect(page.locator('#hero .composer')).toBeVisible();
+  await expect(page.locator('.home-section')).toHaveCount(4);
+});
+
+test('home composer menus open below their trigger when there is no room above', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/index.html');
+    await page.locator('#chatScroll').evaluate(scroller => {
+      scroller.scrollTop += document.querySelector('#btnTools').getBoundingClientRect().top - 70;
+    });
+    const trigger = page.getByRole('button', { name: '工具', exact: true });
+    await trigger.click();
+    const button = await trigger.boundingBox();
+    const menu = await page.locator('#menuTools').boundingBox();
+    const viewport = await page.locator('#chatScroll').boundingBox();
+    expect(menu.y).toBeGreaterThanOrEqual(button.y + button.height);
+    expect(menu.y + menu.height).toBeLessThanOrEqual(viewport.y + viewport.height);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('home destination links open their corresponding sections', async ({ page }) => {
+  const destinations = [
+    { link: '瀏覽科目 AI 助理', path: /\/poc-hub\.html$/, heading: '科目 AI 助理' },
+    { link: '瀏覽教學工具箱', path: /\/toolbox\.html$/, heading: '教學工具箱' },
+    { link: '瀏覽 EdMarket 應用程式', path: /\/agents\.html$/, heading: 'EdMarket 應用程式' },
+    { link: '探索 EdHub', path: /\/agents\.html#edhub$/, heading: 'EdHub' }
+  ];
+  for (const destination of destinations) {
+    await page.goto('/index.html');
+    await page.locator('.home-sections').getByRole('link', { name: destination.link }).click();
+    await expect(page).toHaveURL(destination.path);
+    await expect(page.getByRole('heading', { name: destination.heading, exact: true }).first()).toBeVisible();
+  }
+});
+
+test('mobile suggestion cards can be reached and activated with a keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/index.html');
+  const suggestion = page.getByRole('button', { name: /為中一學生製作《木蘭詩》/ });
+  await suggestion.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('textbox', { name: '輸入訊息' })).toHaveValue(/《木蘭詩》/);
+  await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeFocused();
+});
+
+test('teacher navigation omits the subject switcher and prioritizes mobile destinations', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('.ps-subject-desktop, .ps-subject-mobile')).toHaveCount(0);
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    const bar = page.getByRole('navigation', { name: '流動版導覽' });
+    expect(await bar.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
+      'index.html', 'poc-hub.html', 'toolbox.html', 'agents.html'
+    ]);
+    await expect(bar.getByRole('link', { name: '科目 AI 助理' })).toBeVisible();
+    for (const label of await bar.locator('.ps-link-label').all()) {
+      expect(await label.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(await label.evaluate(element => element.clientWidth));
+    }
+    await bar.getByRole('button', { name: '更多' }).click();
+    const menu = page.getByRole('navigation', { name: '其他導覽' });
+    for (const name of ['EdHub', '校本教材庫', '教材檢視', '學習紀錄庫']) {
+      await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('navigation', { name: '流動版導覽' }).getByRole('link', { name: '科目 AI 助理' }).click();
+  await expect(page.getByRole('navigation', { name: '流動版導覽' }).getByRole('link', { name: '科目 AI 助理' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: '更多' }).click();
+  await page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: '校本教材庫' }).click();
+  await expect(page.getByRole('button', { name: '更多' })).toHaveClass(/active/);
+});
+
+test('chat home and subject assistants are separate, reachable destinations', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
+    await page.getByRole('link', { name: '瀏覽科目 AI 助理' }).click();
+    await expect(page).toHaveURL(/\/poc-hub\.html$/);
+    await expect(page.getByRole('heading', { name: '科目 AI 助理', exact: true })).toBeVisible();
+    await expect(page.locator('.poc-card')).toHaveCount(3);
+    await expect(page.locator('.poc-card').getByText('科目助理連結尚未提供')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: /進入 EdCity.ai/ })).toHaveCount(0);
+    if (width === 375) {
+      await page.getByRole('navigation', { name: '流動版導覽' }).getByRole('link', { name: 'EdCity.ai' }).click();
+    } else {
+      await page.locator('.ps-nav').getByRole('link', { name: 'EdCity.ai', exact: true }).click();
+    }
+    await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
+  }
+});
+
+test('legacy chat URL opens the chat home and toolbox has its own URL', async ({ page }) => {
+  await page.goto('/chat.html?source=legacy#section');
+  await expect(page).toHaveURL(/\/index\.html\?source=legacy#section$/);
+  await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
+  await page.locator('.ps-nav').getByRole('link', { name: '教學工具箱' }).click();
+  await expect(page).toHaveURL(/\/toolbox\.html$/);
+  await expect(page.getByRole('heading', { name: '教學工具箱', exact: true })).toBeVisible();
+});
+
+test('assistant directory is available in desktop and mobile navigation', async ({ page }) => {
+  await page.goto('/index.html');
+  const homeIcon = await page.locator('.ps-nav a[href="index.html"] .ps-ic').boundingBox();
+  const homeProfile = await page.locator('.ps-avatar').boundingBox();
+  await page.locator('.ps-nav').getByRole('link', { name: '科目 AI 助理' }).click();
+  await expect(page.locator('.ps-nav').getByRole('link', { name: '科目 AI 助理' })).toHaveAttribute('aria-current', 'page');
+  const directoryIcon = await page.locator('.ps-nav a[href="index.html"] .ps-ic').boundingBox();
+  const directoryProfile = await page.locator('.ps-avatar').boundingBox();
+  expect(directoryIcon.y).toBeCloseTo(homeIcon.y, 0);
+  expect(directoryProfile.y).toBeCloseTo(homeProfile.y, 0);
   await page.setViewportSize({ width: 375, height: 900 });
-  await expect(page.locator('.ps-subject-mobile summary')).toContainText('科學');
-  await page.locator('.ps-subject-mobile summary').click();
-  await expect(page.locator('.ps-subject-mobile').getByText('科目助理連結尚未提供')).toHaveCount(3);
-  await page.locator('.ps-subject-mobile').getByRole('button', { name: '中文科' }).click();
-  await expect(page.locator('.ps-subject-mobile summary')).toContainText('中文');
-  await page.getByRole('link', { name: '教學工具箱' }).click();
-  await expect(page.locator('.ps-subject-mobile summary')).toContainText('中文');
+  await expect(page.getByRole('navigation', { name: '流動版導覽' }).getByRole('link', { name: '科目 AI 助理' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('configured POC links carry their subject into the destination', async ({ page }) => {
@@ -38,15 +161,10 @@ test('configured POC links carry their subject into the destination', async ({ p
   await page.goto('/poc-hub.html');
   await page.getByRole('link', { name: '前往英文科助理' }).click();
   await expect(page).toHaveURL(/\/tool-form\.html$/);
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
-  await page.locator('.ps-subject-desktop summary').click();
-  await page.locator('.ps-subject-desktop').getByRole('button', { name: '中文科' }).click();
-  await page.locator('.ps-subject-desktop summary').click();
-  await page.locator('.ps-subject-desktop').getByRole('link', { name: '前往英文科助理' }).click();
-  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+  expect(await page.evaluate(() => sessionStorage.getItem('edcity.subject'))).toBe('english');
 });
 
-for (const path of ['/index.html', '/chat.html', '/agents.html', '/material-library.html', '/trial-invites.html', '/materials.html', '/insights.html']) {
+for (const path of ['/toolbox.html', '/index.html', '/agents.html', '/material-library.html', '/trial-invites.html', '/materials.html', '/insights.html']) {
   test(`${path}: profile opens and closes the usage dialog`, async ({ page }) => {
     await page.goto(path);
     await page.locator('.ps-user').click();
@@ -98,7 +216,7 @@ for (const path of ['/groups.html', '/group-access-requests.html', '/marking.htm
 test('tool form retains its toolbox navigation context', async ({ page }) => {
   await page.goto('/tool-form.html');
   await expect(page.locator('.ps-nav').getByRole('link', { name: '教學工具箱' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: '← 返回工具庫' })).toHaveAttribute('href', 'index.html');
+  await expect(page.getByRole('link', { name: '← 返回工具庫' })).toHaveAttribute('href', 'toolbox.html');
 });
 
 test('tool form balance opens usage by keyboard and restores focus', async ({ page }) => {
@@ -119,13 +237,13 @@ test('tool form balance is disabled if the usage dialog fails to load', async ({
 });
 
 test('teacher shell reflects navigation and feature flags', async ({ page }) => {
-  await page.goto('/index.html');
-  await expect(page.locator('.ps-nav a[href="index.html"]')).toHaveClass(/active/);
+  await page.goto('/toolbox.html');
+  await expect(page.locator('.ps-nav a[href="toolbox.html"]')).toHaveClass(/active/);
   await expect(page.locator('.ps-nav a[href="trial-invites.html"]')).toBeHidden();
   await expect(page.getByRole('button', { name: '示範導覽' })).toHaveCount(0);
-  await page.locator('.ps-nav a[href="chat.html"]').click();
-  await expect(page).toHaveURL(/\/chat\.html$/);
-  await expect(page.locator('.ps-nav a[href="chat.html"]')).toHaveClass(/active/);
+  await page.locator('.ps-nav a[href="index.html"]').click();
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator('.ps-nav a[href="index.html"]')).toHaveClass(/active/);
 });
 
 test('school admin can return to the teacher workspace', async ({ page }) => {
@@ -497,7 +615,7 @@ test('trial invitations keep their feature flag and class switcher', async ({ pa
 });
 
 test('teacher sidebar collapses without losing navigation or profile', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const sidebar = page.locator('.ps-sidebar');
   await expect(sidebar).toHaveCSS('width', '240px');
   await page.getByRole('button', { name: '收合側邊欄' }).click();
@@ -512,7 +630,7 @@ test('teacher sidebar collapses without losing navigation or profile', async ({ 
 
 test('sidebar toggle stays in the same position while collapsing and expanding', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const toggle = page.locator('.ps-collapse');
   await expect(toggle).toHaveAttribute('aria-label', '收合側邊欄');
   const expanded = await toggle.boundingBox();
@@ -535,10 +653,10 @@ test('sidebar toggle stays in the same position while collapsing and expanding',
 for (const height of [600, 900]) {
   test(`sidebar items stay in place when toggled at ${height}px height`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height });
-    await page.goto('/index.html');
+    await page.goto('/toolbox.html');
     const sidebar = page.locator('.ps-sidebar');
     const icons = sidebar.locator('.ps-nav a:visible .ps-ic');
-    const items = [...await icons.all(), sidebar.locator('.ps-subject summary'), sidebar.locator('.ps-avatar')];
+    const items = [...await icons.all(), sidebar.locator('.ps-avatar')];
     const expanded = await Promise.all(items.map(item => item.boundingBox()));
     await sidebar.locator('.ps-collapse').click();
     const collapsed = await Promise.all(items.map(item => item.boundingBox()));
@@ -557,11 +675,11 @@ for (const height of [600, 900]) {
 
 test('collapsed sidebar controls and logo fit without horizontal scrolling or clipping', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const sidebar = page.locator('.ps-sidebar');
   await sidebar.locator('.ps-collapse').click();
   const bounds = await sidebar.boundingBox();
-  const items = sidebar.locator('.ps-collapse, .ps-logo-image, .ps-subject summary, .ps-nav a:visible .ps-ic, .ps-avatar');
+  const items = sidebar.locator('.ps-collapse, .ps-logo-image, .ps-nav a:visible .ps-ic, .ps-avatar');
   for (const item of await items.all()) {
     const box = await item.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(bounds.x + 4);
@@ -569,17 +687,11 @@ test('collapsed sidebar controls and logo fit without horizontal scrolling or cl
   }
   const nav = sidebar.locator('.ps-nav');
   expect(await nav.evaluate(element => element.scrollWidth)).toBe(await nav.evaluate(element => element.clientWidth));
-  await expect(sidebar.locator('.ps-subject-compact')).toBeVisible();
-  await sidebar.locator('.ps-subject summary').click();
-  await sidebar.getByRole('button', { name: '中文科' }).click();
-  const value = sidebar.locator('.ps-subject-value');
-  await expect(value).toHaveText('中文');
-  expect(await value.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(await value.evaluate(element => element.clientWidth));
 });
 
 test('mobile navigation keeps remaining links and profile available', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const mobile = page.getByRole('navigation', { name: '流動版導覽' });
   await expect(mobile.getByRole('link')).toHaveCount(4);
   await expect(mobile.getByRole('link', { name: '教學工具箱' })).toHaveAttribute('aria-current', 'page');
@@ -587,6 +699,7 @@ test('mobile navigation keeps remaining links and profile available', async ({ p
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   const menu = page.getByRole('navigation', { name: '其他導覽' });
+  await expect(menu.getByRole('link', { name: '校本教材庫' })).toBeVisible();
   await expect(menu.getByRole('link', { name: '教材檢視' })).toBeVisible();
   await expect(menu.getByRole('link', { name: '學習紀錄庫' })).toBeVisible();
   await expect(menu.getByRole('link', { name: '試用邀請', includeHidden: true })).toBeHidden();
@@ -599,7 +712,7 @@ test('mobile navigation keeps remaining links and profile available', async ({ p
 });
 
 test('EdMarket and EdHub navigation replaces the source selector', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const sidebar = page.locator('.ps-sidebar');
   await sidebar.getByRole('link', { name: 'EdHub', exact: true }).click();
   await expect(page).toHaveURL(/\/agents\.html#edhub$/);
@@ -624,7 +737,7 @@ test('EdMarket and EdHub navigation replaces the source selector', async ({ page
   await expect(more).toHaveClass(/active/);
   await more.click();
   await expect(page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true })).toHaveAttribute('aria-current', 'page');
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.getByRole('navigation', { name: '流動版導覽' }).getByRole('button', { name: '更多' }).click();
   await page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true }).click();
   await expect(page.locator('#hubSect')).toBeVisible();
@@ -637,7 +750,7 @@ test('EdMarket and EdHub navigation replaces the source selector', async ({ page
 
 test('mobile navigation leaves the chat composer accessible without walkthrough controls', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   const bar = page.getByRole('navigation', { name: '流動版導覽' });
   await expect(page.getByRole('button', { name: '示範導覽' })).toHaveCount(0);
   const barBounds = await bar.boundingBox();
@@ -661,36 +774,37 @@ test('walkthrough navigation remains available when explicitly enabled', async (
     const source = (await response.text()).replace('demoNav: false', 'demoNav: true');
     await route.fulfill({ response, body: source });
   });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await page.getByRole('button', { name: '示範導覽' }).click();
   await expect(page.locator('.dn-panel a[href="roster.html"]')).toBeVisible();
 });
 
 test('teacher-facing chat avoids prototype commentary when it cannot answer', async ({ page }) => {
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await expect(page.locator('.ps-logo')).not.toContainText('POC');
   await page.getByRole('textbox', { name: '輸入訊息' }).fill('請幫我準備課堂活動');
   await page.getByRole('button', { name: '送出' }).click();
   await expect(page.getByText('暫時未能回應你的要求，請稍後再試。')).toBeVisible();
 });
 
-test('mobile worksheet remains accessible alongside the subject switcher', async ({ page }) => {
+test('mobile worksheet uses the available height and remains accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.locator('.s-card').filter({ hasText: '為中一學生製作《木蘭詩》閱讀理解工作紙' }).click();
   await page.getByRole('button', { name: '送出' }).click();
   const worksheet = page.locator('#wsPanel');
   await expect(worksheet).toHaveClass(/open/);
+  expect((await worksheet.boundingBox()).y).toBe(0);
   await page.getByRole('button', { name: '關閉工作紙' }).click();
   await expect(worksheet).not.toHaveClass(/open/);
-  await expect(page.locator('.ps-subject-mobile summary')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
 });
 
 test('mobile chat composer keeps actions reachable and menus usable', async ({ page }) => {
   for (const width of [320, 375, 430]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/chat.html');
+    await page.goto('/index.html');
     const composer = page.locator('.composer');
     const input = page.locator('#input');
     const send = page.getByRole('button', { name: '送出', exact: true });
@@ -720,7 +834,7 @@ test('mobile chat composer keeps actions reachable and menus usable', async ({ p
       await expect(button).toBeFocused();
     }
     await page.getByRole('button', { name: '工具', exact: true }).click();
-    const tool = page.getByRole('button', { name: /生成教材.*工作紙/ });
+    const tool = page.locator('#menuTools').getByRole('button', { name: /生成教材.*工作紙/ });
     await tool.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#toolPills')).toContainText('生成教材');
@@ -733,7 +847,7 @@ test('mobile chat composer keeps actions reachable and menus usable', async ({ p
     await expect(page.locator('#thread')).toContainText('測試手機訊息');
   }
   await page.setViewportSize({ width: 1024, height: 812 });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.getByRole('button', { name: '語言模型', exact: true }).click();
   const model = page.getByRole('button', { name: /快速模型.*回應快速/ });
   await model.focus();
@@ -745,7 +859,7 @@ test('mobile chat composer keeps actions reachable and menus usable', async ({ p
 test('mobile composer keeps voice and send actions together beside the input', async ({ page }) => {
   for (const width of [320, 375, 500, 600]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/chat.html');
+    await page.goto('/index.html');
     const input = await page.locator('#input').boundingBox();
     const voice = await page.getByRole('button', { name: '語音輸入' }).boundingBox();
     const send = await page.getByRole('button', { name: '送出', exact: true }).boundingBox();
@@ -758,7 +872,7 @@ test('mobile composer keeps voice and send actions together beside the input', a
 test('composer actions remain inside the chat when a worksheet narrows it', async ({ page }) => {
   await page.setViewportSize({ width: 1101, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.locator('.s-card').filter({ hasText: '為中一學生製作《木蘭詩》閱讀理解工作紙' }).click();
   await page.getByRole('button', { name: '送出', exact: true }).click();
   await expect(page.locator('.ws-panel')).toHaveClass(/open/);
@@ -797,7 +911,7 @@ test('chat tool recommendations give content space and place actions below', asy
   }
   for (const width of [320, 375, 600, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/chat.html');
+    await page.goto('/index.html');
     await page.locator('.s-card').filter({ hasText: '寫作回饋工具' }).click();
     await checkCards();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -811,7 +925,7 @@ test('chat tool recommendations give content space and place actions below', asy
 });
 
 test('chat role selector keeps each version and its status readable on mobile', async ({ page }) => {
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   const selector = page.getByRole('group', { name: '使用版本' });
   const teacher = selector.locator('[aria-current="true"]');
   const student = selector.getByRole('button', { name: /學生版.*即將推出/ });
@@ -852,7 +966,7 @@ test('a failed shell utility load is reported', async ({ page }) => {
   page.on('console', message => {
     if (message.type() === 'error') messages.push(message.text());
   });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect.poll(() => messages.join('\n')).toContain('Unable to load usage-modal.js');
   await expect(page.locator('.ps-user')).toBeDisabled();
 });
@@ -860,7 +974,7 @@ test('a failed shell utility load is reported', async ({ page }) => {
 for (const width of [320, 375]) {
   test(`usage dialog fits and remains usable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/index.html');
+    await page.goto('/toolbox.html');
     const more = page.getByRole('button', { name: '更多' });
     await more.click();
     await page.getByRole('navigation', { name: '其他導覽' }).getByRole('button', { name: '用量與代幣' }).click();
@@ -918,7 +1032,7 @@ test('marketplace dialog blocks mobile navigation and restores focus', async ({ 
 
 test('chat tool preview blocks the mobile navigation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.locator('.s-card').filter({ hasText: '寫作回饋工具' }).click();
   await page.getByRole('button', { name: '開啟 →' }).click();
   await expect(page.locator('#toolOverlay')).toBeVisible();
@@ -938,7 +1052,7 @@ test('chat tool preview blocks the mobile navigation', async ({ page }) => {
 });
 
 test('chat tool dialog traps focus, announces its title and restores the opener', async ({ page }) => {
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await page.locator('.s-card').filter({ hasText: '寫作回饋工具' }).click();
   const opener = page.getByRole('button', { name: '開啟 →' });
   await opener.click();
@@ -974,7 +1088,7 @@ test('student assignment dialog restores focus and keeps the practice workflow',
   await expect(opener).toContainText('完成');
 });
 
-for (const path of ['/index.html', '/groups.html']) {
+for (const path of ['/toolbox.html', '/groups.html']) {
   test(`${path}: usage actions still work from the sidebar`, async ({ page }) => {
     await page.goto(path);
     await page.locator('.ps-user').click();

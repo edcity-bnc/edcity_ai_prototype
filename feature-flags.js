@@ -63,7 +63,7 @@ const FEATURE_FLAGS = {
   // 示範導覽 — the floating walkthrough pill, and the only route to the
   // non-teacher pages (dept, roster, the consoles, vendor portal). It is fixed
   // to the bottom-right, so it can sit on top of whatever a page puts in that
-  // corner — notably the worksheet panel's 交給「教材檢視」 button on chat.html.
+  // corner — notably the worksheet panel's 交給「教材檢視」 button on index.html.
   // Set false to hide it suite-wide.
   demoNav: false,
 };
@@ -220,7 +220,7 @@ const CHECK_SVG = '<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path 
  * ribbons ("提案中"/"待決策" banners), .no-story, .source-note (insights.html's
  * data-source disclosure), .skill-dep/.skill-source (student.html's analogous
  * per-card notes), and .gate-tag/.gatebox (the same "待決策" pattern reused
- * under different names in student.html/vetting.html/chat.html), .reality
+ * under different names in student.html/vetting.html/index.html), .reality
  * (vetting.html's "現況：..." disclosure about the beta gap between the
  * intended vetting process and what's actually live today), and .data-note
  * (usage-report.html's disclosure that its usage figures are illustrative

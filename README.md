@@ -7,6 +7,14 @@ serve the folder with:
 python3 -m http.server 4173
 ```
 
+## Teacher navigation
+
+`index.html` is the EdCity.ai landing page, with chat in its opening section
+and introductions to the subject assistants, teaching toolbox, EdMarket and
+EdHub. Sending a message opens the conversation view; starting a new chat
+returns to the landing page. Existing `chat.html` links redirect to this page,
+preserving query strings and fragments when JavaScript is enabled.
+
 ## Shared page shell
 
 Most teacher and role pages can use the shared shell:
@@ -46,17 +54,15 @@ For a role preset:
 </script>
 ```
 
-The teacher shell is used by the toolbox and tool form, chat, marketplace,
+The teacher shell is used by the toolbox and tool form, chat, assistant directory, marketplace,
 material library, trial invitations, groups, group access requests, marking,
 and both Ideas Lab pages. Its desktop sidebar can be collapsed using the
 top-left toggle, which stays in place in both states; at 900px and below, a
-bottom bar provides four shortcuts and a More menu containing the
-remaining destinations and usage action. The layout and colors are a manual
+bottom bar provides shortcuts to EdCity.ai, the assistant directory, the
+toolbox and EdMarket; More contains the remaining destinations and usage action.
+The layout and colors are a manual
 Figma snapshot, with the More menu added to accommodate the prototype's links.
-The subject switcher is available in the teacher sidebar and mobile header.
-It remembers the chosen subject for the browser tab and is for orientation only:
-it does not filter or change the shared platform's content. The landing page
-and switcher share `subject-context.js`; set a subject's `url` there when its
+The directory uses `subject-context.js`; set a subject's `url` there when its
 team provides a POC link. Missing links remain visibly unavailable.
 EdMarket and EdHub have separate sidebar entries (EdHub appears under More on
 mobile); each opens its own catalogue view without an additional source switch.

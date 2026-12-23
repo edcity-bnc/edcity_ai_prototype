@@ -31,7 +31,7 @@ test('navigation retains icons while other labelled controls remain text-only', 
 
 test('composer hides decorative icons without losing icon-only actions or selection indicators', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   await expect(page.locator('#btnTools > .ic')).toBeHidden();
   await expect(page.locator('#btnPlus > .ic')).toBeVisible();
   await page.locator('#btnTools').click();
@@ -52,7 +52,7 @@ test('list search fields share a usable appearance and accessible names', async 
   for (const width of [320, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, name] of [
-      ['/index.html', '搜尋工具'],
+      ['/toolbox.html', '搜尋工具'],
       ['/agents.html', '搜尋教學應用程式與助手'],
       ['/material-library.html', '搜尋教材'],
       ['/groups.html', '搜尋姓名或班號'],
@@ -130,7 +130,7 @@ test('cross-class picker keeps group selection and search usable on mobile', asy
 
 test('teacher pages share responsive content gutters without covering the mobile navigation', async ({ page }) => {
   for (const path of [
-    '/index.html', '/agents.html', '/material-library.html', '/trial-invites.html',
+    '/toolbox.html', '/agents.html', '/material-library.html', '/trial-invites.html',
     '/materials.html', '/insights.html', '/groups.html', '/group-access-requests.html',
     '/marking.html', '/tool-form.html'
   ]) {
@@ -149,7 +149,7 @@ test('teacher pages share responsive content gutters without covering the mobile
 
 test('teacher catalogues use consistent card and filter spacing', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect(page.locator('.grid')).toHaveCSS('gap', '16px');
   await expect(page.locator('.card').first()).toHaveCSS('padding-top', '16px');
   await expect(page.locator('.card').first()).toHaveCSS('padding-left', '20px');
@@ -164,7 +164,7 @@ test('teacher catalogues use consistent card and filter spacing', async ({ page 
 
 test('chat content and composer share responsive horizontal gutters', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/chat.html');
+  await page.goto('/index.html');
   for (const selector of ['.chat-scroll', '.composer-wrap']) {
     await expect(page.locator(selector)).toHaveCSS('padding-left', '32px');
   }
@@ -177,7 +177,7 @@ test('chat content and composer share responsive horizontal gutters', async ({ p
 test('mobile filter labels and wrapped pills stay visually grouped', async ({ page }) => {
   for (const width of [320, 375, 700]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/index.html');
+    await page.goto('/toolbox.html');
     const subjects = page.locator('.filter-groups .pill-row');
     const subjectLabel = await subjects.locator('.row-label').boundingBox();
     const subjectButtons = await subjects.locator('button').all();
@@ -213,7 +213,7 @@ test('mobile filter labels and wrapped pills stay visually grouped', async ({ pa
   }
 });
 
-for (const path of ['/index.html', '/agents.html', '/material-library.html']) {
+for (const path of ['/toolbox.html', '/agents.html', '/material-library.html']) {
   test(`${path}: header layout is controlled by the shared stylesheet`, async ({ page }) => {
     await page.route('**/components.css', async route => {
       const response = await route.fetch();
@@ -311,7 +311,7 @@ test('library retains its table layout on desktop', async ({ page }) => {
 });
 
 test('toolbox pills still filter the tools', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const assessment = page.getByRole('button', { name: '評估', exact: true });
   await assessment.click();
   await expect(assessment).toHaveClass(/on/);
@@ -321,7 +321,7 @@ test('toolbox pills still filter the tools', async ({ page }) => {
 
 test('toolbox mobile category selection is visible, removable and follows availability', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect(page.getByRole('button', { name: '搜尋', exact: true })).toHaveCount(0);
   const category = page.getByLabel('工具類別', { exact: true });
   await category.selectOption('assessment');
@@ -370,7 +370,7 @@ test('marketplace uses pills for three types and a removable mobile selection fo
 });
 
 test('toolbox disables categories without tools for the selected subject and level', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   const all = page.getByRole('button', { name: '全部工具', exact: true });
   const assessment = page.getByRole('button', { name: '評估', exact: true });
   const planning = page.getByRole('button', { name: '課堂準備', exact: true });
@@ -398,7 +398,7 @@ test('toolbox disables categories without tools for the selected subject and lev
 });
 
 test('category availability follows school level and resets an unavailable selection', async ({ page }) => {
-  await page.route('**/index.html', async route => {
+  await page.route('**/toolbox.html', async route => {
     const response = await route.fetch();
     const html = await response.text();
     const marker = "let level = 'primary';";
@@ -409,7 +409,7 @@ test('category availability follows school level and resets an unavailable selec
         subject:'sci', cat:'admin', level:'secondary', color:'blue', icon:'doc'});\n${marker}`)
     });
   });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await page.getByRole('button', { name: '科學', exact: true }).click();
   const admin = page.getByRole('button', { name: '行政與家校', exact: true });
   await expect(admin).toBeDisabled();
@@ -425,7 +425,7 @@ test('category availability follows school level and resets an unavailable selec
 
 test('toolbox search and filters remain usable at narrow widths', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
 
   for (const width of [320, 375, 500, 600, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
@@ -466,7 +466,7 @@ test('toolbox search and filters remain usable at narrow widths', async ({ page 
 });
 
 test('toolbox groups subject and school level before search', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await expect(page.getByText('學段', { exact: true })).toBeVisible();
 
   for (const width of [320, 375, 600, 1440]) {
@@ -482,14 +482,14 @@ test('toolbox groups subject and school level before search', async ({ page }) =
   }
 });
 
-for (const path of ['/index.html', '/agents.html#edhub']) {
+for (const path of ['/toolbox.html', '/agents.html#edhub']) {
   test(`${path}: compact controls keep generous touch areas`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto(path);
-    const buttons = page.locator(path === '/index.html'
+    const buttons = page.locator(path === '/toolbox.html'
       ? '.pill-row button:visible, .tabs-row .pill-sm:visible, .seg-toggle button:visible'
       : '.type-tab:visible, .hub-vis button');
-    await expect(buttons).toHaveCount(path === '/index.html' ? 6 : 3);
+    await expect(buttons).toHaveCount(path === '/toolbox.html' ? 6 : 3);
     for (const width of [320, 375, 500, 700]) {
       await page.setViewportSize({ width, height: 900 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -520,7 +520,7 @@ for (const path of ['/index.html', '/agents.html#edhub']) {
     }
 
     await page.setViewportSize({ width: 375, height: 900 });
-    if (path === '/index.html') {
+    if (path === '/toolbox.html') {
       const level = await page.locator('.seg-toggle').boundingBox();
       const search = await page.locator('.search').boundingBox();
       expect(level.width).toBeLessThan(search.width - 32);
@@ -538,7 +538,7 @@ for (const path of ['/index.html', '/agents.html#edhub']) {
 }
 
 test('science toolbox offers the real resources at either level without claiming suitability', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await page.getByRole('button', { name: '科學', exact: true }).click();
   const resources = [
     ['Figure Lab', 'https://enzyme-workshop-figurelab-groupsync.netlify.app/'],
@@ -573,7 +573,7 @@ test('science toolbox offers the real resources at either level without claiming
 
 test('science toolbox cards fit narrow viewports', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await page.getByRole('button', { name: '科學', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Pancreatic Protease Investigation', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -583,7 +583,7 @@ test('science resource opens by keyboard in a new tab', async ({ page, context }
   await context.route('https://enzyme-workshop-figurelab-groupsync.netlify.app/', route =>
     route.fulfill({ contentType: 'text/html', body: 'Figure Lab' })
   );
-  await page.goto('/index.html');
+  await page.goto('/toolbox.html');
   await page.getByRole('button', { name: '科學', exact: true }).click();
   const card = page.getByRole('link').filter({ has: page.getByRole('heading', { name: 'Figure Lab', exact: true }) });
   await card.focus();
@@ -592,7 +592,7 @@ test('science resource opens by keyboard in a new tab', async ({ page, context }
   const popup = await popupPromise;
   await popup.waitForLoadState();
   await expect(popup).toHaveURL('https://enzyme-workshop-figurelab-groupsync.netlify.app/');
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/toolbox\.html$/);
 });
 
 test('marketplace and hub retain their own search and description', async ({ page }) => {

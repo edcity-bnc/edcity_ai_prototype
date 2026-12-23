@@ -615,7 +615,7 @@ function openModal(idx){
   const use = document.getElementById('mUse');
   use.textContent = i.type==='agent' ? '開始對話' : i.type==='app' ? '開啟教學應用程式' : '開啟';
   use.onclick = () => {
-    if(i.type==='agent'){ location.href='chat.html'; }
+    if(i.type==='agent'){ location.href='index.html'; }
     else { toastMini('開啟「'+i.name+'」'); }
   };
   showModal();
