@@ -39,6 +39,7 @@
   .stat.on{border-color:var(--ec-blue);box-shadow:0 0 0 2px #e6f4fb;background:#f7fbfe;}
   .stat.on b{color:var(--ec-blue-dark);}
   .stat b{display:block;font-size:1.05rem;color:var(--ink);margin-bottom:2px;}
+  .stat-label-short{display:none;}
 
 
   /* Upload — the page copy promises 「存放你上載的教材」, so the library needs a
@@ -90,6 +91,7 @@
   .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
   .search{flex:1;min-width:180px;max-width:280px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:.8rem;font-family:inherit;outline:none;background:#fff;}
   .search:focus{border-color:var(--ec-blue);}
+  .mobile-source,.source-clear{display:none;}
 
   .table-scroll{overflow-x:auto;border-radius:14px;}
   table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
@@ -123,6 +125,34 @@
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
   @media (max-width:900px){.main{padding:18px;}}
+  @media (max-width:700px){
+    .hero .ph-text{flex-basis:100%;min-width:0;}
+    .hero .sub{margin-bottom:0;}
+    .hero .up-btn{min-height:44px;margin-bottom:18px;}
+    .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+    .stat{min-width:0;padding:10px 8px;font-size:.66rem;line-height:1.4;}
+    .stat-label-full{display:none;}
+    .stat-label-short{display:inline;}
+    .toolbar{gap:4px 8px;}
+    .toolbar > .pill-sm{display:none;}
+    .mobile-source{display:block;min-width:0;min-height:44px;padding:8px 32px 8px 12px;border:1px solid var(--line);border-radius:10px;background-color:#fff;color:var(--ink);font:inherit;font-size:.8rem;appearance:none;
+      background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
+      background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
+    .source-clear:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ec-blue);border-radius:99px;background:#fff;color:var(--ec-blue-dark);font:inherit;font-size:.75rem;cursor:pointer;}
+    .search{flex:1 1 100%;max-width:none;min-height:44px;margin-top:4px;}
+    .table-scroll{overflow:visible;}
+    table,tbody{display:block;border:0;background:transparent;overflow:visible;}
+    thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+    tbody tr{display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;}
+    tbody td{display:block;width:100%;padding:0;border:0;}
+    .m-name span:last-child{min-width:0;overflow-wrap:anywhere;}
+    .usage::before,.date::before{display:inline-block;width:4.5em;color:var(--ink-3);}
+    .usage::before{content:'使用情況';}
+    .date::before{content:'建立日期';}
+    .lbtn{min-height:44px;}
+    tbody tr:not(.empty-row) td:last-child{text-align:right;}
+    .empty-row td{padding:18px 0;}
+  }
 </style>
 <link rel="stylesheet" href="application-baseline.css">
 <!-- Loaded in <head>, not at the end of <body>: it injects the rules that
@@ -146,14 +176,22 @@
 
   <div class="stat-row" id="statRow"></div>
 
-  <div class="toolbar">
-    <span class="row-label">來源</span>
+  <div class="toolbar compact-choices">
+    <label class="row-label" for="mobileSource">來源</label>
     <button class="pill-sm on" data-t="all" onclick="setFilter(this)">全部</button>
     <button class="pill-sm" data-t="p1" onclick="setFilter(this)">🛡️ 把關與充實</button>
     <button class="pill-sm" data-t="p2" onclick="setFilter(this)">🧺 組合教材</button>
     <button class="pill-sm" data-t="p3" onclick="setFilter(this)">🔗 跨學科教材</button>
     <button class="pill-sm" data-t="up" onclick="setFilter(this)">📄 我上載的</button>
-    <input class="search" id="searchBox" placeholder="🔍 搜尋教材…" oninput="render()">
+    <select class="mobile-source" id="mobileSource" onchange="setSourceFilter(this.value)">
+      <option value="all">全部來源</option>
+      <option value="p1">🛡️ 把關與充實</option>
+      <option value="p2">🧺 組合教材</option>
+      <option value="p3">🔗 跨學科教材</option>
+      <option value="up">📄 我上載的</option>
+    </select>
+    <button class="source-clear" id="clearSource" onclick="setSourceFilter('all')" hidden></button>
+    <input class="search" id="searchBox" aria-label="搜尋教材" placeholder="🔍 搜尋教材…" oninput="render()">
   </div>
 
   <section class="up-panel" id="upPanel">
@@ -172,9 +210,9 @@
   </section>
 
   <div class="table-scroll" role="region" aria-label="教材清單" tabindex="0">
-  <table>
-    <thead><tr><th>教材名稱</th><th>類型</th><th>使用情況</th><th>建立日期</th><th>操作</th></tr></thead>
-    <tbody id="tbody"></tbody>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col">教材名稱</th><th scope="col">類型</th><th scope="col">使用情況</th><th scope="col">建立日期</th><th scope="col">操作</th></tr></thead>
+    <tbody id="tbody" role="rowgroup"></tbody>
   </table>
   </div>
 
@@ -208,9 +246,18 @@ let filter='all';
  * pattern as the .pill-sm row, so the two rows behave consistently. */
 let usageFilter='all';
 function setFilter(btn){
-  document.querySelectorAll('.pill-sm').forEach(c=>c.classList.remove('on'));
-  btn.classList.add('on');
-  filter=btn.dataset.t;
+  setSourceFilter(btn.dataset.t);
+}
+function setSourceFilter(value){
+  filter=value;
+  document.querySelectorAll('.toolbar [data-t]').forEach(btn=>btn.classList.toggle('on',btn.dataset.t===value));
+  const select = document.getElementById('mobileSource');
+  select.value=value;
+  const clear = document.getElementById('clearSource');
+  clear.hidden=value==='all';
+  const label=select.selectedOptions[0].textContent;
+  clear.textContent=label+' ×';
+  clear.setAttribute('aria-label','移除來源篩選：'+label);
   render();
 }
 function setUsageFilter(mode){
@@ -231,17 +278,17 @@ function render(){
   const scoped = ITEMS.filter(it => (filter==='all'||it.t===filter) && (q===''||it.n.toLowerCase().includes(q)||it.d.toLowerCase().includes(q)));
   const rows = scoped.filter(it => usageFilter==='all' || it.usageState===usageFilter);
   document.getElementById('tbody').innerHTML = rows.length ? rows.map(it=>`
-    <tr>
-      <td><div class="m-name"><span class="stripe" style="background:${STRIPE[it.t]}"></span><span><b>${it.n}${it.justSaved?'<span class="just-saved">剛剛儲存</span>':''}</b><small>${it.d}</small></span></div></td>
-      <td><span class="tchip ${TYPE_TAG[it.type]}">${it.typeLabel}</span></td>
-      <td class="usage">${usageHtml(it)}</td>
-      <td class="date">${it.date}</td>
-      <td><a class="lbtn" href="${it.open}">重新開啟 →</a></td>
-    </tr>`).join('') : `<tr class="empty-row"><td colspan="5">沒有符合條件的教材</td></tr>`;
+    <tr role="row">
+      <td role="cell"><div class="m-name"><span class="stripe" style="background:${STRIPE[it.t]}"></span><span><b>${it.n}${it.justSaved?'<span class="just-saved">剛剛儲存</span>':''}</b><small>${it.d}</small></span></div></td>
+      <td role="cell"><span class="tchip ${TYPE_TAG[it.type]}">${it.typeLabel}</span></td>
+      <td role="cell" class="usage">${usageHtml(it)}</td>
+      <td role="cell" class="date">${it.date}</td>
+      <td role="cell"><a class="lbtn" href="${it.open}">重新開啟 →</a></td>
+    </tr>`).join('') : `<tr role="row" class="empty-row"><td role="cell" colspan="5">沒有符合條件的教材</td></tr>`;
   document.getElementById('statRow').innerHTML = `
-    <button class="stat${usageFilter==='all'?' on':''}" onclick="setUsageFilter('all')"><b>${scoped.length}</b>教材總數 · 顯示全部</button>
-    <button class="stat${usageFilter==='live'?' on':''}" onclick="setUsageFilter('live')"><b>${scoped.filter(i=>i.usageState==='live').length}</b>正在課室使用中</button>
-    <button class="stat${usageFilter==='pending'?' on':''}" onclick="setUsageFilter('pending')"><b>${scoped.filter(i=>i.usageState==='pending').length}</b>待審訂／待處理</button>
+    <button class="stat${usageFilter==='all'?' on':''}" onclick="setUsageFilter('all')" aria-label="${scoped.length} 教材總數 · 顯示全部"><b>${scoped.length}</b><span class="stat-label-full">教材總數 · 顯示全部</span><span class="stat-label-short" aria-hidden="true">全部教材</span></button>
+    <button class="stat${usageFilter==='live'?' on':''}" onclick="setUsageFilter('live')" aria-label="${scoped.filter(i=>i.usageState==='live').length} 正在課室使用中"><b>${scoped.filter(i=>i.usageState==='live').length}</b><span class="stat-label-full">正在課室使用中</span><span class="stat-label-short" aria-hidden="true">課室使用中</span></button>
+    <button class="stat${usageFilter==='pending'?' on':''}" onclick="setUsageFilter('pending')" aria-label="${scoped.filter(i=>i.usageState==='pending').length} 待審訂／待處理"><b>${scoped.filter(i=>i.usageState==='pending').length}</b><span class="stat-label-full">待審訂／待處理</span><span class="stat-label-short" aria-hidden="true">待處理</span></button>
   `;
 }
 /* ── Upload (mockup) ──────────────────────────────────────────────────────

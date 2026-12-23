@@ -27,15 +27,74 @@ test('library header keeps its upload action accessible on narrow screens', asyn
   await expect(page.locator('#upPanel')).toBeVisible();
 });
 
-test('library table stays inside a keyboard-scrollable region on narrow screens', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
+test('library materials and controls remain readable and usable on mobile', async ({ page }) => {
   await page.goto('/material-library.html');
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const region = page.getByRole('region', { name: '教材清單' });
-  await region.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  await expect(region.getByRole('link', { name: '重新開啟' }).first()).toBeAttached();
+  for (const width of [320, 375, 500, 700]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect.poll(() => region.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    const row = region.locator('tbody tr').first();
+    const name = await row.locator('.m-name').boundingBox();
+    const usage = await row.locator('.usage').boundingBox();
+    const action = await row.getByRole('link', { name: '重新開啟' }).boundingBox();
+    expect(name.width).toBeGreaterThanOrEqual(200);
+    expect(usage.width).toBeGreaterThanOrEqual(200);
+    expect(action.y).toBeGreaterThan(name.y + name.height);
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    for (const card of await region.locator('tbody tr:not(.empty-row)').all()) {
+      const cell = await card.locator('td').last().boundingBox();
+      const link = await card.getByRole('link', { name: '重新開啟' }).boundingBox();
+      expect(link.x + link.width).toBeCloseTo(cell.x + cell.width, 0);
+    }
+    for (const label of await page.locator('.stat-label-short').all()) {
+      expect(await label.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      })).toBe(1);
+    }
+    expect((await page.getByLabel('來源', { exact: true }).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const description = await page.locator('.hero .sub').boundingBox();
+    const upload = await page.getByRole('button', { name: '⬆ 上載教材' }).boundingBox();
+    expect(upload.y).toBeGreaterThanOrEqual(description.y + description.height);
+  }
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.getByLabel('來源', { exact: true }).selectOption('p2');
+  await expect(region).toContainText('散文閱讀理解工作紙');
+  await expect(region).not.toContainText('支援組工作紙');
+  await page.getByRole('button', { name: /正在課室使用中/ }).click();
+  await expect(region.locator('tbody tr')).toHaveCount(1);
+  await page.locator('#searchBox').fill('不存在');
+  await expect(region).toContainText('沒有符合條件的教材');
+});
+
+test('mobile source selection stays visible, removable and in sync with desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto('/material-library.html');
+  const source = page.getByLabel('來源', { exact: true });
+  const clear = page.getByRole('button', { name: '移除來源篩選：🧺 組合教材' });
+  await source.selectOption('p2');
+  await expect(clear).toBeVisible();
+  await expect(page.locator('#tbody')).not.toContainText('支援組工作紙');
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.getByRole('button', { name: '🧺 組合教材' })).toHaveClass(/on/);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await clear.click();
+  await expect(source).toHaveValue('all');
+  await expect(clear).toBeHidden();
+  await expect(page.locator('#tbody')).toContainText('支援組工作紙');
+});
+
+test('library retains its table layout on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/material-library.html');
+  await expect(page.getByRole('columnheader', { name: '教材名稱' })).toBeVisible();
+  const row = page.locator('#tbody tr').first();
+  const name = await row.locator('.m-name').boundingBox();
+  const usage = await row.locator('.usage').boundingBox();
+  expect(usage.y).toBeLessThan(name.y + name.height);
 });
 
 test('toolbox pills still filter the tools', async ({ page }) => {
@@ -45,6 +104,54 @@ test('toolbox pills still filter the tools', async ({ page }) => {
   await expect(assessment).toHaveClass(/on/);
   await expect(page.getByRole('button', { name: 'AI 批改' })).toBeVisible();
   await expect(page.getByRole('button', { name: '教案生成器' })).toHaveCount(0);
+});
+
+test('toolbox mobile category selection is visible, removable and follows availability', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto('/index.html');
+  await expect(page.getByRole('button', { name: '搜尋', exact: true })).toHaveCount(0);
+  const category = page.getByLabel('工具類別', { exact: true });
+  await category.selectOption('assessment');
+  await expect(page.getByRole('heading', { name: 'AI 批改' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '移除工具類別篩選：評估' })).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.getByRole('button', { name: '評估', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.getByRole('button', { name: '科學', exact: true }).click();
+  await expect(category).toHaveValue('all');
+  await expect(category.locator('option[value="assessment"]')).toBeDisabled();
+  await category.selectOption('planning');
+  await page.getByRole('button', { name: '移除工具類別篩選：課堂準備' }).click();
+  await expect(category).toHaveValue('all');
+  await expect(category).toBeFocused();
+  await page.getByLabel('搜尋工具').fill('Catalase');
+  await expect(page.getByRole('heading', { name: 'Catalase Lab' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Figure Lab' })).toHaveCount(0);
+});
+
+test('marketplace uses pills for three types and a removable mobile selection for more', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto('/agents.html');
+  await expect(page.getByRole('button', { name: 'AI 教學應用程式' })).toBeVisible();
+  await expect(page.getByLabel('應用程式類型')).toBeHidden();
+  await page.getByRole('button', { name: '🧑‍🏫 EdHub' }).click();
+  const type = page.getByLabel('應用程式類型');
+  await expect(type).toBeVisible();
+  await type.selectOption('doc');
+  await expect(page.getByRole('button', { name: '移除類型篩選：文件' })).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.getByRole('button', { name: '文件', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.getByRole('button', { name: '移除類型篩選：文件' }).click();
+  await expect(type).toHaveValue('all');
+  await expect(type).toBeFocused();
+  await type.selectOption('doc');
+  await page.getByRole('button', { name: '🛍 EdMarket' }).click();
+  await expect(page.getByRole('button', { name: '全部', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '🧑‍🏫 EdHub' }).click();
+  await expect(type).toHaveValue('all');
+  await page.getByLabel('搜尋教學應用程式與助手').fill('不存在');
+  await expect(page.locator('#empty')).toBeVisible();
 });
 
 test('toolbox disables categories without tools for the selected subject and level', async ({ page }) => {
@@ -110,10 +217,9 @@ test('toolbox search and filters remain usable at narrow widths', async ({ page 
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const search = await page.locator('.search').boundingBox();
     const input = await page.locator('#searchInput').boundingBox();
-    const button = await page.getByRole('button', { name: '搜尋', exact: true }).boundingBox();
     const level = await page.locator('.seg-toggle').boundingBox();
     expect(input.width).toBeGreaterThanOrEqual(150);
-    expect(input.x + input.width).toBeLessThanOrEqual(button.x);
+    expect(input.x + input.width).toBeLessThanOrEqual(search.x + search.width);
     const placeholderFits = await page.locator('#searchInput').evaluate(element => {
       const style = getComputedStyle(element);
       const context = document.createElement('canvas').getContext('2d');
@@ -124,7 +230,7 @@ test('toolbox search and filters remain usable at narrow widths', async ({ page 
     if (width <= 600) {
       expect(search.y).toBeGreaterThanOrEqual(level.y + level.height);
       expect(level.width).toBeLessThanOrEqual(search.width);
-      for (const pill of await page.locator('.pill-row .pill, .tabs-row .pill-sm').all()) {
+      for (const pill of await page.locator('.pill-row .pill:visible, .tabs-row .pill-sm:visible').all()) {
         const layout = await pill.evaluate(element => {
           const box = element.getBoundingClientRect();
           return { height: box.height, left: box.left, right: box.right };
@@ -139,7 +245,7 @@ test('toolbox search and filters remain usable at narrow widths', async ({ page 
   await page.setViewportSize({ width: 320, height: 900 });
   await page.getByRole('button', { name: '科學', exact: true }).click();
   await page.getByRole('button', { name: '🎓 中學' }).click();
-  await page.getByRole('button', { name: '課堂準備', exact: true }).click();
+  await page.getByLabel('工具類別', { exact: true }).selectOption('planning');
   await page.locator('#searchInput').fill('Catalase');
   await expect(page.getByRole('heading', { name: 'Catalase Lab' })).toBeVisible();
 });
@@ -166,9 +272,9 @@ for (const path of ['/index.html', '/agents.html#edhub']) {
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto(path);
     const buttons = page.locator(path === '/index.html'
-      ? '.pill-row button, .tabs-row button, .seg-toggle button, .search button'
+      ? '.pill-row button:visible, .tabs-row .pill-sm:visible, .seg-toggle button:visible'
       : '.pill-row button, .type-tab:visible, .hub-vis button');
-    await expect(buttons).toHaveCount(path === '/index.html' ? 12 : 10);
+    await expect(buttons).toHaveCount(path === '/index.html' ? 6 : 5);
     for (const width of [320, 375, 500, 700]) {
       await page.setViewportSize({ width, height: 900 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -208,10 +314,10 @@ for (const path of ['/index.html', '/agents.html#edhub']) {
       await subject.click({ position: { x: 10, y: 1 } });
       await expect(subject).toHaveClass(/on/);
     } else {
-      const lastTab = page.getByRole('button', { name: '簡報', exact: true });
-      expect((await lastTab.boundingBox()).width).toBeLessThan(160);
-      await lastTab.click({ position: { x: 10, y: 1 } });
-      await expect(lastTab).toHaveClass(/on/);
+      const type = page.getByLabel('應用程式類型');
+      expect((await type.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await type.selectOption('slides');
+      await expect(page.getByRole('button', { name: '移除類型篩選：簡報' })).toBeVisible();
     }
   });
 }
@@ -305,7 +411,7 @@ test('EdHub filters stay readable and usable on narrow screens', async ({ page }
 
   await page.setViewportSize({ width: 320, height: 900 });
   await page.getByRole('button', { name: '🔒 私人' }).click();
-  await page.getByRole('button', { name: '文件', exact: true }).click();
+  await page.getByLabel('應用程式類型').selectOption('doc');
   await expect(page.getByRole('heading', { name: '中文週家長通告' })).toBeVisible();
   await page.locator('#libSearch').fill('不存在的項目');
   await expect(page.locator('#empty')).toBeVisible();

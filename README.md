@@ -92,19 +92,21 @@ its own tab behavior, accent and status colors.
 The shared usage dialog uses the browser's modal dialog behavior and adapts its
 navigation to narrow screens. The marketplace, chat tool-preview and student
 assignment dialogs also trap focus and return it to the originating control
-when dismissed. The material-library table has a labelled, keyboard-scrollable
-region on narrow screens.
+when dismissed.
 On mobile, the chat composer places voice and send beside the expanding input,
 with labelled tool, model and source controls below it. Composer options support
 keyboard activation and Escape dismissal.
-The marketplace's type filters wrap on narrow screens, and EdHub's sharing
-filters move below its heading so their labels remain readable.
+The marketplace and toolbox use live search and category pills; on mobile,
+longer category lists use a dropdown with a removable selected filter. EdHub's
+sharing filters move below its heading so their labels remain readable.
 The toolbox groups subject and school-level controls ahead of search, stacking
 them on narrow screens.
 Tool categories without items for the chosen subject and school level are
 disabled; search text does not change their availability.
-Its filters and EdHub's use content-sized, 36px-high visual controls with
-at least 44px touch targets; `.compact-choices` opts a group into this treatment.
+The remaining mobile filter pills use content-sized, 36px-high visual controls
+with at least 44px touch targets; `.compact-choices` opts a group into this treatment.
+The material library presents readable material cards on mobile, with a source
+dropdown and a removable pill for the selected source; desktop retains its table.
 
 For a shared page-heading row, use `.page-head.shared-page-head` with a
 `.ph-text` child containing the title and description. Place any page action

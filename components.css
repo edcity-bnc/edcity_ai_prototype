@@ -45,32 +45,40 @@
 /* Status chips share shape while each page retains its semantic colors. */
 .ichip,.rchip{display:inline-flex;align-items:center;gap:4px;min-height:20px;padding:2px 8px;border-radius:99px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;}
 
+.mobile-filter-select,.mobile-filter-clear{display:none;}
 @media (max-width:700px){
-  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice){
+  .use-mobile-select > button[data-cat],.use-mobile-select > button[data-type]{display:none;}
+  .use-mobile-select > .mobile-filter-select{
+    display:block;min-width:0;max-width:100%;min-height:44px;padding:8px 32px 8px 12px;
+    border:1px solid var(--line);border-radius:10px;background-color:#fff;color:var(--ink);font:inherit;font-size:.8rem;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;
+  }
+  .use-mobile-select > .mobile-filter-clear:not([hidden]){
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ec-blue);
+    border-radius:99px;background:#fff;color:var(--ec-blue-dark);font:inherit;font-size:.75rem;cursor:pointer;
+  }
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice){
     position:relative;isolation:isolate;min-width:44px;min-height:44px;
     background:transparent;border:1px solid transparent;
   }
-  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice)::before{
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice)::before{
     content:"";position:absolute;inset:3px -1px;z-index:-1;
     border:1px solid var(--compact-border,var(--line));border-radius:inherit;
     background:var(--compact-background,#fff);
   }
-  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice).on{
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice).on{
     background:transparent;border-color:transparent;color:#fff;
     --compact-background:var(--ec-blue);--compact-border:var(--ec-blue);
   }
-  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice,.search-choice):not(.on):not(:disabled):hover{
+  .compact-choices > button:is(.pill,.pill-sm,.type-tab,.seg-choice):not(.on):not(:disabled):hover{
     background:transparent;border-color:transparent;--compact-border:var(--ec-blue);
   }
   .compact-choices > button.pill-sm:disabled{
     color:var(--ink-3);--compact-background:var(--bg);--compact-border:var(--line);
   }
   .compact-choices > .seg-choice{--compact-background:transparent;--compact-border:transparent;}
-  .compact-choices > .search-choice{--compact-background:var(--ec-blue);--compact-border:var(--ec-blue);}
   .compact-choices > button.seg-choice:not(.on):hover{
     --compact-background:#f2f6f9;--compact-border:transparent;
-  }
-  .compact-choices > button.search-choice:hover{
-    --compact-background:var(--ec-blue-dark);--compact-border:var(--ec-blue-dark);
   }
 }

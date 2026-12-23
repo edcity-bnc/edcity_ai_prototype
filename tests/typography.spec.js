@@ -49,7 +49,7 @@ test('toolbox pilot uses the Figma HK typography and branded colors', async ({ p
   await page.goto('/index.html');
   const title = page.locator('.hero h1');
   const description = page.locator('.hero .sub');
-  const search = page.getByRole('button', { name: '搜尋', exact: true });
+  const selectedSubject = page.getByRole('button', { name: '中文', exact: true });
 
   await expect(title).toHaveCSS('font-size', '40px');
   await expect(title).toHaveCSS('font-weight', '700');
@@ -60,7 +60,7 @@ test('toolbox pilot uses the Figma HK typography and branded colors', async ({ p
   await expect(description).toHaveCSS('line-height', '28.8px');
   await expect(description).toHaveCSS('letter-spacing', '0.5px');
   await expect(description).toHaveCSS('color', 'rgb(9, 35, 64)');
-  await expect(search).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+  await expect(selectedSubject).toHaveCSS('background-color', 'rgb(11, 92, 160)');
 
   await page.setViewportSize({ width: 375, height: 900 });
   await expect(title).toHaveCSS('font-size', '22px');

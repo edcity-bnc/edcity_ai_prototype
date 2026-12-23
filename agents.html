@@ -43,25 +43,18 @@
   .hero .guide-btn{position:absolute;top:28px;right:30px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:.8rem;color:var(--ink-2);cursor:pointer;}
   .hero .guide-btn:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
 
-  /* Type tabs */
-  .type-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:0;}
-  .type-tab{
-    display:flex;align-items:center;gap:8px;padding:12px 22px;font-size:.85rem;color:var(--ink-2);
-    background:transparent;border:1px solid transparent;border-bottom:none;cursor:pointer;font-family:inherit;
-    border-radius:12px 12px 0 0;position:relative;top:1px;
-  }
-  .type-tab.on{background:#fff;border-color:var(--line);color:var(--ink);font-weight:600;}
+  /* Type filters */
+  .type-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 4px;padding-bottom:16px;border-bottom:1px dashed var(--line);}
   .type-tab .ic{width:15px;height:15px;}
 
   /* Filter bar */
-  .filterbar{
-    background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;
-    padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  }
+  .filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .lib-search{
-    flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--bg);
-    border:1px solid var(--line);border-radius:12px;padding:9px 14px;
+    flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;gap:8px;background:#fff;
+    border:1px solid var(--line);border-radius:99px;padding:8px 18px;
   }
+  .lib-search:focus-within{outline:2px solid var(--ec-blue);outline-offset:2px;}
+  .lib-search svg{flex-shrink:0;}
   .lib-search input{flex:1;border:none;outline:none;background:transparent;font-size:.85rem;font-family:inherit;color:var(--ink);}
 
   .result-count{font-size:.75rem;color:var(--ink-3);margin:18px 2px 12px;}
@@ -249,14 +242,8 @@
   @media (max-width:900px){ .main{padding:18px;} }
   @media (max-width:700px){
     .hero .ph-text{min-width:0;}
-    .type-tabs{flex-wrap:wrap;gap:8px;border-bottom:0;margin-bottom:8px;}
-    .type-tab{
-      flex:0 0 auto;justify-content:center;min-height:44px;padding:8px 12px;
-      border:1px solid var(--line);border-radius:8px;top:0;white-space:nowrap;
-    }
-    .type-tab.on{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;}
+    .type-tab{flex:0 0 auto;justify-content:center;min-height:44px;white-space:nowrap;}
     .type-tab .ic{flex-shrink:0;}
-    .filterbar{border-top:1px solid var(--line);border-radius:14px;}
     .lib-search{min-width:0;}
     .lib-search input{min-width:0;}
     .grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));}
@@ -292,29 +279,38 @@
     </div>
   </section>
 
-  <div class="type-tabs compact-choices">
-    <button class="type-tab on" data-type="all" onclick="setType(this)">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>全部
-    </button>
-    <button class="type-tab" data-type="app" onclick="setType(this)">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M7 4v5"/></svg>AI 教學應用程式
-    </button>
-    <button class="type-tab" data-type="agent" onclick="setType(this)">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>智能助手
-    </button>
-    <button class="type-tab" data-type="doc" onclick="setType(this)">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>文件
-    </button>
-    <button class="type-tab" data-type="slides" onclick="setType(this)">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>簡報
-    </button>
-  </div>
-
   <div class="filterbar">
     <div class="lib-search">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-3)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input id="libSearch" type="text" placeholder="搜尋教學應用程式與助手，例如「作文批改」…">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-3)" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="libSearch" type="text" aria-label="搜尋教學應用程式與助手" placeholder="搜尋教學應用程式與助手">
     </div>
+  </div>
+
+  <div class="type-tabs compact-choices">
+    <span class="row-label">類型</span>
+    <button class="pill-sm type-tab on" data-type="all" onclick="setType(this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>全部
+    </button>
+    <button class="pill-sm type-tab" data-type="app" onclick="setType(this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M7 4v5"/></svg>AI 教學應用程式
+    </button>
+    <button class="pill-sm type-tab" data-type="agent" onclick="setType(this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>智能助手
+    </button>
+    <button class="pill-sm type-tab" data-type="doc" onclick="setType(this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>文件
+    </button>
+    <button class="pill-sm type-tab" data-type="slides" onclick="setType(this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>簡報
+    </button>
+    <select class="mobile-filter-select" id="typeSelect" aria-label="應用程式類型" onchange="setTypeValue(this.value)">
+      <option value="all">全部</option>
+      <option value="app">AI 教學應用程式</option>
+      <option value="agent">智能助手</option>
+      <option value="doc">文件</option>
+      <option value="slides">簡報</option>
+    </select>
+    <button class="mobile-filter-clear" id="clearType" onclick="clearTypeFilter()" hidden></button>
   </div>
 
   <section class="vendor-sect" id="vendorSect" style="margin-top:40px;">
@@ -493,15 +489,36 @@ function syncTypeTabs(){
   });
   if(selectionGone){
     type = 'all';
-    document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('on'));
-    document.querySelector('.type-tab[data-type="all"]').classList.add('on');
   }
+  document.querySelector('.type-tabs').classList.toggle('use-mobile-select',available.size+1>3);
+  const select = document.getElementById('typeSelect');
+  [...select.options].forEach(option=>{option.hidden=option.value!=='all' && !available.has(option.value);});
+  syncTypeSelection();
 }
 function setType(btn){
-  type = btn.dataset.type;
-  document.querySelectorAll('.type-tab').forEach(t=>t.classList.remove('on'));
-  btn.classList.add('on');
+  setTypeValue(btn.dataset.type);
+}
+function setTypeValue(value){
+  type = value;
+  syncTypeSelection();
   render();
+}
+function clearTypeFilter(){
+  setTypeValue('all');
+  document.getElementById('typeSelect').focus();
+}
+function syncTypeSelection(){
+  document.querySelectorAll('.type-tab').forEach(t=>{
+    t.classList.toggle('on',t.dataset.type===type);
+    t.setAttribute('aria-pressed',String(t.dataset.type===type));
+  });
+  const select = document.getElementById('typeSelect');
+  select.value=type;
+  const label=select.selectedOptions[0].textContent;
+  const clear=document.getElementById('clearType');
+  clear.hidden=type==='all';
+  clear.textContent=label+' ×';
+  clear.setAttribute('aria-label','移除類型篩選：'+label);
 }
 /* Three visibility tiers, narrowest → widest: 私人（只有自己）→ 校本（同校教師）
  * → 公開（全教育城）. Looped rather than toggled by id so adding a tier later

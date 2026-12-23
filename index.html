@@ -105,18 +105,15 @@
   /* ─── Search + toggle row ─── */
   .controls{display:flex;gap:14px;align-items:center;margin:0 0 6px;flex-wrap:wrap;}
   .search{
-    flex:1 1 340px;min-width:0;display:flex;align-items:center;background:#fff;
-    border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 18px;
+    flex:1 1 340px;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;background:#fff;
+    border:1px solid var(--line);border-radius:99px;padding:8px 18px;
   }
+  .search svg{flex-shrink:0;color:var(--ink-3);}
   .search:focus-within{outline:2px solid var(--ec-blue);outline-offset:2px;}
   .search input{
     flex:1;min-width:0;border:none;outline:none;font-size:.88rem;background:transparent;color:var(--ink);
     font-family:inherit;
   }
-  .search button{
-    background:var(--ec-blue);color:#fff;border:none;border-radius:99px;
-    padding:9px 22px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s ease;}
-  .search button:hover{background:var(--ec-blue-dark);}
   /* Segmented toggle — two views of the same thing, not a filter row, so it
    * keeps its enclosing track and stays distinct from .pill / .pill-sm.
    * Hover tints the inactive segment only; a border on hover would break
@@ -268,8 +265,7 @@
     .pill-row .row-label{flex-basis:100%;}
     .pill-row .pill{justify-content:center;min-height:44px;padding:8px 10px;white-space:nowrap;}
     .level-filter{flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px;}
-    .search{flex:auto;padding:0 4px 0 14px;}
-    .search button{min-height:44px;}
+    .search{flex:auto;}
     .seg-toggle{width:max-content;max-width:100%;padding:0 3px;}
     .seg-toggle button{min-height:44px;padding:8px 16px;}
     .tabs-row .row-label{flex-basis:100%;}
@@ -317,19 +313,27 @@
   </section>
 
   <div class="controls">
-    <div class="search compact-choices">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       <input id="searchInput" type="text" aria-label="搜尋工具" placeholder="搜尋工具">
-      <button class="search-choice" onclick="applyFilters()">搜尋</button>
     </div>
   </div>
 
-  <div class="tabs-row compact-choices">
-    <span class="row-label">你的工具箱</span>
+  <div class="tabs-row compact-choices use-mobile-select">
+    <span class="row-label">工具類別</span>
     <button class="pill-sm on" data-cat="all" onclick="setCat(this)">全部工具</button>
     <button class="pill-sm" data-cat="planning" onclick="setCat(this)">課堂準備</button>
     <button class="pill-sm" data-cat="assessment" onclick="setCat(this)">評估</button>
     <button class="pill-sm" data-cat="literacy" onclick="setCat(this)">讀寫教學</button>
     <button class="pill-sm" data-cat="admin" onclick="setCat(this)">行政與家校</button>
+    <select class="mobile-filter-select" id="categorySelect" aria-label="工具類別" onchange="setCategory(this.value)">
+      <option value="all">全部工具</option>
+      <option value="planning">課堂準備</option>
+      <option value="assessment">評估</option>
+      <option value="literacy">讀寫教學</option>
+      <option value="admin">行政與家校</option>
+    </select>
+    <button class="mobile-filter-clear" id="clearCategory" onclick="clearCategoryFilter()" hidden></button>
   </div>
 
   <div class="result-count" id="resultCount"></div>
@@ -478,8 +482,15 @@ function setLevel(l){
   applyFilters();
 }
 function setCat(btn){
-  cat = btn.dataset.cat;
+  setCategory(btn.dataset.cat);
+}
+function setCategory(value){
+  cat = value;
   applyFilters();
+}
+function clearCategoryFilter(){
+  setCategory('all');
+  document.getElementById('categorySelect').focus();
 }
 function matchesLevel(tool){
   return tool.level==='both' || tool.level==='unspecified' || tool.level===level;
@@ -490,9 +501,18 @@ function syncCategories(tools){
   document.querySelectorAll('.tabs-row [data-cat]').forEach(btn=>{
     btn.disabled = btn.dataset.cat!=='all' && !available.has(btn.dataset.cat);
     btn.classList.toggle('on',btn.dataset.cat===cat);
+    btn.setAttribute('aria-pressed',String(btn.dataset.cat===cat));
     if(btn.disabled) btn.title='此科目及學段沒有這類工具';
     else btn.removeAttribute('title');
   });
+  const select = document.getElementById('categorySelect');
+  [...select.options].forEach(option=>{option.disabled=option.value!=='all' && !available.has(option.value);});
+  select.value=cat;
+  const clear = document.getElementById('clearCategory');
+  const label=select.selectedOptions[0].textContent;
+  clear.hidden=cat==='all';
+  clear.textContent=label+' ×';
+  clear.setAttribute('aria-label','移除工具類別篩選：'+label);
 }
 function levelBadge(t){
   if(t.level==='primary') return '<span class="badge-level p-only">小學</span>';
