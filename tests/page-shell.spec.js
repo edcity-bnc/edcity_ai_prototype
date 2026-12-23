@@ -239,6 +239,37 @@ test('mobile navigation keeps remaining links and profile available', async ({ p
   await expect(page.getByRole('dialog', { name: '用量與代幣' })).toBeVisible();
 });
 
+test('EdHub navigation opens its existing view and tracks source changes', async ({ page }) => {
+  await page.goto('/index.html');
+  const sidebar = page.locator('.ps-sidebar');
+  await sidebar.getByRole('link', { name: 'EdHub', exact: true }).click();
+  await expect(page).toHaveURL(/\/agents\.html#edhub$/);
+  await expect(page.locator('#hubSect')).toBeVisible();
+  await expect(page.locator('#vendorSect')).toBeHidden();
+  await expect(sidebar.getByRole('link', { name: 'EdHub', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'EdHub', level: 1 })).toBeVisible();
+
+  await page.getByRole('button', { name: '🛍 EdMarket' }).click();
+  await expect(page.locator('#vendorSect')).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'EdMarket 應用程式' })).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page.locator('#hubSect')).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'EdHub', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.reload();
+  await expect(page.locator('#hubSect')).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const bar = page.getByRole('navigation', { name: '流動版導覽' });
+  const more = bar.getByRole('button', { name: '更多' });
+  await expect(more).toHaveClass(/active/);
+  await more.click();
+  await expect(page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/chat.html');
+  await page.getByRole('navigation', { name: '流動版導覽' }).getByRole('button', { name: '更多' }).click();
+  await page.getByRole('navigation', { name: '其他導覽' }).getByRole('link', { name: 'EdHub', exact: true }).click();
+  await expect(page.locator('#hubSect')).toBeVisible();
+});
+
 test('mobile navigation leaves the chat composer and demo navigation accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/chat.html');

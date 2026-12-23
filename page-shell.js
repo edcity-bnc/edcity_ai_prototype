@@ -5,6 +5,7 @@
       {href:'chat.html', label:'EdCity.ai', icon:'chat'},
       {href:'index.html', label:'教學工具箱', icon:'grid'},
       {href:'agents.html', label:'EdMarket 應用程式', mobileLabel:'EdMarket', icon:'bot'},
+      {href:'agents.html#edhub', label:'EdHub', icon:'share', mobileMore:true},
       {href:'material-library.html', label:'校本教材庫', icon:'library'},
       {href:'trial-invites.html', label:'試用邀請', feature:'toolTrial', icon:'flask'}
     ]},
@@ -18,6 +19,7 @@
     chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-9 8.36 8.5 8.5 0 01-3.4-.7L3 21l1.84-5.6A8.38 8.38 0 013.5 11.5a8.5 8.5 0 018.5-8.5 8.38 8.38 0 019 8.5z"/></svg>',
     grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>',
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4M9 13.5l6 4"/></svg>',
     library:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M4 8v10a2 2 0 002 2h12a2 2 0 002-2V8M10 12h4"/></svg>',
     flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6L4 20a2 2 0 002 2h12a2 2 0 002-2l-5-12V2M9 2h6"/></svg>',
     book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
@@ -57,7 +59,8 @@
   };
 
   function currentPage(){
-    return location.pathname.split('/').pop() || 'index.html';
+    const page=location.pathname.split('/').pop() || 'index.html';
+    return page==='agents.html' && location.hash==='#edhub' ? page+'#edhub' : page;
   }
 
   function loadScript(src){
@@ -95,7 +98,8 @@
 
     const mobile=document.createElement('div');
     mobile.className='ps-mobile';
-    const otherItems=TEACHER_NAV[0].items.slice(4);
+    const primaryItems=TEACHER_NAV[0].items.filter(item=>!item.mobileMore).slice(0,4);
+    const otherItems=TEACHER_NAV[0].items.filter(item=>!primaryItems.includes(item));
     const ideas=TEACHER_NAV[1];
     mobile.innerHTML=
       '<nav class="ps-mobile-more" aria-label="其他導覽" id="ps-mobile-more" hidden>'+
@@ -105,7 +109,7 @@
         (utilities.includes('usageModal')?'<button class="ps-mobile-user" type="button" disabled>用量與代幣</button>':'')+
       '</nav>'+
       '<nav class="ps-mobile-bar" aria-label="流動版導覽">'+
-        TEACHER_NAV[0].items.slice(0,4).map(item=>navItem(item,active,true)).join('')+
+        primaryItems.map(item=>navItem(item,active,true)).join('')+
         '<button class="ps-more-button'+(otherItems.concat(ideas.items).some(item=>item.href===active)?' active':'')+'" type="button" aria-label="更多" aria-controls="ps-mobile-more" aria-expanded="false">'+
           '<span class="ps-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span><span>更多</span>'+
         '</button>'+
@@ -204,5 +208,16 @@
     }
   }
 
-  window.PageShell={mount};
+  function setActive(active){
+    document.querySelectorAll('.ps-sidebar .ps-nav a, .ps-mobile a').forEach(link=>{
+      const current=link.getAttribute('href')===active;
+      link.classList.toggle('active',current);
+      if(current) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    const more=document.querySelector('.ps-more-button');
+    if(more) more.classList.toggle('active',!!document.querySelector('.ps-mobile-more a.active'));
+  }
+
+  window.PageShell={mount,setActive};
 })();

@@ -442,13 +442,21 @@ let type='all', vis='school', source='edmarket', currentItem=null;
  * on purpose rather than something you scroll into, opening on the
  * school-shared view matches 「你和其他老師建立的教學應用程式與助手」. */
 
-function setSource(btn){
-  source = btn.dataset.src;
+function showSource(nextSource){
+  source = nextSource;
   document.querySelectorAll('.pill').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
+  document.querySelector(`.pill[data-src="${source}"]`).classList.add('on');
+  document.querySelector('.hero h1').textContent = source === 'edhub' ? 'EdHub' : 'EdMarket 應用程式';
   syncTypeTabs();
   render();
+  if(window.PageShell) PageShell.setActive(source === 'edhub' ? 'agents.html#edhub' : 'agents.html');
 }
+function setSource(btn){
+  const hash = btn.dataset.src === 'edhub' ? '#edhub' : '';
+  if(location.hash !== hash) location.hash = hash;
+  showSource(btn.dataset.src);
+}
+window.addEventListener('hashchange',()=>showSource(location.hash === '#edhub' ? 'edhub' : 'edmarket'));
 
 /* Only show type tabs the active catalogue can actually satisfy. EdMarket holds
  * no 文件 or 簡報, so before this those two tabs were guaranteed dead ends there
@@ -637,8 +645,7 @@ function toastMini(msg){
   toastTimer = setTimeout(()=>t.style.opacity=0, 1600);
 }
 highlightVis();
-syncTypeTabs();
-render();
+showSource(location.hash === '#edhub' ? 'edhub' : 'edmarket');
 </script>
 <script src="page-shell.js"></script>
 <script>PageShell.mount();</script>
