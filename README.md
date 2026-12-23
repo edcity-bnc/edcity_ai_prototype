@@ -92,6 +92,9 @@ navigation to narrow screens. The marketplace, chat tool-preview and student
 assignment dialogs also trap focus and return it to the originating control
 when dismissed. The material-library table has a labelled, keyboard-scrollable
 region on narrow screens.
+On mobile, the chat composer places voice and send beside the expanding input,
+with labelled tool, model and source controls below it. Composer options support
+keyboard activation and Escape dismissal.
 
 For a shared page-heading row, use `.page-head.shared-page-head` with a
 `.ph-text` child containing the title and description. Place any page action

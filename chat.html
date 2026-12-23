@@ -518,6 +518,7 @@
     cursor:pointer;
   }
   .menu .m-item:hover{background:#f2f6f9;}
+  .menu .m-item:focus-visible{outline:2px solid var(--ec-blue-dark);outline-offset:-2px;}
   .menu .m-item.selected{background:#e6f4fb;}
   .menu .m-item .ic{width:17px;height:17px;flex-shrink:0;margin-top:2px;color:var(--ink-2);}
   .menu .m-item b{font-size:.85rem;font-weight:600;display:block;}
@@ -536,6 +537,40 @@
   }
   .m-item.on .switch{background:var(--ec-blue);}
   .m-item.on .switch::after{left:17px;}
+
+  .mobile-composer-label{display:none;}
+  @media (max-width:600px){
+    .composer-wrap{padding:8px 12px 12px;}
+    .composer{
+      display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:8px;
+      padding:10px 12px;border-radius:16px;
+    }
+    .tool-pills{grid-column:1/-1;grid-row:1;margin:0;}
+    .composer textarea{grid-column:1/9;grid-row:2;min-width:0;min-height:44px;max-height:120px;padding:10px 6px 6px 0;font-size:16px;line-height:24px;}
+    .composer .bar{display:contents;}
+    .composer .bar .spacer{display:none;}
+    .composer .bar .cbtn{
+      grid-row:3;justify-content:center;min-width:0;min-height:44px;
+      width:calc(100% - 4px);padding:6px 2px;gap:4px;font-size:.7rem;
+    }
+    #btnPlus{grid-column:1/4;}
+    #btnTools{grid-column:4/7;}
+    #btnModel{grid-column:7/10;}
+    #btnKB{grid-column:10/13;}
+    .composer .bar .cbtn-lbl,.composer .bar .chev{display:none;}
+    .mobile-composer-label{display:inline;white-space:nowrap;}
+    .composer .bar .badge-mode,.composer .bar .tcount{
+      position:absolute;top:-4px;right:-2px;min-width:12px;width:12px;height:12px;
+      padding:0;border:2px solid #fff;border-radius:50%;background:var(--ec-blue);font-size:0;
+    }
+    .mic,.send{grid-row:2;width:44px;height:44px;padding:0;justify-self:end;align-self:start;}
+    .mic{grid-column:9/11;}
+    .send{grid-column:11/13;}
+    .composer .menu{
+      width:calc(100% - 12px);min-width:0 !important;
+      max-height:min(380px,45vh) !important;overflow-y:auto;
+    }
+  }
 
   .toast{
     position:fixed;bottom:110px;left:50%;transform:translateX(-50%);
@@ -621,12 +656,13 @@
   <div class="composer-wrap">
     <div class="composer">
       <div class="tool-pills" id="toolPills"></div>
-      <textarea id="input" rows="1" placeholder="設計教案、評分準則或課堂活動…"></textarea>
+      <textarea id="input" rows="1" aria-label="輸入訊息" placeholder="設計教案、評分準則或課堂活動…"></textarea>
       <div class="bar">
 
         <!-- ＋ menu -->
-        <button class="cbtn cbtn-icon" id="btnPlus" onclick="toggleMenu('menuPlus',this)" aria-haspopup="true">
+        <button class="cbtn cbtn-icon" id="btnPlus" onclick="toggleMenu('menuPlus',this)" aria-label="更多操作" aria-controls="menuPlus" aria-expanded="false">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="mobile-composer-label">更多</span>
           <span class="badge-mode" id="modeBadge" style="display:none"></span>
         </button>
         <div class="menu" id="menuPlus">
@@ -657,9 +693,9 @@
         </div>
 
         <!-- Tools menu -->
-        <button class="cbtn" id="btnTools" title="工具" onclick="toggleMenu('menuTools',this)" aria-haspopup="true">
+        <button class="cbtn" id="btnTools" title="工具" aria-label="工具" onclick="toggleMenu('menuTools',this)" aria-controls="menuTools" aria-expanded="false">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
-          <span class="cbtn-lbl">工具</span> <span class="tcount" id="toolCount" style="display:none">0</span> <span class="chev">▼</span>
+          <span class="cbtn-lbl">工具</span><span class="mobile-composer-label">工具</span> <span class="tcount" id="toolCount" style="display:none">0</span> <span class="chev">▼</span>
         </button>
         <div class="menu" id="menuTools">
           <div class="m-sect">工具</div>
@@ -691,9 +727,9 @@
         </div>
 
         <!-- Model menu -->
-        <button class="cbtn" id="btnModel" title="語言模型" onclick="toggleMenu('menuModel',this)" aria-haspopup="true">
+        <button class="cbtn" id="btnModel" title="語言模型" aria-label="語言模型" onclick="toggleMenu('menuModel',this)" aria-controls="menuModel" aria-expanded="false">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
-          <span class="cbtn-lbl" id="modelLabel">智能模型</span> <span class="chev">▼</span>
+          <span class="cbtn-lbl" id="modelLabel">智能模型</span><span class="mobile-composer-label">模型</span> <span class="chev">▼</span>
         </button>
         <div class="menu" id="menuModel" style="min-width:320px;max-height:380px;overflow-y:auto;">
           <div class="m-sect">語言模型</div>
@@ -726,9 +762,9 @@
         </div>
 
         <!-- Knowledge base menu -->
-        <button class="cbtn" id="btnKB" title="知識庫來源" onclick="toggleMenu('menuKB',this)" aria-haspopup="true">
+        <button class="cbtn" id="btnKB" title="知識庫來源" aria-label="知識庫來源" onclick="toggleMenu('menuKB',this)" aria-controls="menuKB" aria-expanded="false">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z"/></svg>
-          <span class="cbtn-lbl" id="kbLabel">教育城資源庫</span> <span class="chev">▼</span>
+          <span class="cbtn-lbl" id="kbLabel">教育城資源庫</span><span class="mobile-composer-label">來源</span> <span class="chev">▼</span>
         </button>
         <div class="menu" id="menuKB" style="min-width:280px;">
           <div class="m-sect">知識庫來源</div>
@@ -859,13 +895,47 @@ let mode = null;           // null | 'ask' | 'plan'
 let model = '智能模型';
 let kb = '教育城資源庫';
 let openMenu = null;
+const chatInput = document.getElementById('input');
+const mobileComposer = window.matchMedia('(max-width:600px)');
+function resizeChatInput(){
+  chatInput.style.height = '';
+  if(mobileComposer.matches && chatInput.value){
+    chatInput.style.height = Math.min(120, chatInput.scrollHeight) + 'px';
+  }
+}
+function updateChatInputLayout(){
+  chatInput.placeholder = mobileComposer.matches ? '輸入訊息…' : '設計教案、評分準則或課堂活動…';
+  resizeChatInput();
+}
+chatInput.addEventListener('input', resizeChatInput);
+mobileComposer.addEventListener('change', updateChatInputLayout);
+updateChatInputLayout();
+
+document.querySelectorAll('.composer .menu .m-item').forEach(item=>{
+  item.setAttribute('role','button');
+  item.tabIndex = 0;
+  if(item.dataset.tool || item.dataset.mode || item.dataset.model || item.dataset.kb){
+    item.setAttribute('aria-pressed', item.classList.contains('on') || item.classList.contains('selected'));
+  }
+});
+document.querySelector('.composer').addEventListener('keydown', e=>{
+  const item = e.target.closest('.menu .m-item');
+  if(item && (e.key === 'Enter' || e.key === ' ')){
+    e.preventDefault();
+    item.click();
+  } else if(e.key === 'Escape' && openMenu){
+    const button = document.querySelector('.cbtn.open');
+    closeMenus();
+    button.focus();
+  }
+});
 
 function toggleMenu(id, btn){
   const m = document.getElementById(id);
   const wasOpen = m.classList.contains('show');
   closeMenus();
   if(!wasOpen){
-    m.classList.add('show'); btn.classList.add('open'); openMenu = m;
+    m.classList.add('show'); btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); openMenu = m;
     // Position the popover directly under the button that opened it, rather
     // than relying on hardcoded per-menu left offsets (which drift out of
     // sync any time a button's width/order changes and end up looking
@@ -889,9 +959,15 @@ function toggleMenu(id, btn){
   }
 }
 function closeMenus(){
+  const returnFocus = openMenu && openMenu.contains(document.activeElement)
+    ? document.querySelector('.cbtn.open') : null;
   document.querySelectorAll('.menu').forEach(x=>x.classList.remove('show'));
-  document.querySelectorAll('.cbtn').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.cbtn').forEach(x=>{
+    x.classList.remove('open');
+    x.setAttribute('aria-expanded','false');
+  });
   openMenu = null;
+  if(returnFocus) returnFocus.focus();
 }
 document.addEventListener('click', e=>{
   if(!e.target.closest('.cbtn') && !e.target.closest('.menu')) closeMenus();
@@ -900,7 +976,10 @@ document.addEventListener('click', e=>{
 function setMode(m){
   const items = document.querySelectorAll('#menuPlus .m-item[data-mode]');
   if(mode === m){ mode = null; } else { mode = m; }
-  items.forEach(i=>i.classList.toggle('selected', i.dataset.mode===mode));
+  items.forEach(i=>{
+    i.classList.toggle('selected', i.dataset.mode===mode);
+    i.setAttribute('aria-pressed', i.dataset.mode===mode);
+  });
   const badge = document.getElementById('modeBadge');
   if(mode){ badge.style.display='inline-block'; badge.textContent = mode==='ask'?'提問模式':'規劃模式'; }
   else { badge.style.display='none'; }
@@ -919,6 +998,7 @@ function removeTool(name){
   renderToolPills();
 }
 function renderToolPills(){
+  document.querySelectorAll('#menuTools .m-item').forEach(i=>i.setAttribute('aria-pressed',i.classList.contains('on')));
   const on = [...document.querySelectorAll('#menuTools .m-item.on')].map(i=>i.dataset.tool);
   document.getElementById('toolPills').innerHTML = on.map(n=>
     `<span class="tpill">${n}<button class="x" onclick="removeTool('${n}')" aria-label="停用 ${n}">✕</button></span>`).join('');
@@ -929,16 +1009,24 @@ function renderToolPills(){
 }
 function setModel(el, name){
   model = name;
-  document.querySelectorAll('#menuModel .m-item').forEach(i=>i.classList.remove('selected'));
+  document.querySelectorAll('#menuModel .m-item').forEach(i=>{
+    i.classList.remove('selected');
+    i.setAttribute('aria-pressed','false');
+  });
   el.classList.add('selected');
+  el.setAttribute('aria-pressed','true');
   document.getElementById('modelLabel').textContent = name;
   closeMenus();
   toast('語言模型：' + name);
 }
 function setKB(el, name){
   kb = name;
-  document.querySelectorAll('#menuKB .m-item').forEach(i=>i.classList.remove('selected'));
+  document.querySelectorAll('#menuKB .m-item').forEach(i=>{
+    i.classList.remove('selected');
+    i.setAttribute('aria-pressed','false');
+  });
   el.classList.add('selected');
+  el.setAttribute('aria-pressed','true');
   document.getElementById('kbLabel').textContent = name;
   closeMenus();
   toast('知識庫：' + name);
@@ -947,6 +1035,7 @@ function newChat(){
   document.getElementById('thread').innerHTML='';
   document.getElementById('hero').style.display='';
   document.getElementById('input').value='';
+  resizeChatInput();
   closeMenus();
   toast('已開始新對話');
 }
@@ -958,6 +1047,7 @@ function newChat(){
 function useSuggestion(text, requiresTool){
   const inp = document.getElementById('input');
   inp.value = text;
+  resizeChatInput();
   if(requiresTool){
     const el = document.querySelector('#menuTools .m-item[data-tool="'+requiresTool+'"]');
     if(el && !el.classList.contains('on')){
@@ -1024,6 +1114,7 @@ function sendMsg(){
   thread.insertAdjacentHTML('beforeend', `<div class="msg user"></div>`);
   thread.lastElementChild.textContent = text;
   inp.value='';
+  resizeChatInput();
   if(text === WS_TRIGGER){ runWorksheetFlow(thread); return; }
   const typing = document.createElement('div');
   typing.className='typing'; typing.textContent='EdCity AI 正在輸入…';

@@ -256,6 +256,61 @@ test('mobile navigation leaves the chat composer and demo navigation accessible'
   await expect(page.locator('.dn-panel')).toBeVisible();
 });
 
+test('mobile chat composer keeps actions reachable and menus usable', async ({ page }) => {
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/chat.html');
+    const composer = page.locator('.composer');
+    const input = page.locator('#input');
+    const send = page.getByRole('button', { name: '送出', exact: true });
+    const voice = page.getByRole('button', { name: '語音輸入' });
+    const options = ['更多操作', '工具', '語言模型', '知識庫來源'];
+    const bounds = await composer.boundingBox();
+    const inputBounds = await input.boundingBox();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const button of [send, voice, ...options.map(name => page.getByRole('button', { name, exact: true }))]) {
+      const box = await button.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(Math.abs((await send.boundingBox()).y - inputBounds.y)).toBeLessThan(4);
+    for (const name of options) {
+      const button = page.getByRole('button', { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      const menu = page.locator('.composer .menu.show');
+      const box = await menu.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      await page.keyboard.press('Escape');
+      await expect(button).toBeFocused();
+    }
+    await page.getByRole('button', { name: '工具', exact: true }).click();
+    const tool = page.getByRole('button', { name: /生成教材.*工作紙/ });
+    await tool.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#toolPills')).toContainText('生成教材');
+    await expect(tool).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await input.fill('這是一段較長的手機訊息，測試輸入欄在內容換行時能夠展開，讓老師能看見自己正在編寫的內容。');
+    await expect.poll(() => input.evaluate(el => el.clientHeight)).toBeGreaterThan(44);
+    await input.fill('測試手機訊息');
+    await send.click();
+    await expect(page.locator('#thread')).toContainText('測試手機訊息');
+  }
+  await page.setViewportSize({ width: 1024, height: 812 });
+  await page.goto('/chat.html');
+  await page.getByRole('button', { name: '語言模型', exact: true }).click();
+  const model = page.getByRole('button', { name: /快速模型.*回應快速/ });
+  await model.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#modelLabel')).toHaveText('快速模型');
+  await expect(page.getByRole('button', { name: '語言模型', exact: true })).toBeFocused();
+});
+
 test('chat role selector keeps each version and its status readable on mobile', async ({ page }) => {
   await page.goto('/chat.html');
   const selector = page.getByRole('group', { name: '使用版本' });
