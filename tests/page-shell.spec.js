@@ -742,6 +742,74 @@ test('mobile chat composer keeps actions reachable and menus usable', async ({ p
   await expect(page.getByRole('button', { name: '語言模型', exact: true })).toBeFocused();
 });
 
+test('mobile composer keeps voice and send actions together beside the input', async ({ page }) => {
+  for (const width of [320, 375, 500, 600]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/chat.html');
+    const input = await page.locator('#input').boundingBox();
+    const voice = await page.getByRole('button', { name: '語音輸入' }).boundingBox();
+    const send = await page.getByRole('button', { name: '送出', exact: true }).boundingBox();
+    expect(voice.x - (input.x + input.width)).toBeGreaterThanOrEqual(7);
+    expect(send.x - (voice.x + voice.width)).toBeCloseTo(8, 0);
+    expect(send.y).toBeCloseTo(voice.y, 0);
+  }
+});
+
+test('composer actions remain inside the chat when a worksheet narrows it', async ({ page }) => {
+  await page.setViewportSize({ width: 1101, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/chat.html');
+  await page.locator('.s-card').filter({ hasText: '為中一學生製作《木蘭詩》閱讀理解工作紙' }).click();
+  await page.getByRole('button', { name: '送出', exact: true }).click();
+  await expect(page.locator('.ws-panel')).toHaveClass(/open/);
+  for (const width of [1101, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    const composer = await page.locator('.composer').boundingBox();
+    const buttons = page.locator('.composer .bar button');
+    for (const button of await buttons.all()) {
+      const box = await button.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(composer.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(composer.x + composer.width);
+    }
+    const voice = await page.getByRole('button', { name: '語音輸入' }).boundingBox();
+    const send = await page.getByRole('button', { name: '送出', exact: true }).boundingBox();
+    expect(send.x - (voice.x + voice.width)).toBeCloseTo(8, 0);
+    expect(send.y + send.height / 2).toBeCloseTo(voice.y + voice.height / 2, 0);
+  }
+});
+
+test('chat tool recommendations give content space and place actions below', async ({ page }) => {
+  async function checkCards() {
+    const cards = page.locator('.msg.ai .tool-card');
+    await expect(cards).toHaveCount(2);
+    for (const card of await cards.all()) {
+      const box = await card.boundingBox();
+      const body = await card.locator('.tc-body').boundingBox();
+      const button = await card.locator('.tc-go').boundingBox();
+      expect(body.width).toBeGreaterThanOrEqual(box.width - 30);
+      expect(button.y).toBeGreaterThanOrEqual(body.y + body.height);
+      expect(box.x + box.width - (button.x + button.width)).toBeCloseTo(15, 0);
+      for (const chip of await card.locator('.fitchip').all()) {
+        const chipBox = await chip.boundingBox();
+        expect(chipBox.x + chipBox.width).toBeLessThanOrEqual(body.x + body.width + 1);
+      }
+    }
+  }
+  for (const width of [320, 375, 600, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/chat.html');
+    await page.locator('.s-card').filter({ hasText: '寫作回饋工具' }).click();
+    await checkCards();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1101, height: 900 });
+  await page.locator('#input').fill('為中一年級學生製作一份促進了解《木蘭詩》的工作紙');
+  await page.getByRole('button', { name: '送出', exact: true }).click();
+  await expect(page.locator('.ws-panel')).toHaveClass(/open/);
+  await checkCards();
+});
+
 test('chat role selector keeps each version and its status readable on mobile', async ({ page }) => {
   await page.goto('/chat.html');
   const selector = page.getByRole('group', { name: '使用版本' });

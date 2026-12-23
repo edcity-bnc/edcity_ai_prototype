@@ -352,6 +352,7 @@
   .sugg .s-card:nth-child(4),.sugg .s-card:nth-child(5){grid-column:span 1;}
   .sugg-row2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 auto;}
   .msg.ai .fitchip,.tool-modal .fitchip{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--ink-2);background:#f5f8fa;border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;}
+  .msg.ai .fitchip{max-width:100%;border-radius:10px;}
   .msg.ai .fitchip i,.tool-modal .fitchip i{font-style:normal;color:var(--ec-green);font-weight:700;}
   .tool-modal .fitchip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;}
   .msg.ai .gatebox{display:block;font-size:.7rem;color:#991b1b;background:#fff5f5;border:1px solid #f5c6c6;border-radius:9px;padding:8px 11px;margin-top:10px;line-height:1.6;}
@@ -361,12 +362,11 @@
    * the end of a wall of text; this surfaces each recommended tool as its own
    * card with a direct 開啟 action, so going to the product is one click, not
    * read-then-search. */
-  .msg.ai .tool-card{display:flex;gap:12px;align-items:center;background:#f8fafb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;}
-  .msg.ai .tool-card .tc-face{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
-  .msg.ai .tool-card .tc-body{flex:1;min-width:0;}
+  .msg.ai .tool-card{display:flex;flex-direction:column;gap:12px;align-items:stretch;background:#f8fafb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;}
+  .msg.ai .tool-card .tc-body{min-width:0;}
   .msg.ai .tool-card .tc-name{font-weight:700;font-size:.85rem;color:var(--ink);}
   .msg.ai .tool-card .tc-meta{font-size:.7rem;color:var(--ink-3);margin-top:2px;}
-  .msg.ai .tool-card .tc-go{flex-shrink:0;background:var(--ec-blue);color:#fff;border:none;border-radius:8px;padding:9px 15px;font-size:.76rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit;}
+  .msg.ai .tool-card .tc-go{align-self:flex-end;background:var(--ec-blue);color:#fff;border:none;border-radius:8px;padding:9px 15px;font-size:.76rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit;}
   .msg.ai .tool-card .tc-go:hover{background:var(--ec-blue-dark);}
   .msg.ai .tool-card.dim .tc-go{background:#fff;color:var(--ink-2);border:1px solid var(--line);}
 
@@ -411,6 +411,7 @@
   }
   .msg.user{align-self:flex-end;background:var(--ec-blue);color:#fff;border-bottom-right-radius:5px;}
   .msg.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px;}
+  .msg.ai:has(.tool-card){width:100%;max-width:100%;}
   .msg.ai .tag{
     display:inline-block;font-size:.6rem;font-weight:700;color:var(--ec-blue-dark);
     background:#e6f4fb;border-radius:6px;padding:2px 7px;margin-bottom:6px;letter-spacing:normal;
@@ -452,6 +453,7 @@
    * state rather than naming. */
   .composer{container-type:inline-size;}
   .composer .bar{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .composer-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .cbtn{
     display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
     color:var(--ink-2);font-size:.8rem;font-family:inherit;cursor:pointer;
@@ -463,6 +465,11 @@
     .cbtn-lbl{display:none;}
     .cbtn{padding:9px 11px;}
     .cbtn:not(.cbtn-icon) > .ic{display:block;}
+  }
+  @container (max-width:400px){
+    .composer .bar{flex-wrap:wrap;}
+    .composer .bar .spacer{display:none;}
+    .composer-actions{margin-left:auto;}
   }
   .cbtn:hover{border-color:#d3dde3;background:#f8fafb;}
   .cbtn.open{background:#e6f4fb;color:var(--ec-blue-dark);border-color:#c4e5f5;}
@@ -544,21 +551,22 @@
   @media (max-width:600px){
     .composer-wrap{padding:var(--space-xs) var(--space-md) var(--space-sm);}
     .composer{
-      display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:8px;
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
       padding:10px 12px;border-radius:16px;
     }
     .tool-pills{grid-column:1/-1;grid-row:1;margin:0;}
-    .composer textarea{grid-column:1/9;grid-row:2;min-width:0;min-height:44px;max-height:120px;padding:10px 6px 6px 0;font-size:16px;line-height:24px;}
+    .composer textarea{grid-column:1/-1;grid-row:2;width:calc(100% - 104px);min-width:0;min-height:44px;max-height:120px;padding:10px 6px 6px 0;font-size:16px;line-height:24px;}
     .composer .bar{display:contents;}
+    .composer-actions{display:contents;}
     .composer .bar .spacer{display:none;}
     .composer .bar .cbtn{
       grid-row:3;justify-content:center;min-width:0;min-height:44px;
-      width:calc(100% - 4px);padding:6px 2px;gap:4px;font-size:.7rem;
+      width:100%;padding:6px 2px;gap:4px;font-size:.7rem;
     }
-    #btnPlus{grid-column:1/4;}
-    #btnTools{grid-column:4/7;}
-    #btnModel{grid-column:7/10;}
-    #btnKB{grid-column:10/13;}
+    #btnPlus{grid-column:1;}
+    #btnTools{grid-column:2;}
+    #btnModel{grid-column:3;}
+    #btnKB{grid-column:4;}
     .composer .bar .cbtn-lbl,.composer .bar .chev{display:none;}
     .mobile-composer-label{display:inline;white-space:nowrap;}
     .composer .bar .cbtn > .ic{display:none;}
@@ -566,9 +574,8 @@
       position:absolute;top:-4px;right:-2px;min-width:12px;width:12px;height:12px;
       padding:0;border:2px solid #fff;border-radius:50%;background:var(--ec-blue);font-size:0;
     }
-    .mic,.send{grid-row:2;width:44px;height:44px;padding:0;justify-self:end;align-self:start;}
-    .mic{grid-column:9/11;}
-    .send{grid-column:11/13;}
+    .mic,.send{grid-column:1/-1;grid-row:2;width:44px;height:44px;padding:0;justify-self:end;align-self:start;}
+    .mic{margin-right:52px;}
     .composer .menu{
       width:calc(100% - 12px);min-width:0 !important;
       max-height:min(380px,45vh) !important;overflow-y:auto;
@@ -782,12 +789,14 @@
         </div>
 
         <span class="spacer"></span>
-        <button class="mic" onclick="toast('語音輸入')" aria-label="語音輸入">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-        </button>
-        <button class="send" onclick="sendMsg()" aria-label="送出">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        </button>
+        <div class="composer-actions">
+          <button class="mic" onclick="toast('語音輸入')" aria-label="語音輸入">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+          </button>
+          <button class="send" onclick="sendMsg()" aria-label="送出">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1197,7 +1206,6 @@ function askToolFit(){
       以下資料由供應商提交，並經教育城核實，只供參考適配情況，並非評分或排名。
 
       <div class="tool-card">
-        <div class="tc-face">🖋️</div>
         <div class="tc-body">
           <div class="tc-name">AI 中文作文批改<span style="font-weight:400;color:var(--ink-3);"> · 墨言科技</span></div>
           <div class="tc-meta">校方已採購，可直接開啟使用。</div>
@@ -1207,7 +1215,6 @@ function askToolFit(){
       </div>
 
       <div class="tool-card dim">
-        <div class="tc-face">📝</div>
         <div class="tc-body">
           <div class="tc-name">另一款已認證工具<span style="font-weight:400;color:var(--ink-3);"> · 供應商暫未具名</span></div>
           <div class="tc-meta">需透過學校申請訂閱方可使用。</div>
