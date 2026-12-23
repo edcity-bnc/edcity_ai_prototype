@@ -46,6 +46,47 @@ test('chat content and composer share responsive horizontal gutters', async ({ p
   }
 });
 
+test('mobile filter labels and wrapped pills stay visually grouped', async ({ page }) => {
+  for (const width of [320, 375, 700]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/index.html');
+    const subjects = page.locator('.filter-groups .pill-row');
+    const subjectLabel = await subjects.locator('.row-label').boundingBox();
+    const subjectButtons = await subjects.locator('button').all();
+    const subjectBoxes = await Promise.all(subjectButtons.map(button => button.boundingBox()));
+    expect(subjectBoxes[0].y - (subjectLabel.y + subjectLabel.height)).toBeGreaterThanOrEqual(0);
+    expect(subjectBoxes[0].y - (subjectLabel.y + subjectLabel.height)).toBeLessThanOrEqual(4);
+    for (let i = 0; i < subjectBoxes.length; i++) {
+      expect(subjectBoxes[i].height).toBeGreaterThanOrEqual(44);
+      if (i && subjectBoxes[i].y > subjectBoxes[i - 1].y) {
+        expect(subjectBoxes[i].y - (subjectBoxes[i - 1].y + subjectBoxes[i - 1].height)).toBeLessThanOrEqual(4);
+      }
+    }
+    const levelLabel = await page.locator('.level-filter .row-label').boundingBox();
+    const lastSubject = subjectBoxes[subjectBoxes.length - 1];
+    expect(levelLabel.y - (lastSubject.y + lastSubject.height)).toBeGreaterThanOrEqual(20);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    await page.goto('/agents.html');
+    for (const selector of ['.hero .pill-row', '.type-tabs']) {
+      const group = page.locator(selector);
+      const label = await group.locator('.row-label').boundingBox();
+      const buttons = await group.locator('button:visible').all();
+      const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
+      expect(boxes[0].y - (label.y + label.height)).toBeGreaterThanOrEqual(0);
+      expect(boxes[0].y - (label.y + label.height)).toBeLessThanOrEqual(4);
+      for (let i = 0; i < boxes.length; i++) {
+        expect(boxes[i].height).toBeGreaterThanOrEqual(44);
+        if (i && boxes[i].y > boxes[i - 1].y) {
+          expect(boxes[i].y - (boxes[i - 1].y + boxes[i - 1].height)).toBeLessThanOrEqual(4);
+          expect(boxes[i].x).toBeCloseTo(boxes[0].x, 0);
+        }
+      }
+    }
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 for (const path of ['/index.html', '/agents.html', '/material-library.html']) {
   test(`${path}: header layout is controlled by the shared stylesheet`, async ({ page }) => {
     await page.route('**/components.css', async route => {

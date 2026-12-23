@@ -99,6 +99,8 @@ keyboard activation and Escape dismissal.
 The marketplace and toolbox use live search and category pills; on mobile,
 longer category lists use a dropdown with a removable selected filter. EdHub's
 sharing filters move below its heading so their labels remain readable.
+Mobile filter labels sit above their controls, with tighter spacing within
+each group than between groups.
 The toolbox groups subject and school-level controls ahead of search, stacking
 them on narrow screens.
 Tool categories without items for the chosen subject and school level are

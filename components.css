@@ -48,6 +48,8 @@ body.ps-teacher-shell .shared-tabs{gap:var(--space-xl);margin-bottom:var(--space
 
 .mobile-filter-select,.mobile-filter-clear{display:none;}
 @media (max-width:700px){
+  .labeled-filter.compact-choices{row-gap:var(--space-2xs);column-gap:var(--space-xs);}
+  .labeled-filter > .row-label{flex-basis:100%;margin-right:0;}
   .use-mobile-select > button[data-cat],.use-mobile-select > button[data-type]{display:none;}
   .use-mobile-select > .mobile-filter-select{
     display:block;min-width:0;max-width:100%;min-height:44px;padding:8px 32px 8px 12px;

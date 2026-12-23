@@ -259,16 +259,16 @@
     .sidebar{display:none;}
     .main{padding:var(--space-md);}
   }
+  @media (max-width:700px){
+    .filter-groups{display:block;}
+    .level-filter{flex-direction:column;align-items:flex-start;gap:var(--space-2xs);margin-top:var(--space-lg);}
+  }
   @media (max-width:600px){
     .hero .ph-text{min-width:0;}
-    .filter-groups{display:block;}
-    .pill-row .row-label{flex-basis:100%;}
     .pill-row .pill{justify-content:center;min-height:44px;padding:8px 10px;white-space:nowrap;}
-    .level-filter{flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px;}
     .search{flex:auto;}
     .seg-toggle{width:max-content;max-width:100%;padding:0 3px;}
     .seg-toggle button{min-height:44px;padding:8px 16px;}
-    .tabs-row .row-label{flex-basis:100%;}
     .tabs-row .pill-sm{min-height:44px;white-space:nowrap;}
   }
 
@@ -294,7 +294,7 @@
     </div>
 
     <div class="filter-groups">
-      <div class="pill-row compact-choices" role="tablist" aria-label="科目">
+      <div class="pill-row compact-choices labeled-filter" role="tablist" aria-label="科目">
         <span class="row-label">科目</span>
         <button class="pill" data-subj="sci" onclick="setSubject(this)">科學</button>
         <button class="pill on" data-subj="chi" onclick="setSubject(this)">中文</button>
@@ -319,7 +319,7 @@
     </div>
   </div>
 
-  <div class="tabs-row compact-choices use-mobile-select">
+  <div class="tabs-row compact-choices labeled-filter use-mobile-select">
     <span class="row-label">工具類別</span>
     <button class="pill-sm on" data-cat="all" onclick="setCat(this)">全部工具</button>
     <button class="pill-sm" data-cat="planning" onclick="setCat(this)">課堂準備</button>
