@@ -30,9 +30,7 @@
     min-height:100vh;
   }
 
-  /* No sidebar on this page on purpose — this isn't part of the teacher's
-   * day-to-day tool nav, it's a separate outward-facing hub whose only job
-   * is: brand it, point people at a POC, let them find their way back here. */
+  /* The hub is separate from the teacher workspace navigation. */
   .wrap{max-width:920px;margin:0 auto;padding:40px 24px 60px;}
 
   .top-logo{display:flex;align-items:center;gap:12px;margin-bottom:34px;}
@@ -61,38 +59,10 @@
   .poc-card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:26px 24px;position:relative;text-align:left;
-    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
   .poc-card::before{
     content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:99px;
     background:var(--accent,var(--ec-blue));
-  }
-  .poc-card.ready{cursor:pointer;}
-  /* Travelling border highlight on hover — only on .ready cards, since the
-   * others aren't clickable and shouldn't advertise an affordance. --angle
-   * must be registered via @property or the browser can't interpolate it
-   * and the conic gradient would jump rather than rotate. The masks knock
-   * out everything but a 1px ring so only the outline paints. (::before is
-   * already taken by the left accent bar.) */
-  @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
-  .poc-card.ready::after{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
-    background:conic-gradient(from var(--angle),
-      transparent 0deg, transparent 200deg,
-      rgba(0,139,209,.55) 250deg, #4fb8e8 285deg, var(--ec-blue) 300deg,
-      rgba(0,139,209,.55) 330deg, transparent 360deg);
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-            mask-composite:exclude;
-    opacity:0;transition:opacity .25s ease;pointer-events:none;
-  }
-  .poc-card.ready:hover{transform:translateY(-3px);border-color:#c4e5f5;box-shadow:0 10px 26px rgba(30,42,53,.09);}
-  .poc-card.ready:hover::after{opacity:1;animation:border-trace 2.4s linear infinite;}
-  @keyframes border-trace{to{--angle:360deg;}}
-  @media (prefers-reduced-motion:reduce){
-    .poc-card.ready:hover::after{animation:none;}
-    .poc-card.ready:hover{border-color:var(--ec-blue);}
   }
   .poc-card .tile{
     width:46px;height:46px;border-radius:12px;margin-bottom:16px;
@@ -102,6 +72,12 @@
   .poc-card h3{font-size:1.05rem;font-weight:700;margin-bottom:4px;}
   .poc-card .en{font-size:.68rem;color:var(--ink-3);font-weight:500;display:block;margin-bottom:10px;}
   .poc-card p{font-size:.8rem;color:var(--ink-2);line-height:1.6;margin-bottom:16px;}
+  .poc-card .enter{
+    display:block;width:100%;margin-top:16px;padding:10px 12px;border:0;border-radius:8px;
+    background:var(--ec-blue-dark);color:#fff;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;
+  }
+  .poc-card .enter:hover{background:#005b89;}
+  .poc-card .enter:focus-visible,.status-pill:focus-visible{outline:2px solid #0b5ca0;outline-offset:2px;}
   .status-pill{
     display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;
     border-radius:99px;padding:5px 12px;
@@ -130,47 +106,41 @@
     <div class="eyebrow">PROOF OF CONCEPT · 導覽頁</div>
     <div class="page-head">
       <div class="ph-text">
-        <h1>選擇一個<em>科目</em>，前往對應的 POC</h1>
-        <p class="sub">這裏是各科 AI 教學工具 POC 的共同入口。點擊任一科目前往對應的示範環境；完成後，隨時可以回到這一頁，再前往其他科目。</p>
+        <h1>選擇一個<em>科目</em>，進入 EdCity.ai</h1>
+        <p class="sub">以科目作為瀏覽時的參考，進入共用的 EdCity.ai 示範平台；你可以隨時切換科目，並在連結提供後前往各團隊的 POC。</p>
       </div>
     </div>
   </div>
 
   <div class="grid" id="pocGrid"></div>
 
-  <footer class="note">此頁只作導覽用途，不代表任何科目已完成建置。<br>已上線的 POC 會在此頁面直接顯示連結，取代「即將推出」標籤。</footer>
+  <footer class="note">科目選擇不會改變平台內容。各科 POC 由不同團隊提供，連結是否提供不代表其實際建置狀態。</footer>
 </div>
 
+<script src="subject-context.js"></script>
 <script>
-/* Single source of truth for this hub's cards — to wire up a real POC once
- * it exists, just fill in `url` (relative path or full link). A null url
- * keeps the card in its current "即將推出" placeholder state automatically;
- * nothing else on the page needs to change. If the POC lives on another
- * origin, consider target:'_blank' so "come back to this hub" stays true —
- * this tab never navigates away. */
-const POCS = [
-  {key:'chinese', accent:'var(--ec-red)',   tile:'📖', name:'中文', en:'CHINESE', desc:'中文科 AI 教學工具 POC，涵蓋批改、核實教材與學習概覽等示範。', url:null},
-  {key:'english', accent:'var(--ec-blue)',  tile:'🔤', name:'英文', en:'ENGLISH', desc:'英文科 AI 教學工具 POC，示範同一套平台機制應用於另一科目的樣貌。', url:null},
-  {key:'science', accent:'var(--ec-green)', tile:'🔬', name:'科學', en:'SCIENCE', desc:'科學科 AI 教學工具 POC，示範同一套平台機制應用於另一科目的樣貌。', url:null},
-];
-
 function renderPocGrid(){
-  document.getElementById('pocGrid').innerHTML = POCS.map(p=>{
-    const ready = !!p.url;
-    const tag = ready
-      ? `<a class="status-pill ready" href="${p.url}"${p.target?` target="${p.target}"`:''}>→ 前往 POC</a>`
-      : `<span class="status-pill soon">🕐 即將推出</span>`;
-    const openCall = p.target === '_blank' ? `window.open('${p.url}','_blank')` : `location.href='${p.url}'`;
-    return `<div class="poc-card${ready?' ready':''}" style="--accent:${p.accent};" ${ready?`onclick="${openCall}"`:''}>
+  document.getElementById('pocGrid').innerHTML = SubjectContext.subjects.map(p=>{
+    const tag = p.url
+      ? `<a class="status-pill ready" href="${p.url}" data-subject="${p.key}" aria-label="前往${p.name}科 POC">前往 POC</a>`
+      : `<span class="status-pill soon">POC 連結尚未提供</span>`;
+    return `<div class="poc-card" style="--accent:${p.accent};">
       <div class="tile">${p.tile}</div>
       <h3>${p.name}</h3>
       <span class="en">${p.en}</span>
-      <p>${p.desc}</p>
+      <p>以${p.name}科作為目前科目，瀏覽 EdCity.ai 共用平台。</p>
       ${tag}
+      <button class="enter" type="button" data-subject="${p.key}">以${p.name}科進入 EdCity.ai</button>
     </div>`;
   }).join('');
 }
 renderPocGrid();
+document.getElementById('pocGrid').addEventListener('click',event=>{
+  const control=event.target.closest('[data-subject]');
+  if(!control) return;
+  SubjectContext.select(control.dataset.subject);
+  if(control.tagName==='BUTTON') location.href='chat.html';
+});
 </script>
 
 </body>

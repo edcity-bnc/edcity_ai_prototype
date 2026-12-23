@@ -148,6 +148,82 @@
     return mobileUser;
   }
 
+  function addSubjectNavigation(sidebar){
+    const mobileHeader=document.createElement('header');
+    mobileHeader.className='ps-subject-mobile';
+    const desktop=document.createElement('div');
+    desktop.className='ps-subject-desktop';
+    sidebar.querySelector('.ps-logo').after(desktop);
+    sidebar.after(mobileHeader);
+
+    function render(container){
+      const current=window.SubjectContext.current();
+      container.replaceChildren();
+      const details=document.createElement('details');
+      details.className='ps-subject';
+      const summary=document.createElement('summary');
+      summary.setAttribute('aria-label','科目：'+(current?current.name:'選擇科目'));
+      summary.innerHTML='<span class="ps-subject-label">科目</span><strong class="ps-subject-value"></strong><span class="ps-subject-arrow" aria-hidden="true">▾</span>';
+      summary.querySelector('.ps-subject-value').textContent=current?current.name:'選擇科目';
+      const menu=document.createElement('div');
+      menu.className='ps-subject-menu';
+      const heading=document.createElement('p');
+      heading.className='ps-subject-heading';
+      heading.textContent='選擇目前科目';
+      menu.append(heading);
+      const help=document.createElement('p');
+      help.className='ps-subject-help';
+      help.textContent='科目只作瀏覽參考，平台內容不會隨之切換。';
+      menu.append(help);
+      window.SubjectContext.subjects.forEach(subject=>{
+        const row=document.createElement('div');
+        row.className='ps-subject-row';
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=subject.name+'科';
+        button.setAttribute('aria-pressed',String(!!current && subject.key===current.key));
+        button.addEventListener('click',()=>{
+          window.SubjectContext.select(subject.key);
+          render(desktop);
+          render(mobileHeader);
+          const next=container.querySelector('summary');
+          next.focus();
+        });
+        row.append(button);
+        if(subject.url){
+          const link=document.createElement('a');
+          link.href=subject.url;
+          link.textContent='前往 POC';
+          link.setAttribute('aria-label','前往'+subject.name+'科 POC');
+          link.addEventListener('click',()=>window.SubjectContext.select(subject.key));
+          row.append(link);
+        }else{
+          const status=document.createElement('span');
+          status.textContent='POC 連結尚未提供';
+          row.append(status);
+        }
+        menu.append(row);
+      });
+      details.append(summary,menu);
+      details.addEventListener('keydown',event=>{
+        if(event.key==='Escape' && details.open){
+          details.open=false;
+          summary.focus();
+        }
+      });
+      container.append(details);
+    }
+
+    render(desktop);
+    render(mobileHeader);
+    document.addEventListener('click',event=>{
+      [desktop,mobileHeader].forEach(container=>{
+        const details=container.querySelector('details');
+        if(!details.contains(event.target)) details.open=false;
+      });
+    });
+  }
+
   function mount(config){
     config=config || {};
     if(config.standalone || config.role==='standalone') return;
@@ -195,6 +271,10 @@
     else document.body.insertBefore(sidebar,document.body.firstChild);
 
     const mobileUser=role==='teacher'?addTeacherNavigation(sidebar,active,utilities):null;
+    if(role==='teacher'){
+      loadScript('subject-context.js').then(()=>addSubjectNavigation(sidebar))
+        .catch(error=>console.error(error));
+    }
     if(utilities.includes('usageModal')){
       loadScript('usage-modal.js').then(()=>{
         const user=sidebar.querySelector('button.ps-user');

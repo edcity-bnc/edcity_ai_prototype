@@ -1,5 +1,51 @@
 const { test, expect } = require('@playwright/test');
 
+test('subject choice carries from the POC hub through the teacher workspace', async ({ page }) => {
+  await page.goto('/poc-hub.html');
+  await expect(page.getByText('POC 連結尚未提供')).toHaveCount(3);
+  await page.getByRole('button', { name: '以英文科進入 EdCity.ai' }).click();
+  await expect(page).toHaveURL(/\/chat\.html$/);
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+  await page.locator('.ps-nav').getByRole('link', { name: '教學工具箱' }).click();
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+  await page.reload();
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+  await expect(page.getByRole('button', { name: '中學' })).toBeVisible();
+});
+
+test('subject switcher remains usable on mobile and in the collapsed sidebar', async ({ page }) => {
+  await page.goto('/agents.html');
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('選擇科目');
+  await page.getByRole('button', { name: '收合側邊欄' }).click();
+  await page.locator('.ps-subject-desktop summary').click();
+  await page.locator('.ps-subject-desktop').getByRole('button', { name: '科學科' }).click();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(page.locator('.ps-subject-mobile summary')).toContainText('科學');
+  await page.locator('.ps-subject-mobile summary').click();
+  await expect(page.locator('.ps-subject-mobile').getByText('POC 連結尚未提供')).toHaveCount(3);
+  await page.locator('.ps-subject-mobile').getByRole('button', { name: '中文科' }).click();
+  await expect(page.locator('.ps-subject-mobile summary')).toContainText('中文');
+  await page.getByRole('link', { name: '教學工具箱' }).click();
+  await expect(page.locator('.ps-subject-mobile summary')).toContainText('中文');
+});
+
+test('configured POC links carry their subject into the destination', async ({ page }) => {
+  await page.route('**/subject-context.js', async route => {
+    const response = await route.fetch();
+    const source = (await response.text()).replace("name:'英文', en:'ENGLISH', accent:'var(--ec-blue)', tile:'🔤', url:null", "name:'英文', en:'ENGLISH', accent:'var(--ec-blue)', tile:'🔤', url:'tool-form.html'");
+    await route.fulfill({ response, body: source });
+  });
+  await page.goto('/poc-hub.html');
+  await page.getByRole('link', { name: '前往英文科 POC' }).click();
+  await expect(page).toHaveURL(/\/tool-form\.html$/);
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+  await page.locator('.ps-subject-desktop summary').click();
+  await page.locator('.ps-subject-desktop').getByRole('button', { name: '中文科' }).click();
+  await page.locator('.ps-subject-desktop summary').click();
+  await page.locator('.ps-subject-desktop').getByRole('link', { name: '前往英文科 POC' }).click();
+  await expect(page.locator('.ps-subject-desktop summary')).toContainText('英文');
+});
+
 for (const path of ['/index.html', '/chat.html', '/agents.html', '/material-library.html', '/trial-invites.html', '/materials.html', '/insights.html']) {
   test(`${path}: profile opens and closes the usage dialog`, async ({ page }) => {
     await page.goto(path);
@@ -535,9 +581,23 @@ test('mobile navigation leaves the chat composer and demo navigation accessible'
   const composer = page.locator('.main textarea').first();
   const composerBounds = await composer.boundingBox();
   expect(demoBounds.y + demoBounds.height).toBeLessThanOrEqual(composerBounds.y);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(812);
   await composer.fill('測試');
   await demo.click();
   await expect(page.locator('.dn-panel')).toBeVisible();
+});
+
+test('mobile worksheet remains accessible alongside the subject switcher', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/chat.html');
+  await page.locator('.s-card').filter({ hasText: '為中一年級學生製作一份促進了解《木蘭詩》的工作紙' }).click();
+  await page.getByRole('button', { name: '送出' }).click();
+  const worksheet = page.locator('#wsPanel');
+  await expect(worksheet).toHaveClass(/open/);
+  await page.getByRole('button', { name: '關閉工作紙' }).click();
+  await expect(worksheet).not.toHaveClass(/open/);
+  await expect(page.locator('.ps-subject-mobile summary')).toBeVisible();
 });
 
 test('mobile chat composer keeps actions reachable and menus usable', async ({ page }) => {

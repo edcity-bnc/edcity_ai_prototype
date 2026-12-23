@@ -52,6 +52,11 @@ and both Ideas Lab pages. Its desktop sidebar can be collapsed; at 900px and
 below, a bottom bar provides four shortcuts and a More menu containing the
 remaining destinations and usage action. The layout and colors are a manual
 Figma snapshot, with the More menu added to accommodate the prototype's links.
+The subject switcher is available in the teacher sidebar and mobile header.
+It remembers the chosen subject for the browser tab and is for orientation only:
+it does not filter or change the shared platform's content. The landing page
+and switcher share `subject-context.js`; set a subject's `url` there when its
+team provides a POC link. Missing links remain visibly unavailable.
 EdMarket and EdHub have separate sidebar entries (EdHub appears under More on
 mobile); each opens its own catalogue view without an additional source switch.
 Role-specific pages still use their own sidebars. Subscription management, usage
