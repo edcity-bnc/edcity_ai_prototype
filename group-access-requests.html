@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity 學生工具申請 — 課堂層級</title>
+<title>EdCity 學生工具申請</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
 <link rel="stylesheet" href="components.css">
@@ -91,12 +91,11 @@
 
 <main class="main">
   <section class="hero">
-    <div class="ribbon">🟡 提案中 · 此畫面為設計方案，功能未建置</div>
 
     <div class="page-head">
       <div class="ph-text">
         <h1>學生工具申請</h1>
-        <div class="sub">為分組或全班申請批改工具的資料存取權，與「教學分組」的組建工作分開處理；這裏一律讀取分組的即時人數，不會用到過時的名單。</div>
+        <div class="sub">為分組或全班申請批改工具的資料存取權。申請會使用最新的分組名單。</div>
       </div>
       <div class="class-dd">
         <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
@@ -118,8 +117,8 @@
     <div class="scope-grid" id="wholeScopeGrid"></div>
 
     <div id="studyGroupSection">
-    <h2>學習小組（跨班，2026-07-22 新增）</h2>
-    <div class="sect-sub" style="margin:0 0 10px;max-width:56em;">這裏列出你在「教學分組」建立的跨班學習小組——不受單一班別限制，適合像共讀單元這類跨班活動申請資料存取。</div>
+    <h2>學習小組（跨班）</h2>
+    <div class="sect-sub" style="margin:0 0 10px;max-width:56em;">為「教學分組」中建立的跨班學習小組申請資料存取權。</div>
     <div class="scope-grid" id="studyGroupScopeGrid"></div>
     </div>
 
@@ -256,7 +255,7 @@ function refreshTrialButton(groupId){
     btn.style.opacity = '1';
   } else {
     btn.disabled = true;
-    btn.title = '此供應商尚未通過供應商審核，須先完成合規閘，才能開始試用';
+    btn.title = '此供應商尚未通過審核，暫時不能開始試用';
     btn.style.opacity = '.5';
   }
 }
@@ -337,7 +336,7 @@ function renderSubmittedCard(groupId, vendorName, scopeLabel, overlap){
     <div class="sc-head"><b><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> ${scopeLabel}</b><span class="submit-chip">⏳ 待審批</span></div>
     <div class="goal" style="color:#0c6b48;">已送出「${vendorName}」的資料存取申請。</div>
     ${overlapHtml}
-    <div class="submit-next">資訊科技統籌（馮 Sir）會在<a href="eddata-console.html">供應商資料存取控制台</a>審批這個請求——核准後，工具才會出現在相關學生的介面。這頁不會自動偵測審批結果，請到下方「我的請求與狀態」查看最新進度，或直接前往控制台查看審批隊列。</div>
+    <div class="submit-next">資訊科技統籌會在<a href="eddata-console.html">供應商資料存取控制台</a>審批申請。核准後，工具才會出現在相關學生的介面。此頁不會自動更新審批結果；如需最新進度，請聯絡資訊科技統籌或前往控制台查看。</div>
     <button class="go" style="margin-top:10px;" onclick="showTab('mine')">查看我的請求 →</button>
   `;
 }

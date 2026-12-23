@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity 教學工具箱 — 中文科（教師版）</title>
+<title>EdCity 教學工具箱 — 教師版</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
@@ -289,7 +289,7 @@
     <div class="page-head shared-page-head">
       <div class="ph-text">
         <h1 class="type-page-title"><em>教學工具箱</em></h1>
-        <p class="sub type-page-description">為你而設的備課、評估和教學小幫手。<br>只需先選科目，再按學段瀏覽工具，輕鬆找到教學所需。</p>
+        <p class="sub type-page-description">一站瀏覽備課、評估及教學工具。<br>選擇科目和學段，找出適合你的工具。</p>
       </div>
     </div>
 
@@ -394,7 +394,7 @@ const TOOLS = [
    desc:'教育局製作的教學影片資源庫，涵蓋各學習領域及幼稚園至高中。影片可直接在課堂播放，部分更附有教學資源供下載。'},
   {name:'OQB 網上試題學習平台', en:'Online Question Bank', cat:'assessment', level:'secondary', color:'var(--ec-red)', icon:'bank', isNew:true, recommended:true,
    link:'https://teacher.edcity.hk/zh-hant/oqb/introduction/', target:'_blank',
-   desc:'超過 10,000 條公開試題（涵蓋各科 DSE），供學校靈活組卷作練習，並提供作答數據分析。以全校、全科目模式訂購。'},
+   desc:'超過 10,000 條各科 DSE 公開試題，供學校靈活組卷練習，並提供作答數據分析。以全校、全科目模式訂購。'},
   /* Unlike the rest of this catalog (which drill into the tool-form.html
    * concept preview), AI 批改 is a real, already-built page — link straight
    * to it via `link`, no query-string placeholder. See applyFilters()'s
@@ -445,7 +445,7 @@ const TOOLS = [
    desc:'即時繪製圖表，並整合全班的實驗數據。'},
   {name:'Catalase Lab', en:'過氧化氫酶實驗', cat:'planning', level:'unspecified', color:'var(--ec-green)', icon:'quiz', subject:'sci', external:true,
    link:'https://enzyme-workshop-catalase-kennedy.netlify.app/',
-   desc:'透過不同數據表徵，連繫科學概念。'},
+   desc:'透過不同方式呈現數據，連繫科學概念。'},
   {name:'Amylase Lab', en:'澱粉酶模擬實驗', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'quiz', subject:'sci', external:true,
    link:'https://enzyme-workshop-amylaselab.netlify.app/',
    desc:'利用模擬實驗探索澱粉酶。'},
@@ -541,17 +541,8 @@ function applyFilters(){
     cs.style.display = 'block';
     document.getElementById('csTitle').textContent = SUBJ_NAME[subject] + '科 · 即將推出';
     document.getElementById('resultCount').textContent = SUBJ_NAME[subject] + '科工具籌備中';
-    /* Body copy names the subject you're looking at FIRST in the "陸續加入"
-     * list, so it reads as a direct answer to "when is mine coming?" rather
-     * than a generic notice. Derived from which subjects still have an empty
-     * catalog, so it stays correct without hand-editing if 數學 or 英文 later
-     * gains a tool (that subject simply stops reaching this branch). */
-    const pending = Object.keys(SUBJ_NAME)
-      .filter(k => TOOLS.every(t => (t.subject || 'chi') !== k));
-    const others = pending.filter(k => k !== subject).map(k => SUBJ_NAME[k] + '科');
-    const queue = [SUBJ_NAME[subject] + '科', ...others].join('及');
     document.getElementById('csBody').textContent =
-      `現正籌備此科目的教學工具。首階段以科學及中文科作試點，其後會陸續加入${queue}。`;
+      '此科目的教學工具正在籌備中，請稍後再來看看。';
     return;
   }
   cs.style.display = 'none';

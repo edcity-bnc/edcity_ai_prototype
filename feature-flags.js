@@ -65,7 +65,7 @@ const FEATURE_FLAGS = {
   // to the bottom-right, so it can sit on top of whatever a page puts in that
   // corner — notably the worksheet panel's 交給「教材檢視」 button on chat.html.
   // Set false to hide it suite-wide.
-  demoNav: true,
+  demoNav: false,
 };
 
 function featureOn(key){

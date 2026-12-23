@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity AI 教學工具 — POC 導覽</title>
+<title>EdCity.ai — 選擇科目</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root{
@@ -99,22 +99,22 @@
   <div class="top-logo">
     <img src="edcity_logo.svg" alt="香港教育城 EdCity">
     <div class="div"></div>
-    <div class="sub">AI 教學工具 · POC 導覽</div>
+    <div class="sub">AI 教學工具</div>
   </div>
 
   <div class="hero">
-    <div class="eyebrow">PROOF OF CONCEPT · 導覽頁</div>
+    <div class="eyebrow">EDCITY.AI</div>
     <div class="page-head">
       <div class="ph-text">
         <h1>選擇一個<em>科目</em>，進入 EdCity.ai</h1>
-        <p class="sub">以科目作為瀏覽時的參考，進入共用的 EdCity.ai 示範平台；你可以隨時切換科目，並在連結提供後前往各團隊的 POC。</p>
+        <p class="sub">選擇科目後進入 EdCity.ai。你可以隨時切換科目，亦可在連結提供後前往相應的科目助理。</p>
       </div>
     </div>
   </div>
 
   <div class="grid" id="pocGrid"></div>
 
-  <footer class="note">科目選擇不會改變平台內容。各科 POC 由不同團隊提供，連結是否提供不代表其實際建置狀態。</footer>
+  <footer class="note">選擇科目只供瀏覽參考，不會改變平台內容。</footer>
 </div>
 
 <script src="subject-context.js"></script>
@@ -122,13 +122,13 @@
 function renderPocGrid(){
   document.getElementById('pocGrid').innerHTML = SubjectContext.subjects.map(p=>{
     const tag = p.url
-      ? `<a class="status-pill ready" href="${p.url}" data-subject="${p.key}" aria-label="前往${p.name}科 POC">前往 POC</a>`
-      : `<span class="status-pill soon">POC 連結尚未提供</span>`;
+      ? `<a class="status-pill ready" href="${p.url}" data-subject="${p.key}" aria-label="前往${p.name}科助理">前往科目助理</a>`
+      : `<span class="status-pill soon">科目助理連結尚未提供</span>`;
     return `<div class="poc-card" style="--accent:${p.accent};">
       <div class="tile">${p.tile}</div>
       <h3>${p.name}</h3>
       <span class="en">${p.en}</span>
-      <p>以${p.name}科作為目前科目，瀏覽 EdCity.ai 共用平台。</p>
+      <p>以${p.name}科作為目前科目，瀏覽 EdCity.ai。</p>
       ${tag}
       <button class="enter" type="button" data-subject="${p.key}">以${p.name}科進入 EdCity.ai</button>
     </div>`;

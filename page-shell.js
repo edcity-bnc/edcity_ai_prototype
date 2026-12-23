@@ -32,8 +32,8 @@
       roleClass:'ps-teacher-shell',
       persona:{name:'陳凱怡老師', detail:'中文科', avatar:'陳'},
       nav:TEACHER_NAV,
-      subtitle:'教學工具平台 · POC v0.1',
-      viewer:'課堂層級 · 教師視圖'
+      subtitle:'教學工具平台',
+      viewer:'教師'
     },
     'school-admin':{
       roleClass:'ps-role-shell',
@@ -89,7 +89,7 @@
     collapse.setAttribute('aria-label','收合側邊欄');
     collapse.setAttribute('aria-expanded','true');
     collapse.innerHTML=ICONS.arrow;
-    sidebar.insertBefore(collapse,sidebar.querySelector('.ps-user'));
+    sidebar.prepend(collapse);
     collapse.addEventListener('click',()=>{
       const collapsed=sidebar.classList.toggle('is-collapsed');
       collapse.setAttribute('aria-expanded',String(!collapsed));
@@ -163,7 +163,9 @@
       details.className='ps-subject';
       const summary=document.createElement('summary');
       summary.setAttribute('aria-label','科目：'+(current?current.name:'選擇科目'));
-      summary.innerHTML='<span class="ps-subject-label">科目</span><strong class="ps-subject-value"></strong><span class="ps-subject-arrow" aria-hidden="true">▾</span>';
+      summary.innerHTML='<span class="ps-subject-label">科目</span><strong class="ps-subject-value"></strong>'+
+        (!current?'<span class="ps-subject-compact" aria-hidden="true">科目</span>':'')+
+        '<span class="ps-subject-arrow" aria-hidden="true">▾</span>';
       summary.querySelector('.ps-subject-value').textContent=current?current.name:'選擇科目';
       const menu=document.createElement('div');
       menu.className='ps-subject-menu';
@@ -173,7 +175,7 @@
       menu.append(heading);
       const help=document.createElement('p');
       help.className='ps-subject-help';
-      help.textContent='科目只作瀏覽參考，平台內容不會隨之切換。';
+      help.textContent='選擇科目只供瀏覽參考，不會改變平台內容。';
       menu.append(help);
       window.SubjectContext.subjects.forEach(subject=>{
         const row=document.createElement('div');
@@ -193,13 +195,13 @@
         if(subject.url){
           const link=document.createElement('a');
           link.href=subject.url;
-          link.textContent='前往 POC';
-          link.setAttribute('aria-label','前往'+subject.name+'科 POC');
+          link.textContent='前往科目助理';
+          link.setAttribute('aria-label','前往'+subject.name+'科助理');
           link.addEventListener('click',()=>window.SubjectContext.select(subject.key));
           row.append(link);
         }else{
           const status=document.createElement('span');
-          status.textContent='POC 連結尚未提供';
+          status.textContent='科目助理連結尚未提供';
           row.append(status);
         }
         menu.append(row);
@@ -250,7 +252,7 @@
       const userAttributes=userTag==='button'?' type="button" aria-label="用量與代幣" disabled':'';
       sidebar.innerHTML=
       '<div class="ps-logo">'+
-        '<img src="edcity_logo.svg" alt="香港教育城 EdCity">'+
+        '<div class="ps-logo-image"><img src="edcity_logo.svg" alt="香港教育城 EdCity"></div>'+
         '<div class="ps-logo-sub">'+preset.subtitle+'</div>'+
         '<div class="ps-viewer-chip">'+preset.viewer+'</div>'+
       '</div>'+

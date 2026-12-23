@@ -48,8 +48,9 @@ For a role preset:
 
 The teacher shell is used by the toolbox and tool form, chat, marketplace,
 material library, trial invitations, groups, group access requests, marking,
-and both Ideas Lab pages. Its desktop sidebar can be collapsed; at 900px and
-below, a bottom bar provides four shortcuts and a More menu containing the
+and both Ideas Lab pages. Its desktop sidebar can be collapsed using the
+top-left toggle, which stays in place in both states; at 900px and below, a
+bottom bar provides four shortcuts and a More menu containing the
 remaining destinations and usage action. The layout and colors are a manual
 Figma snapshot, with the More menu added to accommodate the prototype's links.
 The subject switcher is available in the teacher sidebar and mobile header.
@@ -67,6 +68,9 @@ Wide comparison tables scroll in labelled, keyboard-accessible regions.
 
 `utilities` accepts `usageModal` and `demoNav`. A standalone page should pass
 `{ role: 'standalone' }` or omit `PageShell.mount()` entirely.
+The walkthrough navigation is hidden across the suite by default; it can be
+re-enabled for internal use with the `demoNav` feature flag on pages that load
+`feature-flags.js`.
 When using the usage utility, a page can add a disabled
 `<button data-usage-trigger>`; the shell enables it after the dialog loads.
 

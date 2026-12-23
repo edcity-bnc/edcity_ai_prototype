@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity EdMarket 應用程式 — 中文科（教師版）</title>
+<title>EdCity EdMarket 應用程式 — 教師版</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
@@ -255,7 +255,7 @@
     <div class="page-head shared-page-head">
       <div class="ph-text">
         <h1 class="type-page-title">EdMarket 應用程式</h1>
-        <p class="sub type-page-description">你可在這裏按教學任務，挑選 EdMarket 提供的現成教學工具。</p>
+        <p class="sub type-page-description">按教學需要，挑選 EdMarket 提供的教學工具。</p>
       </div>
     </div>
   </section>
@@ -297,7 +297,7 @@
   <section class="vendor-sect" id="vendorSect" style="margin-top:40px;">
     <div class="vendor-head">
       <h2>EdMarket 應用程式</h2>
-      <span class="sect-sub">由第三方供應商提供，並經教育城平台接入為助手或教學應用程式。</span>
+      <span class="sect-sub">由第三方供應商提供，經教育城平台連接的助手及教學應用程式。</span>
     </div>
     <div class="vendor-disclaimer">⚠️ 以下工具由第三方供應商營運，數據處理及私隱政策以供應商條款為準。「校方已採購」工具可直接使用；其餘需經學校另行訂閱。</div>
     <div class="grid" id="vendorGrid" style="margin-top:24px;"></div>
@@ -400,8 +400,8 @@ const VENDOR_ITEMS = [
    caps:['12 級分級','進度追蹤','班級對接']},
   {name:'古典詩詞互動課件', vendor:'文淵智學', vinitial:'文', face:'🏮', color:'var(--ec-maroon)',
    lic:'sub', tag:'中學 · 中文', type:'app',
-   desc:'唐宋詩詞互動課件庫，含吟誦音頻、意象動畫及隨堂測驗，支援投影課堂使用。',
-   caps:['吟誦音頻','意象動畫','隨堂測驗']},
+   desc:'唐宋詩詞互動課件庫，含吟誦音訊、意象動畫及隨堂測驗，支援課堂投影。',
+   caps:['吟誦音訊','意象動畫','隨堂測驗']},
 
   /* `scheme:'eLAFP'` marks tools offered under the eLAFP scheme. It's shown as a
    * small corner flag on the card and a line in the modal — provenance, not a
@@ -416,20 +416,20 @@ const VENDOR_ITEMS = [
    caps:['分層出題','三層次覆蓋','參考答案']},
   {name:'跨學科專題探究平台', vendor:'啟研科技', vinitial:'啟', face:'🔬', color:'var(--ec-blue)',
    lic:'sub', tag:'中學 · 跨學科', type:'app', scheme:'eLAFP',
-   desc:'支援學生分組進行跨學科專題研習，內建資料蒐集、分工協作及成果匯報工具。',
-   caps:['分組協作','資料蒐集','成果匯報']},
+   desc:'支援學生分組進行跨學科專題研習，提供資料搜集、分工協作及成果匯報工具。',
+   caps:['分組協作','資料搜集','成果匯報']},
   {name:'中文語音轉文字', vendor:'智語科技', vinitial:'智', face:'🎙️', color:'var(--ec-blue)',
    lic:'school', tag:'中小學 · 中文', type:'agent',
    desc:'將課堂錄音或學生口述轉為文字稿，支援粵語及普通話，方便整理課堂筆記及口語評估。',
    caps:['粵語辨識','普通話辨識','逐字稿匯出']},
-  {name:'數位繪本創作', vendor:'繪心工房', vinitial:'繪', face:'🎨', color:'var(--ec-amber)',
+  {name:'數碼繪本創作', vendor:'繪心工房', vinitial:'繪', face:'🎨', color:'var(--ec-amber)',
    lic:'sub', tag:'小學 · 中文', type:'app',
    desc:'學生以文字描述生成插圖並排版成繪本，適合看圖寫作及創意寫作延伸活動。',
    caps:['插圖生成','繪本排版','班級展示']},
   {name:'課堂互動答題器', vendor:'即答科技', vinitial:'即', face:'📱', color:'var(--ec-red)',
    lic:'school', tag:'中小學 · 跨學科', type:'app',
-   desc:'學生以手機或平板即時作答，教師即時看到全班答題分布，適合課堂前測及即時檢查。',
-   caps:['即時作答','答題分布','匿名模式']}
+   desc:'學生以手機或平板電腦即時作答，教師可查看全班作答分佈，適合課堂預習評估及即時檢視學習情況。',
+   caps:['即時作答','作答分佈','匿名模式']}
 ];
 
 let type='all', vis='school', source='edmarket', currentItem=null;
@@ -441,8 +441,8 @@ function showSource(nextSource){
   source = nextSource;
   document.querySelector('.hero h1').textContent = source === 'edhub' ? 'EdHub' : 'EdMarket 應用程式';
   document.querySelector('.hero .sub').textContent = source === 'edhub'
-    ? '你可在這裏尋找、使用你和其他老師建立並分享的教學應用程式與智能助手。'
-    : '你可在這裏按教學任務，挑選 EdMarket 提供的現成教學工具。';
+    ? '尋找及使用你和其他老師建立、分享的教學應用程式與智能助手。'
+    : '按教學需要，挑選 EdMarket 提供的教學工具。';
   syncTypeTabs();
   render();
   if(window.PageShell) PageShell.setActive(source === 'edhub' ? 'agents.html#edhub' : 'agents.html');

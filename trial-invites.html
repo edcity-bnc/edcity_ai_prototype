@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity 試用邀請 — 課堂層級</title>
+<title>EdCity 試用邀請</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="page-shell.css">
@@ -66,13 +66,11 @@
 
 <main class="main">
   <section class="hero">
-    <div class="ribbon">🔴 待決策 · 此畫面示意供應商可主動邀請老師試用——屬架構方向，尚未承諾建置</div>
 
     <div class="page-head">
       <div class="ph-text">
         <h1 class="type-page-title">試用邀請</h1>
-        <div class="sub type-page-description">供應商如果已經和你接觸過，可以直接邀請你試用工具，不必先由你提出正式的資料存取申請。你確認後，邀請會交由資訊科技統籌核實時限與資料層級，才會正式開始。</div>
-        <div class="persona-note">此頁以<b>陳凱怡老師</b>（中文科其中一位老師）作示範，展示供應商發起的試用邀請如何出現在個別老師眼前；換成任何一位老師登入，看到的會是自己收到的邀請。同一位老師教多於一班時，邀請也按班別分開顯示。</div>
+        <div class="sub type-page-description">查看供應商發出的試用邀請。接受邀請後，資訊科技統籌會先核實試用期限及資料層級，然後才開始試用。</div>
       </div>
       <div class="class-dd">
         <button class="class-btn" id="classBtn" type="button" aria-controls="classMenu" aria-expanded="false"><b id="classLabel"></b><span id="classMeta"></span><span class="car">▾</span></button>
@@ -136,7 +134,7 @@ function renderInvites(){
       text = `你已接受試用，現正等候資訊科技統籌核實時限與層級，核實後即可開始使用。`;
     } else if(t.status==='active'){
       chip = `<span class="ichip active"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg> 試用中 · 至 ${t.expiresAt}</span>`;
-      text = `試用進行中，至 ${t.expiresAt}。覺得值得繼續的話，資訊科技統籌可以直接把它轉為正式申請，不必你重新填寫。`;
+      text = `試用期至 ${t.expiresAt}。如想繼續使用，資訊科技統籌可直接轉為正式申請，毋須重新填寫。`;
     } else if(t.status==='declined'){
       chip = `<span class="ichip declined">✕ 已婉拒</span>`;
       text = t.declinedBy==='teacher' ? `你已婉拒這個邀請。` : `資訊科技統籌未有核實這個邀請，原因：${t.declineReason||'未說明'}`;

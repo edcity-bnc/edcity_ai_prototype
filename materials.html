@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity 教材檢視 — 課堂層級三大案例</title>
+<title>EdCity 教材檢視</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
 <link rel="stylesheet" href="components.css">
@@ -191,46 +191,45 @@
 
 <main class="main">
   <section class="hero">
-    <div class="ribbon">🟡 提案中 · 三個入口皆為設計方案，功能未建置</div>
     <div class="page-head">
       <div class="ph-text">
         <h1>教材檢視<span class="idea-pill"><svg class="lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.2 14h9.6"/></svg>Ideas Lab</span></h1>
-        <div class="sub">幫助你檢查、組合及創作教材，同時確保內容與官方課程框架保持一致。<br>支援三個常見備課情境：驗證現有教材、從可信來源組合新教材，以及跨學科協作備課。</div>
+        <div class="sub">檢查、組合及創作教材，並參照官方課程框架審視內容。<br>你可以檢查現有教材、選取資源組合新教材，或與其他科目的老師共同備課。</div>
       </div>
     </div>
   </section>
 
   <div class="uc-tabs">
     <button class="uc-tab on" data-p="p1" style="--uc:var(--ec-blue)" onclick="showUC(this)">
-      <span class="tab-head"><span><span class="num">案例 1 · 評估及增潤</span><b>評估、驗證並充實現有教材。</b></span></span>
+      <span class="tab-head"><span><span class="num">評估及增潤</span><b>評估、驗證並充實現有教材。</b></span></span>
       <div class="flow"><span>你已有的教材</span><span class="arr">→</span><span class="out">✅ 驗證報告＋增潤版</span></div>
-      <small>由<b>一份現有教材</b>開始，平台會按官方課程框架逐項檢查，並提出增潤建議。</small>
+      <small>從現有教材開始，按官方課程框架檢查內容，並取得增潤建議。</small>
     </button>
     <button class="uc-tab" data-p="p2" style="--uc:var(--ec-green)" onclick="showUC(this)">
-      <span class="tab-head"><span><span class="num">案例 2 · 組合</span><b>從知識庫選材、混合組卷。</b></span></span>
+      <span class="tab-head"><span><span class="num">組合教材</span><b>從知識庫選材，組合工作紙。</b></span></span>
       <div class="flow"><span>四類來源</span><span class="arr">→</span><span class="out">一份新工作紙</span></div>
-      <small>由<b>零</b>開始，在可信的知識庫中挑選材料，組合成一份新教材。</small>
+      <small>從知識庫中挑選材料，組合成一份新教材。</small>
     </button>
     <button class="uc-tab" data-p="p3" style="--uc:var(--ec-purple)" onclick="showUC(this)">
-      <span class="tab-head"><span><span class="num">案例 3 · 跨學科</span><b>跨學科教材創作。</b></span></span>
-      <div class="flow"><span>中文科＋科學科</span><span class="arr">→</span><span class="out">一份共同教材</span></div>
-      <small>由<b>一個主題</b>開始，兩科教師分工編寫，各自審訂所屬部分。</small>
+      <span class="tab-head"><span><span class="num">跨學科教材</span><b>與其他科目的老師共同創作教材。</b></span></span>
+      <div class="flow"><span>不同科目</span><span class="arr">→</span><span class="out">一份共同教材</span></div>
+      <small>圍繞同一主題分工編寫，並各自審訂所屬科目的內容。</small>
     </button>
   </div>
 
   <!-- UC1 -->
   <div class="panel show" id="p1" style="--uc:var(--ec-blue)">
     <h2>評估・驗證・充實現有教材</h2>
-    <div class="sect-sub">無論教材是在教材庫內建立，還是多年來存放在電腦內的 Word 檔，都可以交給平台逐項檢查，並獲得增潤建議。</div>
+    <div class="sect-sub">選取教材庫的教材或上載檔案，檢查內容並取得增潤建議。</div>
     <div class="f-label" style="font-size:.82rem;font-weight:700;margin-bottom:10px;">第一步 · 你的教材在哪裏？</div>
     <div class="mode-row">
       <button class="mode-card" id="modePlat" onclick="pickSource('plat')">
         <b>從教材庫選取</b>
-        <small>對於平台內已有的教材，只需直接選取即可，毋須再上載。</small>
+        <small>直接選取教材庫內的教材，毋須重新上載。</small>
       </button>
       <button class="mode-card" id="modeUpload" onclick="pickSource('upload')">
         <b>上載平台外檔案</b>
-        <small>對於多年累積的 Word、PDF 或簡報，上載後同樣會逐項把關，內容不會被改寫。</small>
+        <small>上載 Word、PDF 或簡報作檢查，原有內容不會被改寫。</small>
       </button>
     </div>
 
@@ -250,7 +249,7 @@
     <div class="check"><span class="st p"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg></span><span>事實與文本核對<small>引文與《背影》原文一致，無錯引</small></span></div>
     <div class="check"><span class="st w">⚠</span><span>年期提示<small>第 4 題引用的課外例子（2018 年新聞）已過時，學生未必有共鳴，建議更換</small></span></div>
     <div class="check"><span class="st i">✦</span><span>增潤建議<small>如下，全部僅供你選用，不會自動修改你的檔案</small>
-      <span class="enrich">・按三個教學分組各加一條分層提問（增潤／核心／支援）<br>・加入一條開放式問題，讓學生先寫作、後看評語（配合「先讓學生想」的發還設定）<br>・可連結教育城《朱自清散文選讀》配套音頻</span>
+      <span class="enrich">・按三個教學分組各加一條分層提問（增潤／核心／支援）<br>・加入一條開放式問題，讓學生先寫作、後看評語（配合「先讓學生想」的發還設定）<br>・可連結教育城《朱自清散文選讀》配套音訊</span>
     </span></div>
     <div class="card-actions" style="margin-top:14px;">
       <button class="btn" onclick="saveUC1('enrich')">套用增潤（另存新版）</button>
@@ -344,7 +343,7 @@ function pickPartner(btn,name){
   document.getElementById('xsTheme').value = XS_THEMES[name];
   document.getElementById('xsOutline').style.display='none';
   const g=document.getElementById('xsGen'); g.textContent='生成大綱'; g.disabled=false;
-  toast('合作科目：'+name+'（大綱示例以科學為準）');
+  toast('合作科目：'+name+'（目前只提供科學科大綱）');
 }
 function genOutline(){
   const g=document.getElementById('xsGen');
@@ -379,7 +378,7 @@ function pickSource(k){
   document.getElementById('saveFlowP1').classList.remove('show');
   const cb = document.getElementById('checkBtn');
   cb.textContent = '開始檢查（對照官方課程框架）'; cb.disabled = false;
-  toast(k==='plat' ? '已選取平台內教材（示例）' : '已上載平台外檔案（示例）');
+  toast(k==='plat' ? '已選取平台內教材' : '已上載平台外檔案');
 }
 function runCheck(){
   const cb = document.getElementById('checkBtn');
@@ -404,7 +403,7 @@ const RES = [
   {n:'《背影》課文分析框架', d:'教育局中國語文教學資源 · 2025', s:'edb', ic:'🏛'},
   {n:'閱讀策略：推論四步法', d:'教育局學與教資源 · 附教學簡報', s:'edb', ic:'🏛'},
   {n:'散文閱讀理解題庫（中二）', d:'教育城資源庫 · 已對應課程框架', s:'ec', ic:'🏫'},
-  {n:'朱自清散文選讀配套音頻', d:'教育城多媒體資源', s:'ec', ic:'🏫'},
+  {n:'朱自清散文選讀配套音訊', d:'教育城多媒體資源', s:'ec', ic:'🏫'},
   {n:'《啟思中國語文》中二上 · 第 3 單元', d:'校本授權課本 · 僅限校內使用', s:'tb', ic:'📚'},
   {n:'課本單元練習 3.2（附答案）', d:'校本授權課本 · 僅限校內使用', s:'tb', ic:'📚'},
   {n:'《現代散文鑑賞辭典》相關條目', d:'參考書 · 節錄需標明出處', s:'ref', ic:'📖'},

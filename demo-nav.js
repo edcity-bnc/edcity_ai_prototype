@@ -71,7 +71,7 @@ function init(){
   /* Hidden by default: the fixed pill sits on whatever a page puts in its
    * bottom-right corner. Flip demoNav to true in feature-flags.js to bring
    * the walkthrough back — nothing else here changes. */
-  if(typeof featureOn === 'function' && !featureOn('demoNav')) return;
+  if(typeof featureOn !== 'function' || !featureOn('demoNav')) return;
 
   const style=document.createElement('style');style.textContent=CSS;document.head.appendChild(style);
   const pill=document.createElement('button');pill.className='dn-pill';pill.textContent='示範導覽';

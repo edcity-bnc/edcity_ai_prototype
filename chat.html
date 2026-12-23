@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EdCity.ai — 中文科（教師版）</title>
+<title>EdCity.ai — 教師版</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="page-shell.css">
 <style>
@@ -622,7 +622,7 @@
           <div class="s-card" onclick="useSuggestion('為中一年級學生製作一份促進了解《木蘭詩》的工作紙', '生成教材')">
             <div class="cat" style="color:var(--ec-green)">生成教材</div>
             <div class="hr"></div>
-            <h4>為中一年級學生製作一份促進了解《木蘭詩》的工作紙</h4>
+            <h4>為中一學生製作《木蘭詩》閱讀理解工作紙</h4>
           </div>
           <div class="s-card" onclick="useSuggestion('製作中文科重點概念與文本關係的視覺化知識圖譜')">
             <div class="cat" style="color:var(--ec-purple)">製作知識圖譜</div>
@@ -790,7 +790,6 @@
         </button>
       </div>
     </div>
-    <div class="hint" style="display:none;">EdCity.ai · 內部示範原型，回覆為預設示例，僅供概念演示</div>
   </div>
 </main>
 
@@ -1118,8 +1117,7 @@ function sendMsg(){
     const tag = mode==='plan' ? '規劃模式 · '+model : mode==='ask' ? '提問模式 · '+model : model;
     thread.insertAdjacentHTML('beforeend', `
       <div class="msg ai"><span class="tag">${tag}</span><br>
-      這只是示例回覆；正式版本會按你的要求${mode==='plan'?'先草擬教學計劃供你確認，再':''}生成完整內容，例如教案大綱、課堂活動建議或評估設計。<br><br>
-      你可以試試切換「<b>提問／規劃</b>」模式、開關<b>工具</b>，或轉用其他<b>模型</b>，看看不同的互動效果。</div>`);
+      暫時未能回應你的要求，請稍後再試。</div>`);
     scrollBottom();
   }, 900);
 }
@@ -1138,7 +1136,7 @@ const TOOL_DETAILS = {
   other: {
     face:'📝', color:'var(--ec-amber)', name:'另一款已認證工具', vendor:'供應商暫不具名',
     tag:'中學 · 中文', lic:'sub',
-    desc:'第二個通過教育城合規審核的寫作回饋工具，具體供應商資料尚待正式版本決定是否可具名顯示（見下方採購中立說明）。',
+    desc:'此寫作回饋工具已通過教育城合規審核，供應商資料暫未提供。',
     caps:['弱勢學生適用性證據已核實'],
     fit:[['<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg>','弱勢學生適用性證據：已核實'],['—','分層回饋：供應商未提交證據']],
   },
@@ -1218,7 +1216,7 @@ function askToolFit(){
         <button class="tc-go" onclick="openToolModal('other')">查看詳情 →</button>
       </div>
 
-      <span class="gatebox">🔴 待決策 · 採購中立界線：教育城<b>不會推薦你購買任何工具</b>——以上只是核實過的事實，選擇權在你和學校。正式版本能否顯示「需購買」的工具，仍待中立性裁定；若裁定從嚴，這裏只會顯示免費官方資源。</span></div>`);
+      </div>`);
     scrollBottom();
   }, 1100);
 }
