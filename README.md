@@ -56,7 +56,9 @@ For a role preset:
 The teacher shell is used by the toolbox and tool form, chat, assistant directory, marketplace,
 material library, trial invitations, groups, group access requests, marking,
 and both Ideas Lab pages. Its desktop sidebar can be collapsed using the
-top-left toggle, which stays in place in both states; at 900px and below, a
+top-left toggle, which stays in place in both states. The preference is saved
+in browser local storage and retained across pages and visits. In the collapsed
+sidebar, destination names appear on hover or keyboard focus; at 900px and below, a
 bottom bar provides shortcuts to EdCity.ai, the assistant directory, the
 toolbox and EdMarket; More contains the remaining destinations and usage action.
 The layout and colors are a manual
@@ -85,6 +87,9 @@ The toolbox opens with Science selected and includes links to external workshop 
 Their school levels have not been confirmed, so they appear under both level
 filters with an explicit label. External services open in a new tab; access
 credentials are not stored in the prototype.
+Returning from a tool form restores the toolbox subject, level, category and
+search filters. The lesson-plan form shows lesson-specific options and example
+output; it remains a static prototype rather than a real generator.
 
 ## Shared UI styles
 

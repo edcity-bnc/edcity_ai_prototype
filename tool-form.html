@@ -45,8 +45,8 @@
   h1{font-size:1.8rem;font-weight:800;margin-bottom:16px;}
   .sub{font-size:.9rem;color:var(--ink-2);margin:6px 0 32px;max-width:52em;line-height:1.6;}
   .cost-badge{
-    display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.7rem;font-weight:700;color:#fff;
-    background:linear-gradient(100deg,var(--ec-blue),var(--ec-green));border-radius:99px;padding:4px 14px;
+    display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.7rem;font-weight:700;color:var(--ec-blue-dark);
+    background:#e6f4fb;border-radius:99px;padding:4px 14px;
   }
   .f-label{font-size:.82rem;font-weight:700;margin:18px 0 8px;}
   .f-label .opt{font-size:.68rem;color:var(--ink-3);font-weight:500;}
@@ -79,10 +79,6 @@
   .output ul{list-style:none;font-size:.8rem;color:var(--ink-2);line-height:1.8;}
   .output ul li::before{content:"·";color:var(--ec-green);font-weight:800;margin-right:8px;}
   .output .o-actions{display:flex;gap:9px;margin-top:14px;}
-  .o-btn{border:none;border-radius:10px;padding:9px 16px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;background:var(--ec-blue);color:#fff;transition:background .15s ease;}
-  .o-btn:not(.ghost):hover{background:var(--ec-blue-dark);}
-  .o-btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2);font-weight:600;}
-
   .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
@@ -127,12 +123,23 @@
       <button class="chip-big" onclick="this.classList.toggle('on')">支援組<small>較淺 · 附提示鷹架</small></button>
     </div>
 
-    <div class="f-label">題型偏好 <span class="opt">（選填 · 可多選）</span></div>
-    <div class="chips">
-      <button class="chip-opt on" onclick="this.classList.toggle('on')">選擇題</button>
-      <button class="chip-opt on" onclick="this.classList.toggle('on')">短答題</button>
-      <button class="chip-opt" onclick="this.classList.toggle('on')">填充題</button>
-      <button class="chip-opt" onclick="this.classList.toggle('on')">開放式問題（先寫再看評語）</button>
+    <div id="worksheetOptions">
+      <div class="f-label">題型偏好 <span class="opt">（選填 · 可多選）</span></div>
+      <div class="chips">
+        <button class="chip-opt on" onclick="this.classList.toggle('on')">選擇題</button>
+        <button class="chip-opt on" onclick="this.classList.toggle('on')">短答題</button>
+        <button class="chip-opt" onclick="this.classList.toggle('on')">填充題</button>
+        <button class="chip-opt" onclick="this.classList.toggle('on')">開放式問題（先寫再看評語）</button>
+      </div>
+    </div>
+    <div id="lessonOptions" hidden>
+      <div class="f-label">教學活動偏好 <span class="opt">（選填 · 可多選）</span></div>
+      <div class="chips">
+        <button class="chip-opt on" onclick="this.classList.toggle('on')">課文導讀</button>
+        <button class="chip-opt on" onclick="this.classList.toggle('on')">小組討論</button>
+        <button class="chip-opt" onclick="this.classList.toggle('on')">延伸探究</button>
+        <button class="chip-opt" onclick="this.classList.toggle('on')">課後反思</button>
+      </div>
     </div>
 
     <div class="attach-note">📎 可附加參考檔案：支援 PDF、DOCX、JPG（最大 5MB）</div>
@@ -143,16 +150,21 @@
 
   <div class="output card-action-container" id="output">
     <div class="o-head"><b>草稿已生成 — 待你審訂</b><span class="o-tag">草稿</span></div>
-    <ul>
+    <ul id="worksheetSample">
       <li>《背影》段落細讀工作紙（核心組版）— 共 2 頁</li>
       <li>字詞理解 4 題（蹣跚、頹唐、瑣屑、躊躇）· 選擇題</li>
       <li>細節描寫分析 3 題 · 短答（附評分要點）</li>
       <li>能力標籤已預掛：推論、細節描寫 — 待批改後經審核計入</li>
     </ul>
+    <ul id="lessonSample" hidden>
+      <li>教案示例：學習目標及評估重點</li>
+      <li>教學流程：課文導讀、課堂討論及總結</li>
+      <li>分層活動：為不同學習需要提供延伸提問或提示</li>
+    </ul>
     <div class="o-actions card-actions">
-      <button class="o-btn" onclick="toast('開啟編輯器審訂草稿')">審訂草稿</button>
-      <button class="o-btn ghost" onclick="toast('儲存到我的工作區')">儲存</button>
-      <button class="o-btn ghost" onclick="toast('再生成一版（5 代幣）')">再生成</button>
+      <button class="btn" onclick="toast('開啟編輯器審訂草稿')">審訂草稿</button>
+      <button class="btn ghost" onclick="toast('儲存到我的工作區')">儲存</button>
+      <button class="btn ghost" onclick="toast('再生成一版（5 代幣）')">再生成</button>
     </div>
   </div>
 </main>
@@ -164,6 +176,20 @@ const P = new URLSearchParams(location.search);
 if(P.get('n')) document.getElementById('toolName').textContent = P.get('n');
 if(P.get('d')) document.getElementById('toolDesc').textContent = P.get('d');
 if(P.get('n')) document.title = 'EdCity 教學工具 — ' + P.get('n');
+if(P.get('n')==='教案生成器'){
+  document.getElementById('worksheetOptions').hidden=true;
+  document.getElementById('lessonOptions').hidden=false;
+  document.getElementById('worksheetSample').hidden=true;
+  document.getElementById('lessonSample').hidden=false;
+  document.getElementById('brief').placeholder='例如：中二《背影》，重點探討細節描寫如何表達情感。';
+}
+if(P.has('subject')){
+  const filters=new URLSearchParams();
+  for(const key of ['subject','level','category','q']){
+    if(P.has(key)) filters.set(key,P.get(key));
+  }
+  document.querySelector('.back').href='toolbox.html?'+filters.toString();
+}
 
 let balance = 12500;
 function toggleSolo(btn){

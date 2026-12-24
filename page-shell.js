@@ -85,17 +85,70 @@
   }
 
   function addTeacherNavigation(sidebar, active, utilities){
+    const storageKey='edcity.sidebar.collapsed';
     const collapse=document.createElement('button');
     collapse.type='button';
     collapse.className='ps-collapse';
-    collapse.setAttribute('aria-label','收合側邊欄');
-    collapse.setAttribute('aria-expanded','true');
     collapse.innerHTML=ICONS.sidebar;
     sidebar.prepend(collapse);
-    collapse.addEventListener('click',()=>{
-      const collapsed=sidebar.classList.toggle('is-collapsed');
+
+    const tooltip=document.createElement('div');
+    tooltip.className='ps-nav-tooltip';
+    tooltip.setAttribute('aria-hidden','true');
+    tooltip.hidden=true;
+    sidebar.appendChild(tooltip);
+    function setCollapsed(collapsed){
+      sidebar.classList.toggle('is-collapsed',collapsed);
       collapse.setAttribute('aria-expanded',String(!collapsed));
       collapse.setAttribute('aria-label',collapsed?'展開側邊欄':'收合側邊欄');
+      tooltip.hidden=true;
+    }
+    let collapsed=false;
+    try {
+      collapsed=localStorage.getItem(storageKey)==='true';
+    } catch(error) {
+      console.warn('Unable to read sidebar preference',error);
+    }
+    setCollapsed(collapsed);
+    collapse.addEventListener('click',()=>{
+      const collapsed=!sidebar.classList.contains('is-collapsed');
+      setCollapsed(collapsed);
+      try {
+        localStorage.setItem(storageKey,String(collapsed));
+      } catch(error) {
+        console.warn('Unable to save sidebar preference',error);
+      }
+    });
+
+    const nav=sidebar.querySelector('.ps-nav');
+    let tooltipLink=null;
+    nav.querySelectorAll('a').forEach(link=>{
+      link.removeAttribute('title');
+      function showTooltip(){
+        if(!sidebar.classList.contains('is-collapsed')) return;
+        const bounds=link.getBoundingClientRect();
+        tooltipLink=link;
+        tooltip.textContent=link.getAttribute('aria-label');
+        tooltip.style.left=(bounds.right+8)+'px';
+        tooltip.style.top=(bounds.top+bounds.height/2)+'px';
+        tooltip.hidden=false;
+      }
+      link.addEventListener('mouseenter',showTooltip);
+      link.addEventListener('focus',showTooltip);
+      link.addEventListener('mouseleave',event=>{
+        if(event.relatedTarget!==tooltip && document.activeElement!==link) tooltip.hidden=true;
+      });
+      link.addEventListener('blur',()=>{
+        if(!link.matches(':hover') && !tooltip.matches(':hover')) tooltip.hidden=true;
+      });
+    });
+    tooltip.addEventListener('mouseleave',()=>{
+      if(tooltipLink && !tooltipLink.matches(':hover') && document.activeElement!==tooltipLink) tooltip.hidden=true;
+    });
+    nav.addEventListener('scroll',()=>{tooltip.hidden=true;});
+    window.addEventListener('resize',()=>{tooltip.hidden=true;});
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape') tooltip.hidden=true;
     });
 
     const mobile=document.createElement('div');

@@ -184,6 +184,23 @@ test('tool form retains its toolbox navigation context', async ({ page }) => {
   await expect(page.getByRole('link', { name: '← 返回工具庫' })).toHaveAttribute('href', 'toolbox.html');
 });
 
+test('returning from a tool restores the toolbox filters', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/toolbox.html');
+  await page.getByRole('button', { name: '中文', exact: true }).click();
+  await page.getByRole('button', { name: '中學', exact: true }).click();
+  await page.getByRole('button', { name: '課堂準備', exact: true }).click();
+  await page.getByRole('textbox', { name: '搜尋工具' }).fill('教案');
+  await page.getByRole('button', { name: '教案生成器', exact: true }).click();
+  await expect(page).toHaveURL(/\/tool-form\.html\?/);
+  await page.getByRole('link', { name: '← 返回工具庫' }).click();
+  await expect(page.getByRole('button', { name: '中文', exact: true })).toHaveClass(/on/);
+  await expect(page.getByRole('button', { name: '中學', exact: true })).toHaveClass(/on/);
+  await expect(page.getByRole('button', { name: '課堂準備', exact: true })).toHaveClass(/on/);
+  await expect(page.getByRole('textbox', { name: '搜尋工具' })).toHaveValue('教案');
+  await expect(page.getByRole('button', { name: '教案生成器', exact: true })).toBeVisible();
+});
+
 test('tool form balance opens usage by keyboard and restores focus', async ({ page }) => {
   await page.goto('/tool-form.html');
   const balance = page.getByRole('button', { name: /學習代幣餘額/ });
@@ -545,6 +562,34 @@ test('bulk import and teaching suggestions keep usable actions on mobile', async
   }
 });
 
+test('lesson plan generator uses matching options, sample output and shared action styles', async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/tool-form.html?n=教案生成器&d=生成教案');
+    await expect(page.getByRole('heading', { name: '教案生成器' })).toBeVisible();
+    await expect(page.getByText('教學活動偏好')).toBeVisible();
+    await expect(page.getByRole('button', { name: '小組討論' })).toBeVisible();
+    await expect(page.getByText('題型偏好')).toBeHidden();
+    await expect(page.locator('.cost-badge')).toHaveCSS('background-image', 'none');
+    await page.locator('#brief').fill('中二《背影》');
+    await page.getByRole('button', { name: '生成（5 代幣）' }).click();
+    await expect(page.locator('#lessonSample')).toBeVisible();
+    await expect(page.locator('#lessonSample')).toContainText('學習目標');
+    await expect(page.locator('#worksheetSample')).toBeHidden();
+    const primary = page.getByRole('button', { name: '審訂草稿' });
+    await expect(primary).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+    await expect(primary).toHaveCSS('border-radius', '8px');
+    await expect(page.getByRole('button', { name: '儲存', exact: true })).toHaveCSS('border-radius', '8px');
+  }
+  await page.goto('/tool-form.html?n=工作紙生成器');
+  await expect(page.getByText('題型偏好')).toBeVisible();
+  await expect(page.getByRole('button', { name: '短答題' })).toBeVisible();
+  await page.locator('#brief').fill('閱讀理解');
+  await page.getByRole('button', { name: '生成（5 代幣）' }).click();
+  await expect(page.locator('#worksheetSample')).toBeVisible();
+  await expect(page.locator('#worksheetSample')).toContainText('工作紙');
+});
+
 test('library, generator and marketplace use consistent primary actions', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/material-library.html');
@@ -613,6 +658,44 @@ test('teacher sidebar collapses without losing navigation or profile', async ({ 
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '展開側邊欄' }).click();
   await expect(sidebar).toHaveCSS('width', '240px');
+});
+
+test('teacher sidebar remembers its state when navigating and reloading', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/toolbox.html');
+  await page.getByRole('button', { name: '收合側邊欄' }).click();
+  await page.locator('.ps-sidebar').getByRole('link', { name: '教材檢視' }).click();
+  await expect(page).toHaveURL(/\/materials\.html$/);
+  await expect(page.locator('.ps-sidebar')).toHaveCSS('width', '48px');
+  await expect(page.getByRole('button', { name: '展開側邊欄' })).toHaveAttribute('aria-expanded', 'false');
+  await page.reload();
+  await expect(page.locator('.ps-sidebar')).toHaveCSS('width', '48px');
+  await page.getByRole('button', { name: '展開側邊欄' }).click();
+  await page.reload();
+  await expect(page.locator('.ps-sidebar')).toHaveCSS('width', '240px');
+});
+
+test('collapsed sidebar shows destination labels on hover and keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/toolbox.html');
+  const sidebar = page.locator('.ps-sidebar');
+  await sidebar.locator('.ps-collapse').click();
+  const link = sidebar.getByRole('link', { name: '教材檢視' });
+  const tooltip = sidebar.locator('.ps-nav-tooltip');
+  await link.hover();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText('教材檢視');
+  const linkBox = await link.boundingBox();
+  const tooltipBox = await tooltip.boundingBox();
+  expect(tooltipBox.x).toBeGreaterThanOrEqual(linkBox.x + linkBox.width);
+  await tooltip.hover();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(500, 10);
+  await expect(tooltip).toBeHidden();
+  await link.focus();
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
 });
 
 test('sidebar logo returns to the home page in expanded and collapsed states', async ({ page }) => {

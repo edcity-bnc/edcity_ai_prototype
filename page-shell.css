@@ -159,6 +159,13 @@ body.ps-teacher-shell > .ps-sidebar{
 .ps-mobile a:focus-visible,
 .ps-mobile button:focus-visible{outline:2px solid #0b5ca0;outline-offset:2px;}
 body.ps-teacher-shell > .ps-sidebar.is-collapsed{width:48px;}
+.ps-nav-tooltip{
+  position:fixed;z-index:100;transform:translateY(-50%);
+  padding:6px 10px;border-radius:6px;background:#092340;color:#fff;
+  font-size:14px;line-height:20px;white-space:nowrap;
+}
+.ps-nav-tooltip::before{content:"";position:absolute;right:100%;top:0;width:8px;height:100%;}
+.ps-nav-tooltip[hidden]{display:none;}
 .ps-sidebar.is-collapsed .ps-logo{padding-left:8px;padding-right:8px;}
 /* Show the EdCity symbol from the combined logo in the narrow rail. */
 .ps-sidebar.is-collapsed .ps-logo-image{width:29px;margin-left:1px;overflow:hidden;}
