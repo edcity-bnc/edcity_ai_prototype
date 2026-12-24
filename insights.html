@@ -79,9 +79,12 @@
   }
   .impact h3{font-size:.92rem;font-weight:700;margin-bottom:8px;}
   .impact p{font-size:.79rem;color:var(--ink-2);line-height:1.7;}
+  .impact .recommendation{margin-top:8px;}
   .impact .link-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap;}
   .lbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-size:.78rem;color:var(--ec-blue-dark);font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;}
   .lbtn:hover{border-color:var(--ec-blue);}
+  .lbtn.primary{background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;}
+  .lbtn.primary:hover{background:var(--ec-blue-dark);border-color:var(--ec-blue-dark);}
 
   .caution{
     margin-top:18px;background:#effaf5;border:1px solid #bfe8d7;border-radius:12px;
@@ -141,10 +144,11 @@
   <div class="impact card-action-container" id="impactCard">
     <h3>🔎 教學成效追蹤：工作紙 v2 評估</h3>
     <p>自 5 月底為支援組加入分層提問工作紙後，經過四次練習，該組在「推論」技巧的達標率由 3/10 提升至 6/10。目前數據量尚淺，暫未能作定論，但進展值得繼續觀察。</p>
-    <div class="link-row card-actions equal-actions">
+    <p class="recommendation"><b>建議下一步：</b>如有其他已完成的課業，可先用 AI 批改，累積更多觀察資料，再按需要調整教材或分組。</p>
+    <div class="link-row card-actions">
+      <a class="lbtn primary" href="marking.html">用 AI 批改更多課業 →</a>
       <a class="lbtn" href="materials.html">再生成分層教材 →</a>
       <a class="lbtn" href="groups.html">調整教學分組 →</a>
-      <a class="lbtn" href="marking.html">用 AI 批改增加樣本 →</a>
     </div>
   </div>
 

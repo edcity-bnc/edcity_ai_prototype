@@ -502,6 +502,28 @@ test('vendor access and material checking actions align and fill on mobile', asy
   }
 });
 
+test('teaching impact recommends marking more work before other actions', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/insights.html');
+    const card = page.locator('#impactCard');
+    await expect(card).toContainText('建議下一步');
+    await expect(card).toContainText('已完成的課業');
+    const marking = card.getByRole('link', { name: /用 AI 批改更多課業/ });
+    const materials = card.getByRole('link', { name: /再生成分層教材/ });
+    const groups = card.getByRole('link', { name: /調整教學分組/ });
+    await expect(marking).toHaveAttribute('href', 'marking.html');
+    await expect(marking).toHaveCSS('background-color', 'rgb(11, 92, 160)');
+    const [primary, secondary, third] = await Promise.all([marking.boundingBox(), materials.boundingBox(), groups.boundingBox()]);
+    if (width === 320) {
+      expect(primary.y + primary.height).toBeLessThanOrEqual(secondary.y);
+    } else {
+      expect(primary.x).toBeGreaterThan(secondary.x);
+      expect(primary.x).toBeGreaterThan(third.x);
+    }
+  }
+});
+
 test('bulk import and teaching suggestions keep usable actions on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/roster.html');
