@@ -81,7 +81,7 @@ When using the usage utility, a page can add a disabled
 
 ## Teaching toolbox
 
-The Science section includes links to external workshop tools and resources.
+The toolbox opens with Science selected and includes links to external workshop tools and resources.
 Their school levels have not been confirmed, so they appear under both level
 filters with an explicit label. External services open in a new tab; access
 credentials are not stored in the prototype.

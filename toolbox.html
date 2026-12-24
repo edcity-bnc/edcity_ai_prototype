@@ -296,8 +296,8 @@
     <div class="filter-groups">
       <div class="pill-row compact-choices labeled-filter" role="tablist" aria-label="科目">
         <span class="row-label">科目</span>
-        <button class="pill" data-subj="sci" onclick="setSubject(this)">科學</button>
-        <button class="pill on" data-subj="chi" onclick="setSubject(this)">中文</button>
+        <button class="pill on" data-subj="sci" onclick="setSubject(this)">科學</button>
+        <button class="pill" data-subj="chi" onclick="setSubject(this)">中文</button>
         <button class="pill" data-subj="maths" onclick="setSubject(this)">數學<span class="soon">即將推出</span></button>
         <button class="pill" data-subj="eng" onclick="setSubject(this)">英文<span class="soon">即將推出</span></button>
       </div>
@@ -430,16 +430,7 @@ const TOOLS = [
   {name:'議論文寫作教練', en:'Argumentative Writing Coach', cat:'literacy', level:'secondary', color:'var(--ec-green)', icon:'debate', isNew:false,
    desc:'協助建立論點、論據及駁論結構，並生成寫作評改重點。'},
 
-  /* ── 科學科 ──
-   * Real product, confirmed 2026-08-03 from EdCity's own screenshot deck
-   * (sci_ed_ai_sc.pptx, last updated 2026-03-02). In-product it brands as
-   * "SciAi", under 教育局 科學教育組, subtitled 科學教育人工智能教學助理.
-   * Its home screen exposes eight tools: 教學進度安排／教案設計／科學知識樹／
-   * 課業或評估設計／評量表設計／紙筆評估設計／課堂提問模擬器／課程銜接工具,
-   * with primary and secondary levels selectable. No public URL captured, so
-   * this stays on the tool-form.html concept preview like the rest. */
-  {name:'SciAi 科學教育 AI 教學助理', en:'EDB Science Department AI', cat:'planning', level:'both', color:'var(--ec-blue)', icon:'doc', isNew:true, subject:'sci',
-   desc:'由教育局科學教育組開發的教學助理工具，涵蓋教學進度安排、教案設計、科學知識樹、課業及評估設計、評量表、紙筆評估、課堂提問模擬以及課程銜接。小學及中學均適用。'},
+  /* ── 科學科 ── */
   {name:'Figure Lab', en:'即時繪圖與課堂數據共用', cat:'planning', level:'unspecified', color:'var(--ec-blue)', icon:'slides', subject:'sci', external:true,
    link:'https://enzyme-workshop-figurelab-groupsync.netlify.app/',
    desc:'即時繪製圖表，並整合全班的實驗數據。'},
@@ -465,7 +456,7 @@ const TOOLS = [
 
 let level = 'primary';
 let cat = 'all';
-let subject = 'chi';
+let subject = document.querySelector('.pill-row [data-subj].on').dataset.subj;
 const SUBJ_NAME = {chi:'中文', maths:'數學', eng:'英文', sci:'科學'};
 
 function setSubject(btn){

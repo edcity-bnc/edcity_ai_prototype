@@ -49,7 +49,7 @@ test('toolbox pilot uses the Figma HK typography and branded colors', async ({ p
   await page.goto('/toolbox.html');
   const title = page.locator('.hero h1');
   const description = page.locator('.hero .sub');
-  const selectedSubject = page.getByRole('button', { name: '中文', exact: true });
+  const selectedSubject = page.getByRole('button', { name: '科學', exact: true });
 
   await expect(title).toHaveCSS('font-size', '40px');
   await expect(title).toHaveCSS('font-weight', '700');

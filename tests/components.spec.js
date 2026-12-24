@@ -310,8 +310,24 @@ test('library retains its table layout on desktop', async ({ page }) => {
   expect(usage.y).toBeLessThan(name.y + name.height);
 });
 
+test('toolbox opens with science resources and omits the SciAi card', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/toolbox.html');
+    await expect(page.getByRole('button', { name: '科學', exact: true })).toHaveClass(/on/);
+    await expect(page.locator('#grid .card').first()).toContainText('Figure Lab');
+    await expect(page.locator('#grid .card')).toHaveCount(7);
+    await expect(page.getByRole('heading', { name: /SciAi/ })).toHaveCount(0);
+    await page.getByRole('button', { name: '中文', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'AI 批改' })).toBeVisible();
+    await page.getByRole('button', { name: '科學', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /SciAi/ })).toHaveCount(0);
+  }
+});
+
 test('toolbox pills still filter the tools', async ({ page }) => {
   await page.goto('/toolbox.html');
+  await page.getByRole('button', { name: '中文', exact: true }).click();
   const assessment = page.getByRole('button', { name: '評估', exact: true });
   await assessment.click();
   await expect(assessment).toHaveClass(/on/);
@@ -322,6 +338,7 @@ test('toolbox pills still filter the tools', async ({ page }) => {
 test('toolbox mobile category selection is visible, removable and follows availability', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/toolbox.html');
+  await page.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.getByRole('button', { name: '搜尋', exact: true })).toHaveCount(0);
   const category = page.getByLabel('工具類別', { exact: true });
   await category.selectOption('assessment');
@@ -371,6 +388,7 @@ test('marketplace uses pills for three types and a removable mobile selection fo
 
 test('toolbox disables categories without tools for the selected subject and level', async ({ page }) => {
   await page.goto('/toolbox.html');
+  await page.getByRole('button', { name: '中文', exact: true }).click();
   const all = page.getByRole('button', { name: '全部工具', exact: true });
   const assessment = page.getByRole('button', { name: '評估', exact: true });
   const planning = page.getByRole('button', { name: '課堂準備', exact: true });
@@ -526,6 +544,7 @@ for (const path of ['/toolbox.html', '/agents.html#edhub']) {
       expect(level.width).toBeLessThan(search.width - 32);
       const subject = page.getByRole('button', { name: '科學', exact: true });
       expect((await subject.boundingBox()).width).toBeLessThan(120);
+      await page.getByRole('button', { name: '中文', exact: true }).click();
       await subject.click({ position: { x: 10, y: 1 } });
       await expect(subject).toHaveClass(/on/);
     } else {
