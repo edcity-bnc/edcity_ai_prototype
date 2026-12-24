@@ -801,6 +801,62 @@ test('Ideas Lab learning records update group and class results', async ({ page 
   await expect(page.locator('#impactCard')).toBeHidden();
 });
 
+test('learning records use neutral text summaries instead of table trend lines', async ({ page }) => {
+  await page.goto('/insights.html');
+  await expect(page.locator('#trendOverview svg polyline')).toHaveCount(4);
+  const rows = page.locator('#tbody tr');
+  await expect(rows.locator('svg')).toHaveCount(0);
+  await expect(rows.locator('.trend')).toHaveText(['▲ 進步中', '▲ 進步中', '▶ 大致持平', '▼ 需要關注']);
+  const colors = await rows.locator('.trend').evaluateAll(labels => labels.map(label => getComputedStyle(label).color));
+  expect(new Set(colors).size).toBe(1);
+
+  await page.getByRole('button', { name: '增潤組', exact: true }).click();
+  await expect(page.locator('#trendOverview svg polyline')).toHaveCount(3);
+  await expect(rows.locator('svg')).toHaveCount(0);
+  await expect(rows.locator('.trend').first()).toHaveText('▲ 穩固');
+});
+
+test('learning record ability markers match the chart and legend when changing groups', async ({ page }) => {
+  await page.goto('/insights.html');
+  let allColors;
+  for (const group of ['全班', '支援組']) {
+    await page.getByRole('button', { name: group, exact: true }).click();
+    const colors = await page.evaluate(() => {
+      const color = el => getComputedStyle(el).backgroundColor;
+      return {
+        markers: Array.from(document.querySelectorAll('#tbody .ability-dot'), color),
+        legend: Array.from(document.querySelectorAll('#trendOverview .ability-dot'), color),
+        lines: Array.from(document.querySelectorAll('#trendOverview polyline'), el => getComputedStyle(el).stroke),
+        names: Array.from(document.querySelectorAll('#tbody tr td:first-child'), el => el.textContent.trim()),
+      };
+    });
+    expect(colors.markers.length).toBeGreaterThan(0);
+    expect(colors.markers).toEqual(colors.legend);
+    expect(colors.markers).toEqual(colors.lines);
+    if (group === '全班') {
+      allColors = Object.fromEntries(colors.names.map((name, i) => [name, colors.markers[i]]));
+    } else {
+      expect(colors.markers).toEqual(colors.names.map(name => allColors[name]));
+    }
+  }
+});
+
+test('learning record chart lines fluctuate within each group', async ({ page }) => {
+  await page.goto('/insights.html');
+  for (const group of ['全班', '增潤組', '核心組', '支援組']) {
+    await page.getByRole('button', { name: group, exact: true }).click();
+    const directions = await page.locator('#trendOverview polyline').evaluateAll(lines => lines.map(line => {
+      const points = line.getAttribute('points').split(' ').map(point => Number(point.split(',')[1]));
+      return points.slice(1).map((point, index) => Math.sign(point - points[index]));
+    }));
+    expect(directions.length).toBeGreaterThan(0);
+    for (const line of directions) {
+      expect(line).toContain(1);
+      expect(line).toContain(-1);
+    }
+  }
+});
+
 for (const path of ['/materials.html', '/materials.html?p=p2', '/materials.html?p=p3', '/insights.html']) {
   test(`${path}: content fits responsive viewport widths`, async ({ page }) => {
     await page.goto(path);
