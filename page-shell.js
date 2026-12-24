@@ -249,6 +249,15 @@
     if(main) document.body.insertBefore(sidebar,main);
     else document.body.insertBefore(sidebar,document.body.firstChild);
 
+    if(role==='teacher' && main && currentPage()!=='index.html'){
+      const brand=document.createElement('a');
+      brand.className='ps-mobile-brand';
+      brand.href='index.html';
+      brand.setAttribute('aria-label','返回 EdCity.ai 首頁');
+      brand.innerHTML='<span aria-hidden="true"></span>';
+      (main.querySelector(':scope > .wrap') || main).prepend(brand);
+    }
+
     const mobileUser=role==='teacher'?addTeacherNavigation(sidebar,active,utilities):null;
     if(utilities.includes('usageModal')){
       loadScript('usage-modal.js').then(()=>{

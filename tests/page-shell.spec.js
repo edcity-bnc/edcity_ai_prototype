@@ -646,6 +646,46 @@ test('trial invitations keep their feature flag and class switcher', async ({ pa
   await expect(page.locator('#classLabel')).toHaveText('中一丙班');
 });
 
+test('mobile teacher pages show a separated EdCity home link above their heading', async ({ page }) => {
+  const paths = [
+    '/toolbox.html', '/poc-hub.html', '/agents.html', '/material-library.html',
+    '/trial-invites.html', '/materials.html', '/insights.html', '/groups.html',
+    '/group-access-requests.html', '/marking.html', '/tool-form.html'
+  ];
+  await page.route('**/feature-flags.js', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body: source.replace('toolTrial: false', 'toolTrial: true') });
+  });
+  await page.setViewportSize({ width: 375, height: 900 });
+  for (const path of paths) {
+    await page.goto(path);
+    const brand = page.locator('.ps-mobile-brand');
+    await expect(brand, path).toBeVisible();
+    await expect(brand, path).toHaveAttribute('href', 'index.html');
+    const brandBox = await brand.boundingBox();
+    const headingBox = await page.locator('main h1').first().boundingBox();
+    expect(headingBox.y - (brandBox.y + brandBox.height), path).toBeGreaterThanOrEqual(16);
+    const colour = await page.locator('main h1').first().evaluate(element => getComputedStyle(element).color);
+    await expect(brand.locator('span'), path).toHaveCSS('background-color', colour);
+  }
+  await page.locator('.ps-mobile-brand').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator('.ps-mobile-brand')).toHaveCount(0);
+  await page.goto('/toolbox.html');
+  for (const width of [320, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('.ps-mobile-brand')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('.ps-mobile-brand')).toBeHidden();
+  await page.goto('/roster.html');
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(page.locator('.ps-mobile-brand')).toHaveCount(0);
+});
+
 test('teacher sidebar collapses without losing navigation or profile', async ({ page }) => {
   await page.goto('/toolbox.html');
   const sidebar = page.locator('.ps-sidebar');

@@ -122,7 +122,7 @@ body.ps-role-shell{
 .ps-admin-foot a{font-size:.74rem;color:#93a4b1;text-decoration:none;}
 .ps-admin-foot a:hover{color:#fff;}
 
-.ps-mobile{display:none;}
+.ps-mobile,.ps-mobile-brand{display:none;}
 body.ps-teacher-shell > .ps-sidebar{
   width:240px;background:#f8fafc;border-color:#e2e8f0;color:#334155;z-index:1;
 }
@@ -156,6 +156,7 @@ body.ps-teacher-shell > .ps-sidebar{
 .ps-collapse:focus-visible,
 .ps-teacher-shell .ps-nav a:focus-visible,
 .ps-teacher-shell .ps-user:focus-visible,
+.ps-mobile-brand:focus-visible,
 .ps-mobile a:focus-visible,
 .ps-mobile button:focus-visible{outline:2px solid #0b5ca0;outline-offset:2px;}
 body.ps-teacher-shell > .ps-sidebar.is-collapsed{width:48px;}
@@ -188,6 +189,12 @@ body.ps-teacher-shell > .ps-sidebar.is-collapsed{width:48px;}
   body.ps-teacher-shell > .ws-panel.open{top:0;height:100vh;}
   body.ps-teacher-shell .dn-pill{top:8px;right:8px;bottom:auto;z-index:95;}
   body.ps-teacher-shell .dn-panel{top:56px;right:8px;bottom:auto;z-index:96;}
+  .ps-mobile-brand{display:flex;align-items:center;width:44px;height:44px;margin-bottom:16px;}
+  .ps-mobile-brand span{
+    width:28px;height:32px;background:var(--ink,#092340);
+    -webkit-mask:url("edcity_logo.svg") left center / 172px auto no-repeat;
+    mask:url("edcity_logo.svg") left center / 172px auto no-repeat;
+  }
   .ps-mobile{display:block;font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;}
   .ps-mobile-bar{
     position:fixed;z-index:95;left:0;right:0;bottom:0;
