@@ -179,6 +179,9 @@ Application pages load Noto Sans HK from Google Fonts; an internet connection
 is needed to download it. If the font cannot be loaded, the system font stack
 is used instead. Requests for the font are made to Google's servers. Noto Sans
 HK is licensed under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/notosanshk/OFL.txt).
+Main headlines use the design system's bundled Aspekta variable font for Latin
+characters and Noto Sans HK for Chinese. Aspekta is licensed under the SIL
+Open Font License 1.1; its notice and license are in `fonts/Aspekta-OFL.txt`.
 The positioning and ecosystem pages retain their own typography.
 
 Application pages load `application-baseline.css` after their page styles. It

@@ -22,6 +22,20 @@ test('shared shell and usage dialog use the application font', async ({ page }) 
   await expect(page.locator('.um-modal')).toHaveCSS('font-family', /^"Noto Sans HK",/);
 });
 
+test('main headlines use the bundled English typeface with a Chinese fallback', async ({ page }) => {
+  for (const path of ['/poc-hub.html', '/marking.html', '/agents.html']) {
+    await page.goto(path);
+    const title = page.locator('.page-head .ph-text > h1').first();
+    await expect(title).toHaveCSS('font-family', /^Aspekta, "Noto Sans HK",/);
+    const fonts = await page.evaluate(async () => {
+      const loaded = await document.fonts.load('700 40px Aspekta', 'AI');
+      return loaded.map(font => ({ status: font.status, unicodeRange: font.unicodeRange }));
+    });
+    expect(fonts).toEqual([{ status: 'loaded', unicodeRange: 'U+0-24F, U+1E00-1EFF, U+20AC' }]);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^"Noto Sans HK",/);
+  }
+});
+
 test('application remains usable when Google Fonts is unavailable', async ({ page }) => {
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('/toolbox.html');

@@ -36,10 +36,15 @@
 .page-head .ph-text > h1:not(.page-logo),
 .wrap > h1{
   color:var(--ink);
+  font-family:"Aspekta","Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
   font-size:var(--type-page-title-size);
   font-weight:var(--type-page-title-weight);
   line-height:1.4;
   letter-spacing:2px;
+}
+
+.page-head .ph-text > h1 .idea-pill{
+  font-family:"Noto Sans HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Segoe UI",sans-serif;
 }
 
 .page-head .ph-text > .sub,

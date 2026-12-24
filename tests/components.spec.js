@@ -225,6 +225,23 @@ for (const path of ['/toolbox.html', '/agents.html', '/material-library.html']) 
   });
 }
 
+test('marking header keeps space above its divider when the class selector wraps', async ({ page }) => {
+  for (const width of [320, 900, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/marking.html');
+    const hero = page.locator('.hero');
+    const bottom = await hero.evaluate(el => {
+      const border = parseFloat(getComputedStyle(el).borderBottomWidth);
+      return el.getBoundingClientRect().bottom - border;
+    });
+    const description = await hero.locator('.sub').boundingBox();
+    const selector = await hero.locator('.class-pick').boundingBox();
+    const gap = bottom - Math.max(description.y + description.height, selector.y + selector.height);
+    expect(gap, `viewport ${width}px`).toBeGreaterThanOrEqual(31);
+    expect(gap, `viewport ${width}px`).toBeLessThanOrEqual(33);
+  }
+});
+
 test('library header keeps its upload action accessible on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/material-library.html');
