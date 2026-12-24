@@ -46,7 +46,7 @@ const CSS = `
 .um-balance span{font-size:.78rem;color:var(--ink-3,#8a97a3);}
 .um-note{font-size:.74rem;color:var(--ink-2,#55636f);line-height:1.6;margin-top:10px;
   background:#f7fafc;border:1px solid var(--line,#e6ebf0);border-radius:10px;padding:10px 14px;}
-.um-topup{display:flex;flex-direction:column;gap:14px;margin-top:16px;}
+.um-topup{display:flex;flex-direction:column;gap:14px;margin-top:16px;container-type:inline-size;}
 .um-card{
   border:1px solid var(--line,#e6ebf0);border-radius:14px;padding:16px 18px;
   display:flex;align-items:center;gap:14px;flex-wrap:wrap;
@@ -72,6 +72,12 @@ const CSS = `
 .um-switch::after{content:"";position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
 .um-switch.on{background:var(--ec-green,#00AC6C);}
 .um-switch.on::after{left:19px;}
+@container (max-width:560px){
+  .um-card{flex-direction:column;align-items:stretch;}
+  .um-card .t,.um-redeem,.um-redeem input{min-width:0;}
+  .um-redeem{flex:none;flex-direction:column;}
+  .um-card > .um-btn,.um-card > .um-switch,.um-redeem .um-btn{align-self:flex-end;}
+}
 .um-toast{
   position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#1e2a35;color:#fff;
   font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:200;

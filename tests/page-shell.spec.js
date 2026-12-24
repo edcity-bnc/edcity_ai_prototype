@@ -615,6 +615,24 @@ test('teacher sidebar collapses without losing navigation or profile', async ({ 
   await expect(sidebar).toHaveCSS('width', '240px');
 });
 
+test('sidebar logo returns to the home page in expanded and collapsed states', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const collapsed of [false, true]) {
+    await page.goto('/toolbox.html');
+    if (collapsed) await page.getByRole('button', { name: '收合側邊欄' }).click();
+    const logo = page.getByRole('link', { name: '返回 EdCity.ai 首頁' });
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute('href', 'index.html');
+    if (collapsed) {
+      await logo.focus();
+      await page.keyboard.press('Enter');
+    } else {
+      await logo.click();
+    }
+    await expect(page).toHaveURL(/\/index\.html$/);
+  }
+});
+
 test('sidebar toggle uses a panel icon that reflects its open state', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/toolbox.html');
@@ -972,6 +990,38 @@ test('a failed shell utility load is reported', async ({ page }) => {
   await page.goto('/toolbox.html');
   await expect.poll(() => messages.join('\n')).toContain('Unable to load usage-modal.js');
   await expect(page.locator('.ps-user')).toBeDisabled();
+});
+
+test('usage top-up controls stack when their available width is narrow', async ({ page }) => {
+  for (const width of [320, 600, 700, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/toolbox.html');
+    if (width <= 900) {
+      await page.getByRole('button', { name: '更多' }).click();
+      await page.getByRole('navigation', { name: '其他導覽' }).getByRole('button', { name: '用量與代幣' }).click();
+    } else {
+      await page.locator('.ps-user').click();
+    }
+    const dialog = page.getByRole('dialog', { name: '用量與代幣' });
+    const cards = dialog.locator('.um-card');
+    const narrow = width !== 1280;
+    for (const card of await cards.all()) {
+      const description = await card.locator('.t').boundingBox();
+      const control = await card.locator(':scope > :not(.t)').boundingBox();
+      if (narrow) {
+        expect(control.y).toBeGreaterThanOrEqual(description.y + description.height);
+      } else {
+        expect(control.x).toBeGreaterThanOrEqual(description.x + description.width);
+      }
+    }
+    if (narrow) {
+      const input = await dialog.getByRole('textbox', { name: '兌換碼' }).boundingBox();
+      const redeem = await dialog.getByRole('button', { name: '兌換', exact: true }).boundingBox();
+      expect(redeem.y).toBeGreaterThanOrEqual(input.y + input.height);
+      const body = await dialog.locator('.um-body').evaluate(el => ({ width: el.clientWidth, scrollWidth: el.scrollWidth }));
+      expect(body.scrollWidth).toBeLessThanOrEqual(body.width);
+    }
+  }
 });
 
 for (const width of [320, 375]) {

@@ -176,7 +176,7 @@
       const userAttributes=userTag==='button'?' type="button" aria-label="用量與代幣" disabled':'';
       sidebar.innerHTML=
       '<div class="ps-logo">'+
-        '<div class="ps-logo-image"><img src="edcity_logo.svg" alt="香港教育城 EdCity"></div>'+
+        '<a class="ps-logo-image" href="index.html" aria-label="返回 EdCity.ai 首頁"><img src="edcity_logo.svg" alt="香港教育城 EdCity"></a>'+
         '<div class="ps-logo-sub">'+preset.subtitle+'</div>'+
         '<div class="ps-viewer-chip">'+preset.viewer+'</div>'+
       '</div>'+
