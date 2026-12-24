@@ -225,6 +225,35 @@ for (const path of ['/toolbox.html', '/agents.html', '/material-library.html']) 
   });
 }
 
+test('marking actions use the shared primary button style and remain full-width', async ({ page }) => {
+  const buttonStyle = locator => locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return ['backgroundColor', 'backgroundImage', 'borderRadius', 'fontSize', 'fontWeight', 'lineHeight']
+      .map(property => style[property]);
+  });
+  await page.goto('/materials.html');
+  const sharedStyle = await buttonStyle(page.locator('#checkBtn'));
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/marking.html');
+    for (const name of ['開始評改', '完成並自動入檔']) {
+      const button = page.getByRole('button', { name });
+      await expect(button).toBeVisible();
+      expect(await buttonStyle(button)).toEqual(sharedStyle);
+      const sizes = await button.evaluate(element => ({
+        button: element.getBoundingClientRect().width,
+        parent: element.parentElement.clientWidth
+          - parseFloat(getComputedStyle(element.parentElement).paddingLeft)
+          - parseFloat(getComputedStyle(element.parentElement).paddingRight)
+      }));
+      expect(sizes.button).toBeCloseTo(sizes.parent, 0);
+      await button.click();
+    }
+    await expect(page.locator('#progText')).toHaveText('32 / 32');
+  }
+});
+
 test('marking header keeps space above its divider when the class selector wraps', async ({ page }) => {
   for (const width of [320, 900, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });

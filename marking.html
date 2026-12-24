@@ -67,8 +67,7 @@
   .radio-opt small{display:block;font-size:.66rem;color:var(--ink-3);margin-top:1px;}
   .rail-row{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;padding:9px 0;border-top:1px solid #f2f6f8;}
   .rail-row .val{font-size:.7rem;font-weight:700;color:var(--ec-blue-dark);background:#e6f4fb;border-radius:99px;padding:3px 10px;}
-  .start-btn{width:100%;margin-top:14px;border:none;border-radius:12px;padding:13px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;background:linear-gradient(120deg,var(--ec-blue),var(--ec-green));color:#fff;transition:filter .15s ease;}
-  .start-btn:hover{filter:brightness(.93);}
+  .start-btn,.finish{width:100%;margin-top:14px;}
   .back-setup{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font-family:inherit;margin-bottom:14px;}
   .back-setup:hover{border-color:var(--ec-blue);color:var(--ec-blue-dark);}
 
@@ -143,9 +142,6 @@
     display:flex;gap:9px;align-items:flex-start;
   }
   .panel .sms .ok{color:var(--ec-green);font-weight:700;flex-shrink:0;}
-  .finish{width:100%;margin-top:14px;border:none;border-radius:12px;padding:12px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;background:linear-gradient(120deg,var(--ec-blue),var(--ec-green));color:#fff;transition:filter .15s ease;}
-  .finish:hover{filter:brightness(.93);}
-
   .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.78rem;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:120;}
   .toast.show{opacity:.94;}
   footer.note{margin-top:40px;font-size:.68rem;color:var(--ink-3);text-align:center;}
@@ -203,7 +199,7 @@
         <label class="radio-opt"><input type="radio" name="rel2" checked onclick="toast('評語暫緩發還 · 學生須先自行修訂')"><span>暫緩發還 — 先讓學生想<small>學生先自行修訂一稿，提交後才開放評語</small></span></label>
         <div class="rail-row"><span>滿分</span><span class="val">自動偵測</span></div>
         <div class="rail-row"><span>評分結構</span><span class="val">按試題卷</span></div>
-        <button class="start-btn" id="startBtn" onclick="startMarking()">▷ 開始評改</button>
+        <button class="btn start-btn" id="startBtn" onclick="startMarking()">開始評改</button>
       </aside>
     </div>
   </div>
@@ -234,7 +230,7 @@
         評語發還：<b id="relEcho" style="color:var(--ec-green);">暫緩發還 — 先讓學生想</b>（於設定階段選擇）
       </div>
       <div class="sms"><span class="ok"><svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.4 5.4 10.8 12 3.2"/></svg></span>完成的分數會自動送交校管系統核實入檔。批改工具與學生紀錄資料庫完全分離，互不影響。</div>
-      <button class="finish" onclick="finishMarking()">完成並自動入檔</button>
+      <button class="btn finish" onclick="finishMarking()">完成並自動入檔</button>
     </aside>
   </div>
 
