@@ -26,7 +26,7 @@
     flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6L4 20a2 2 0 002 2h12a2 2 0 002-2l-5-12V2M9 2h6"/></svg>',
     book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
     chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"/></svg>',
-    arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+    sidebar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="ps-sidebar-pane" d="M5 4h4v16H5a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="none"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
 
   const PRESETS = {
@@ -90,7 +90,7 @@
     collapse.className='ps-collapse';
     collapse.setAttribute('aria-label','收合側邊欄');
     collapse.setAttribute('aria-expanded','true');
-    collapse.innerHTML=ICONS.arrow;
+    collapse.innerHTML=ICONS.sidebar;
     sidebar.prepend(collapse);
     collapse.addEventListener('click',()=>{
       const collapsed=sidebar.classList.toggle('is-collapsed');

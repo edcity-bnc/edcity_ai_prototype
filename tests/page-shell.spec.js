@@ -615,6 +615,22 @@ test('teacher sidebar collapses without losing navigation or profile', async ({ 
   await expect(sidebar).toHaveCSS('width', '240px');
 });
 
+test('sidebar toggle uses a panel icon that reflects its open state', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/toolbox.html');
+  const toggle = page.locator('.ps-collapse');
+  const pane = toggle.locator('.ps-sidebar-pane');
+  await expect(toggle).toHaveAttribute('aria-label', '收合側邊欄');
+  await expect(toggle.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(pane).toHaveCSS('fill', 'rgb(51, 65, 85)');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-label', '展開側邊欄');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(pane).toHaveCSS('fill', 'none');
+  await toggle.click();
+  await expect(pane).toHaveCSS('fill', 'rgb(51, 65, 85)');
+});
+
 test('sidebar toggle stays in the same position while collapsing and expanding', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/toolbox.html');

@@ -150,6 +150,7 @@ body.ps-teacher-shell > .ps-sidebar{
 }
 .ps-collapse:hover{background:#e2e8f0;}
 .ps-collapse svg{width:20px;height:20px;display:block;margin:auto;}
+.ps-collapse .ps-sidebar-pane{fill:currentColor;}
 .ps-collapse:focus-visible,
 .ps-teacher-shell .ps-nav a:focus-visible,
 .ps-teacher-shell .ps-user:focus-visible,
@@ -165,7 +166,7 @@ body.ps-teacher-shell > .ps-sidebar.is-collapsed{width:48px;}
 .ps-sidebar.is-collapsed .ps-nav-group h6{visibility:hidden;white-space:nowrap;overflow:hidden;}
 .ps-sidebar.is-collapsed .ps-link-label,
 .ps-sidebar.is-collapsed .ps-meta{display:none;}
-.ps-sidebar.is-collapsed .ps-collapse svg{transform:rotate(180deg);}
+.ps-sidebar.is-collapsed .ps-collapse .ps-sidebar-pane{fill:none;}
 .ps-sidebar.is-collapsed .ps-nav-group.ideas{border-color:transparent;}
 .ps-sidebar.is-collapsed .ps-user{padding-right:8px;}
 
