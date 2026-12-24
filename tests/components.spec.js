@@ -48,6 +48,65 @@ test('composer hides decorative icons without losing icon-only actions or select
   await expect(page.getByRole('button', { name: '送出' })).toBeVisible();
 });
 
+test('search clear controls restore results and return focus across pages', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, name, results] of [
+      ['/toolbox.html', '搜尋工具', '#grid'],
+      ['/agents.html', '搜尋教學應用程式與助手', '#vendorGrid'],
+      ['/material-library.html', '搜尋教材', '#tbody'],
+      ['/groups.html', '搜尋姓名或班號', '#board'],
+      ['/roster.html', '搜尋教師姓名、編號或科組', '#teacherTbody']
+    ]) {
+      await page.goto(path);
+      const input = page.getByRole('textbox', { name, exact: true }).first();
+      const clear = input.locator('xpath=..').getByRole('button', { name: '清除搜尋' });
+      const baseline = await page.locator(results).innerText();
+      await expect(clear, path).toBeHidden();
+      await input.fill('不存在的搜尋字詞');
+      await expect(clear, path).toBeVisible();
+      const box = await clear.boundingBox();
+      expect(box.width, path).toBeGreaterThanOrEqual(44);
+      expect(box.height, path).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width, path).toBeLessThanOrEqual(width);
+      await expect(page.locator(results), path).not.toHaveText(baseline);
+      await clear.focus();
+      await page.keyboard.press('Enter');
+      await expect(input, path).toHaveValue('');
+      await expect(input, path).toBeFocused();
+      await expect(clear, path).toBeHidden();
+      await expect(page.locator(results), path).toHaveText(baseline, { useInnerText: true });
+    }
+  }
+});
+
+test('prefilled toolbox searches and other roster tabs can be cleared', async ({ page }) => {
+  await page.goto('/toolbox.html?q=不存在的搜尋字詞');
+  const search = page.getByRole('textbox', { name: '搜尋工具' });
+  const clear = page.getByRole('button', { name: '清除搜尋' });
+  await expect(search).toHaveValue('不存在的搜尋字詞');
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#grid')).not.toBeEmpty();
+
+  await page.goto('/roster.html');
+  for (const [tab, inputId, results] of [
+    ['students', '#studentSearch', '#studentTbody'],
+    ['roles', '#roleSearch', '#roleTbody']
+  ]) {
+    await page.locator(`[data-tab="${tab}"]`).click();
+    const input = page.locator(inputId);
+    const baseline = await page.locator(results).innerText();
+    await input.fill('不存在的搜尋字詞');
+    await expect(page.locator(results)).not.toHaveText(baseline);
+    await input.locator('xpath=..').getByRole('button', { name: '清除搜尋' }).click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(page.locator(results)).toHaveText(baseline, { useInnerText: true });
+  }
+});
+
 test('list search fields share a usable appearance and accessible names', async ({ page }) => {
   for (const width of [320, 1024]) {
     await page.setViewportSize({ width, height: 900 });
@@ -68,6 +127,53 @@ test('list search fields share a usable appearance and accessible names', async 
       await expect(field, path).toHaveCSS('outline-style', 'solid');
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: path }).toBeLessThanOrEqual(width);
     }
+  }
+});
+
+test('catalogue searches use consistent icons and comfortable responsive widths', async ({ page }) => {
+  for (const width of [1024, 1440, 320, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, name, row] of [
+      ['/toolbox.html', '搜尋工具', '.controls'],
+      ['/agents.html', '搜尋教學應用程式與助手', '.filterbar'],
+      ['/material-library.html', '搜尋教材', '.toolbar']
+    ]) {
+      await page.goto(path);
+      const input = page.getByRole('textbox', { name, exact: true });
+      const field = input.locator('xpath=..');
+      const ratio = (await field.boundingBox()).width / (await page.locator(row).boundingBox()).width;
+      if (width > 900) {
+        expect(ratio, path).toBeGreaterThanOrEqual(0.65);
+        expect(ratio, path).toBeLessThanOrEqual(0.70);
+      } else {
+        expect(ratio, path).toBeGreaterThanOrEqual(0.98);
+      }
+      await expect(field.locator('svg[aria-hidden="true"]'), path).toHaveCount(1);
+      await expect(input, path).not.toHaveAttribute('placeholder', /🔍/);
+    }
+  }
+});
+
+test('roster searches use the shared search icon', async ({ page }) => {
+  await page.goto('/roster.html');
+  for (const tab of ['teachers', 'students', 'roles']) {
+    await page.locator(`[data-tab="${tab}"]`).click();
+    const input = page.locator(`[data-pane="${tab}"] input[aria-label*="搜尋"]`);
+    await expect(input.locator('xpath=..').locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(input).not.toHaveAttribute('placeholder', /🔍/);
+  }
+});
+
+test('library search has consistent spacing above source filters', async ({ page }) => {
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/material-library.html');
+    const search = await page.getByLabel('搜尋教材').locator('xpath=..').boundingBox();
+    const firstFilter = width <= 700
+      ? page.locator('.toolbar > .row-label')
+      : page.locator('.toolbar > .pill-sm').first();
+    const filter = await firstFilter.boundingBox();
+    expect(filter.y - (search.y + search.height)).toBeCloseTo(24, 0);
   }
 });
 
@@ -123,7 +229,11 @@ test('cross-class picker keeps group selection and search usable on mobile', asy
   await expect(search).toHaveCSS('border-radius', '9999px');
   await search.fill('不存在的姓名');
   await expect(picker.locator('.sg-pick-list')).toContainText('沒有符合的學生');
-  await search.fill('');
+  const clear = picker.getByRole('button', { name: /清除.*搜尋/ });
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
   await expect(group).toHaveAttribute('aria-pressed', 'true');
   await expect(picker.locator('.sg-pick-opt').first()).toBeVisible();
 });

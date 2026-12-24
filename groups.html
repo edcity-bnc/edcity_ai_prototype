@@ -50,6 +50,7 @@
   .stu .no{color:var(--ink-3);font-size:.68rem;font-variant-numeric:tabular-nums;flex-shrink:0;}
   .stu.left{opacity:.45;text-decoration:line-through;cursor:default;}
   .board-search{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:.78rem;font-family:inherit;min-width:200px;}
+  .board-search-wrap{min-width:200px;}
   .col .stu-empty{font-size:.72rem;color:var(--ink-3);padding:10px 0;text-align:center;}
   .col .assign{
     width:100%;margin-top:8px;border:1px dashed var(--line);background:transparent;border-radius:9px;
@@ -118,7 +119,8 @@
   .sg-pick-col{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:9px;}
   .sg-pick-col h6{font-size:.68rem;color:var(--ink-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:normal;display:flex;align-items:center;gap:4px;}
   .sg-pick-col h6 .sg-pick-sel{color:var(--ec-teal);text-transform:none;letter-spacing:0;font-weight:600;}
-  .sg-pick-search{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:.74rem;font-family:inherit;margin-bottom:6px;box-sizing:border-box;}
+  .sg-pick-search{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:.74rem;font-family:inherit;box-sizing:border-box;}
+  .sg-pick-search-wrap{margin-bottom:6px;}
   .sg-pick-gfilter{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;}
   .sg-pick-list{max-height:200px;overflow-y:auto;}
   .sg-pick-opt{display:flex;align-items:center;gap:6px;font-size:.76rem;padding:3px 0;}
@@ -154,7 +156,10 @@
 
   <div class="toolbar">
     <button class="btn" onclick="toast('建立新分組')">新增分組</button>
-    <input type="text" class="board-search list-search" id="boardSearchInput" aria-label="搜尋姓名或班號" placeholder="搜尋姓名或班號" oninput="onBoardSearch(this)">
+    <div class="search-clear-wrap board-search-wrap">
+      <input type="text" class="board-search list-search" id="boardSearchInput" aria-label="搜尋姓名或班號" placeholder="搜尋姓名或班號" oninput="onBoardSearch(this)">
+      <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+    </div>
     <span class="hint-move">提示：拖放學生到另一組</span>
   </div>
 
@@ -398,7 +403,10 @@ function renderSgPickRow(){
     const gfilter = sgPickFilters[cl.id].group;
     return `<div class="sg-pick-col">
       <h6>${cl.className}<span class="sg-pick-sel" id="sgSelCount-${cl.id}"></span></h6>
-      <input type="text" class="sg-pick-search list-search" aria-label="${cl.className}：搜尋姓名或班號" placeholder="搜尋姓名或班號" data-cls="${cl.id}" oninput="onSgPickSearch(this)">
+      <div class="search-clear-wrap sg-pick-search-wrap">
+        <input type="text" class="sg-pick-search list-search" aria-label="${cl.className}：搜尋姓名或班號" placeholder="搜尋姓名或班號" data-cls="${cl.id}" oninput="onSgPickSearch(this)">
+        <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+      </div>
       <div class="sg-pick-gfilter compact-choices labeled-filter">
         <span class="row-label">分組</span>
         <button type="button" class="sg-pick-gchip pill-sm ${gfilter==='all'?'on':''}" aria-pressed="${gfilter==='all'}" data-cls="${cl.id}" data-g="all" onclick="onSgPickGroupFilter(this)">全部</button>

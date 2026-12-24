@@ -89,7 +89,7 @@
   .up-actions{display:flex;gap:9px;align-items:center;margin-top:14px;flex-wrap:wrap;}
   .up-note{font-size:.7rem;color:var(--ink-3);line-height:1.6;margin-top:10px;}
   .toolbar{display:flex;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-md);flex-wrap:wrap;}
-  .search{flex:1 1 100%;min-width:0;}
+  .search{min-width:0;margin-bottom:var(--space-xl);}
   .search:focus{border-color:var(--ec-blue);}
   .mobile-source,.source-clear{display:none;}
 
@@ -141,7 +141,6 @@
       background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
     .source-clear:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #0f355c;border-radius:99px;background:#0f355c;color:#fff;font:inherit;font-size:.75rem;cursor:pointer;}
     .source-clear:hover{background:#0b5ca0;}
-    .search{flex:1 1 100%;max-width:none;}
     .table-scroll{overflow:visible;}
     table,tbody{display:block;border:0;background:transparent;overflow:visible;}
     thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
@@ -177,8 +176,14 @@
 
   <div class="stat-row" id="statRow"></div>
 
+  <div class="search">
+    <div class="list-search catalogue-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="searchBox" aria-label="搜尋教材" placeholder="搜尋教材…" oninput="render()">
+      <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+    </div>
+  </div>
   <div class="toolbar compact-choices">
-    <input class="search list-search" id="searchBox" aria-label="搜尋教材" placeholder="🔍 搜尋教材…" oninput="render()">
     <label class="row-label" for="mobileSource">來源</label>
     <button class="pill-sm on" data-t="all" onclick="setFilter(this)">全部</button>
     <button class="pill-sm" data-t="p1" onclick="setFilter(this)">把關與充實</button>

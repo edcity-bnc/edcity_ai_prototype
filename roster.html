@@ -259,7 +259,11 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" class="list-search" id="teacherSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderTeachers()">
+        <div class="list-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="teacherSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="搜尋教師姓名、編號或科組" oninput="renderTeachers()">
+          <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+        </div>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">
@@ -358,7 +362,11 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" class="list-search" id="studentSearch" aria-label="搜尋學生姓名" placeholder="🔍 搜尋學生姓名…" oninput="renderStudents()">
+        <div class="list-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="studentSearch" aria-label="搜尋學生姓名" placeholder="搜尋學生姓名…" oninput="renderStudents()">
+          <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+        </div>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">
@@ -418,7 +426,11 @@
 
     <div class="table-toolbar">
       <div class="toolbar-group search-group">
-        <input type="text" class="list-search" id="roleSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="🔍 搜尋教師姓名、編號或科組" oninput="renderRoles()">
+        <div class="list-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="roleSearch" aria-label="搜尋教師姓名、編號或科組" placeholder="搜尋教師姓名、編號或科組" oninput="renderRoles()">
+          <button type="button" class="search-clear" aria-label="清除搜尋">&times;</button>
+        </div>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group filter-group">

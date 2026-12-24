@@ -104,6 +104,11 @@ filters use the shared small pill. The primary button's hover state uses the
 Figma on-light 25% black state layer. Button dimensions and colors are a manual
 Figma snapshot; the prototype does not import the React design-system package.
 
+List searches provide a keyboard-accessible clear button when populated. Clearing
+dispatches an input event to refresh the page's results and returns focus to the field.
+Catalogue searches occupy 68% of their row on wider screens and use the full row
+on screens 900px wide or narrower.
+
 Sidebar and mobile navigation retain their line icons. Other labelled controls
 omit decorative icons; keep selection and status indicators, and icons where
 a control becomes icon-only, such as in the compact chat composer.

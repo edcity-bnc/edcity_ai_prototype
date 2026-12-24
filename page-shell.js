@@ -286,5 +286,15 @@
     if(more) more.classList.toggle('active',!!document.querySelector('.ps-mobile-more a.active'));
   }
 
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('.search-clear');
+    if(!button) return;
+    const input=button.previousElementSibling;
+    if(!(input instanceof HTMLInputElement)) return;
+    input.value='';
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.focus();
+  });
+
   window.PageShell={mount,setActive};
 })();
